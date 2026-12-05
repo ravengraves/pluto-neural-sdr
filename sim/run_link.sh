@@ -4,11 +4,17 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=${PY:-python3}
 SYNC_THR=${SYNC_THR:-48}; SYNC_MARGIN=${SYNC_MARGIN:-69}; SYNC_CTL=${SYNC_CTL:-0}   # sync detector settings as the host writes them (the adaptive detector's 48 / 69); CHAN_EXTRA: extra link_channel.py arguments
-MOD=${MOD:-1}; EBLK=${EBLK:-20}; NSYM=${NSYM:-14}; NFRAMES=${NFRAMES:-2}; SNR=${SNR:-22}; CFO=${CFO:-0.15}
+MOD=${MOD:-1}; EBLK=${EBLK:-20}; NSYM=${NSYM:-14}; SNR=${SNR:-22}; CFO=${CFO:-0.15}
 # BAND = active subcarrier groups (hex, ff = full width); RS = RS density 0 comb4 / 1 comb2 (docs/TDD.md section 2; the sync TS is always on); GAP = TDD bursts: samples
 # of silence after every frame (0 = continuous), GRID = 1: the receiver as a TDD role sets it (SYNC_CTL[15] on);
 # NSEG = payload segments
 BAND=${BAND:-ff}; RS=${RS:-0}; GAP=${GAP:-0}; GAP2=${GAP2:-0}; REP=${REP:-0}; BURST=${BURST:-1}; GRID=${GRID:-0}; NSEG=${NSEG:-40}; WARM=${WARM:-6}; LOST=${LOST:-0}   # WARM: leading segments the check tolerates losing, LOST: later ones
+# At e20, full-band QPSK carries 11 payload segments per frame.
+if [[ "$MOD" == 0 ]]; then
+  NFRAMES=${NFRAMES:-4}
+else
+  NFRAMES=${NFRAMES:-2}
+fi
 REP_PHASE=${REP_PHASE:-0}
 IV="${SYS_CC:-iverilog} -g2005 -Wno-timescale -Wno-sensitivity-entire-array -I rtl/ofdm"; RUN=${SYS_RUN:-vvp}   # Verilator via the Makefile (SYS_CC / SYS_RUN)
 RTL_TX="rtl/crc/kbnn_crc.v rtl/ldpc/kbnn_ldpc_enc.v rtl/modem/kbnn_tx_framer.v rtl/ofdm/kbnn_gold_seq.v rtl/ofdm/kbnn_re_mask.v rtl/mod/kbnn_qam_map.v rtl/modem/kbnn_tx_grid.v rtl/fft/kbnn_fft_mem.v rtl/fft/kbnn_fft_shared.v rtl/ofdm/kbnn_cp_insert.v rtl/modem/kbnn_tx_top.v"

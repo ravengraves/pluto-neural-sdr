@@ -58,7 +58,7 @@ def main():
     available = {(r['nr'], r['mod'], r['split']) for r in labelled}
     expected = {(r['nr'], mod, split) for r in plan for mod in range(3) for split in ('train','val','test')}
     if available != expected:
-        raise ValueError(f'missing receiver, modulation or split among {available}')
+        raise ValueError(f'no labelled codewords in transmitter/modulation/split {sorted(expected - available)}; check quality_rejections and record more runs at usable gains')
     ref = args.initial
     plane = ref / 'joint_plane.kbd'
     hdr, trunk, aux = read_kbd(plane)

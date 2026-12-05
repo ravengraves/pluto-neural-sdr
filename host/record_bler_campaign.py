@@ -37,8 +37,16 @@ def session_radios(args, devices, ips):
             board.p.set("MODE", 1)
         time.sleep(.5)
         for board in boards:
-            if board.rxmask:
+            if not board.rxmask:
+                continue
+            if args.fixed_rx_gain is None:
                 board.calibrate(args)
+            else:
+                board.sdr.gain_control_mode_chan0 = "manual"
+                board.sdr.rx_hardwaregain_chan0 = args.fixed_rx_gain
+                board.p.set("MODE", 0)
+                board.modem_regs(args, 4, 12)
+                board.p.set("MODE", 1)
         yield boards, boards[0]
 
 
@@ -48,6 +56,7 @@ def main():
     ap.add_argument('--data', type=Path, required=True)
     ap.add_argument('--seed', type=int, default=120104729, help='campaign random seed')
     ap.add_argument('--pair', default='A,B', help='two logical radio names from --devices, alternated between sessions')
+    ap.add_argument('--fixed-rx-gain', type=float, help='fixed manual analog RX gain in dB; default uses fabric AGC')
     ap.add_argument('--powers', default='', help='override TX attenuations, comma separated')
     ap.add_argument('--prefix', default='capture')
     ap.add_argument('--sessions', type=int, default=2)
@@ -73,7 +82,7 @@ def main():
             rng.shuffle(items)
             for split, gain in items:
                 plan.append(dict(id=f'{args.prefix}_{len(plan):03d}',session=session,split=split,mod=mod,eblk=20,nr=nr,ue=ue,
-                    tx_gain=gain,f=args.f,seed=int(rng.integers(10000000,1000000000)//4*4),seconds=args.seconds))
+                    tx_gain=gain,f=args.f,fixed_rx_gain=args.fixed_rx_gain,seed=int(rng.integers(10000000,1000000000)//4*4),seconds=args.seconds))
     if len({p['seed'] for p in plan}) != len(plan):
         raise ValueError('payload seed collision; select a new campaign seed')
     plan_path=args.data/'capture_plan.json'

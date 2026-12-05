@@ -38,7 +38,7 @@ In bidirectional held-out replay, the selected model pair made 12,231 errors in 
 
 Vivado 2025.2 rebuilt the design from the vendored sources and met all routed timing constraints. The configuration stream from its FPGA synchronization word onward matched the benchtop-tested image byte-for-byte (SHA-256 `dc8671628f4fc184fb4eff79b15d3bc84636c618380a3d9869bf84472c21a13b`). The complete rebuilt firmware passed a checksummed RAM upload to a Rev.C radio. The packaged firmware SHA-256 is `4e2a048393e2f6bdb98c8d9eaff5626271548cc2d6bdf0ca4f5c68debc14cae1`.
 
-Full training reproduced the selected plane, its metadata, and the three decoder JSON files byte-for-byte. The 16-QAM and 64-QAM Verilator links each delivered all 40 expected payload segments. The decoder test checked every table address for all three modulations.
+Full training reproduced the selected plane, its metadata, and the three decoder JSON files byte-for-byte. The neural Verilator link delivered all 40 expected payload segments in order for each of QPSK, 16-QAM and 64-QAM. The classical 16-QAM link also delivered 40/40. The decoder test checked every table address for all three modulations.
 
 ## Usage
 
@@ -61,6 +61,8 @@ Run these commands from the checkout root. The host and training environments ca
 | Prepare codewords | `python nn/prepare_bler_data.py --data "$DATA" --cfo-smoothing --warmup-frames 32 --allow-unlabelled` | Training environment. Verifies raw SHA-256, reconstructs labelled frames, stores caches and quality rejections |
 | Train and evaluate | `python nn/train_waterfall_receiver.py "$DATA" "$OUTPUT"` | Set OUTPUT to a fresh directory. CUDA PyTorch, NumPy and h5py. Selects on validation BLER before opening test data |
 | Benchmark on air | `.venv/bin/python host/udp/benchmark_neural_llr.py --sender "$TX_IP" --receiver "$RX_IP" --plane "$MODEL/joint_plane.kbd" --model "$MODEL/mod0.json" --mix-enables --gains -40 -39 -38 --cycles 5 --out "$TRIAL"` | Both radios idle, bridge built, MODEL a model directory, TRIAL a new output directory. Saves phase counts in JSON |
+
+Capture uses fabric AGC by default. Pass `--fixed-rx-gain 48` for a fixed 48 dB analog receiver gain in both directions.
 
 Use an **absolute Python executable** or an activated virtual environment for the simulation commands (the Makefile changes directories). Install training dependencies with `python -m pip install -r requirements-training.txt` in a CUDA-capable Python environment. For the published training mix, pass `--initial nn/models/joint_neural_llr --historical "$HISTORY" --simulation "$SIM_DATA"` to the trainer. HISTORY is a second prepared physical campaign; SIM_DATA contains labelled simulation frames, block caches and a trajectory-split capture plan with at least 64 training trajectories per modulation. New campaigns can train using their own labelled recordings alone. Use the same code, data and seed to reproduce the shipped model. Raw radio data and generated caches are external inputs.
 
