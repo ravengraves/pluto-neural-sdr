@@ -1,0 +1,438 @@
+{
+  "format_version": 1,
+  "feature_spec_version": 4,
+  "hw_version_min": "0x00070000",
+  "model_kind": 1,
+  "mod": 255,
+  "layout": {
+    "vw": 256,
+    "levels": 4,
+    "wdepth": 1024,
+    "xdepth": 2048,
+    "n_features": 63,
+    "layer_sizes": [
+      256,
+      256,
+      128
+    ],
+    "th_base": 0,
+    "w_bases": [
+      64,
+      320,
+      576
+    ],
+    "bit_rows": [
+      1000,
+      1001,
+      1002
+    ],
+    "prog_base": 0,
+    "t_bases": [
+      32,
+      288
+    ],
+    "feat_base": 544,
+    "feat_stride": 63,
+    "out_base": 1056,
+    "affine_base": 1280
+  },
+  "feature_spec": [
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table0_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table0_im"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table1_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table1_im"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table2_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table2_im"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table3_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table3_im"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table4_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table4_im"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table5_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table5_im"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table6_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table6_im"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table7_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table7_im"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table8_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table8_im"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table9_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table9_im"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table10_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table10_im"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table11_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table11_im"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table12_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table12_im"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table13_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table13_im"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table14_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table14_im"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table15_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table15_im"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table16_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table16_im"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table17_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table17_im"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table18_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table18_im"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table19_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table19_im"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table20_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table20_im"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table21_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table21_im"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table22_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table22_im"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table23_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table23_im"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table24_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table24_im"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table25_re"
+    },
+    {
+      "kind": "div",
+      "div": 32768.0,
+      "name": "table25_im"
+    },
+    {
+      "kind": "affine",
+      "sub": 4.0,
+      "div": 5.0,
+      "name": "table_exp"
+    },
+    {
+      "kind": "div",
+      "div": 4.0,
+      "name": "age0"
+    },
+    {
+      "kind": "div",
+      "div": 8192.0,
+      "name": "drift"
+    },
+    {
+      "kind": "div",
+      "div": 8.75,
+      "name": "group2"
+    },
+    {
+      "kind": "affine",
+      "sub": -1000000.0,
+      "div": 1.0,
+      "name": "snr_log2_unused"
+    },
+    {
+      "kind": "div",
+      "div": 1.0,
+      "name": "is_mod0_0"
+    },
+    {
+      "kind": "div",
+      "div": 1.0,
+      "name": "is_mod1_0"
+    },
+    {
+      "kind": "div",
+      "div": 1.0,
+      "name": "is_mod2_0"
+    },
+    {
+      "kind": "div",
+      "div": 4.0,
+      "name": "age1"
+    },
+    {
+      "kind": "div",
+      "div": 4.0,
+      "name": "age2"
+    },
+    {
+      "kind": "div",
+      "div": 4.0,
+      "name": "age3"
+    }
+  ],
+  "v3": {
+    "phase_rep": 1,
+    "mod_code": "onehot",
+    "mod_rep": 1,
+    "grid_lim": [
+      1.4,
+      1.4,
+      1.4
+    ],
+    "rel": "snr_off",
+    "bf": true,
+    "ages": true
+  },
+  "multihead": {
+    "n_heads": 3,
+    "head_w_base": [
+      576,
+      704,
+      832
+    ],
+    "affine_format": "a16b16",
+    "affine_base": [
+      1280,
+      1536,
+      1792
+    ],
+    "out_base": 1056,
+    "rows_used": 960,
+    "runtime_patch": "per modulation m = mcs_mod: AUX[8*3+3] (OUT entry W_BASE) <- head_w_base[m]; finaliser affine base <- affine_base[m] (2 words/output: A16 = s16 (x 2^18), B16 = s16 (x 2^12); y64 = clamp((dot * A16 + 64 * B16) >>> 12, -512, 511))"
+  },
+  "program": [
+    {
+      "flags": 1,
+      "n_in": 63,
+      "n_out": 0,
+      "w_base": 0,
+      "a_base": 544,
+      "src": 0,
+      "dst": 1000
+    },
+    {
+      "flags": 0,
+      "n_in": 252,
+      "n_out": 256,
+      "w_base": 64,
+      "a_base": 32,
+      "src": 1000,
+      "dst": 1001
+    },
+    {
+      "flags": 0,
+      "n_in": 256,
+      "n_out": 256,
+      "w_base": 320,
+      "a_base": 288,
+      "src": 1001,
+      "dst": 1002
+    },
+    {
+      "flags": 6,
+      "n_in": 256,
+      "n_out": 128,
+      "w_base": 576,
+      "a_base": 0,
+      "src": 1002,
+      "dst": 1056
+    }
+  ],
+  "finaliser": {
+    "affine_shift": 20,
+    "y_shift": 14,
+    "y_clamp": 512,
+    "delta_scale": 2457.6,
+    "rom": "kbnn_tanh_q64.hex"
+  },
+  "image": "joint_plane.kbd",
+  "image_sha1": "96958f8f52235874051066b5265a020799613960",
+  "source_image": "dec_all_heads4_v9_tdd.kbd",
+  "source_sha256": "811b23110f70ba0c2dd0cbc6242e8e2ff74576056bd764eed507e28f3a9f84f6",
+  "training_seed": 136821
+}

@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+build/
+sim/vectors/
+.Xil/
+*.jou
+vivado*.log
+third_party/adi-hdl/projects/pluto_kbnn_lean_full/

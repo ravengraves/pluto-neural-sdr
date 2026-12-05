@@ -1,0 +1,5 @@
+numpy>=1.26,<2
+h5py>=3.10
+paramiko>=3
+pylibiio>=0.25,<1
+pyadi-iio>=0.0.21

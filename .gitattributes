@@ -1,0 +1,4 @@
+*.frm binary
+*.dtb binary
+*.kbd binary
+*.csv text eol=lf

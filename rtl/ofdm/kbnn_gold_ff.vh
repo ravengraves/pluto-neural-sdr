@@ -1,0 +1,35 @@
+// Generated: GF(2) fast-forward of the 38.211 Gold LFSRs by Nc=1600 steps (see sim/golden / plan).
+localparam [30:0] GOLD_X1_1600 = 31'h5e485840;
+function [30:0] gold_x2_ff; input [30:0] c; begin
+    gold_x2_ff[0] = ^(c & 31'h0099110e);
+    gold_x2_ff[1] = ^(c & 31'h0132221c);
+    gold_x2_ff[2] = ^(c & 31'h02644438);
+    gold_x2_ff[3] = ^(c & 31'h04c88870);
+    gold_x2_ff[4] = ^(c & 31'h099110e0);
+    gold_x2_ff[5] = ^(c & 31'h132221c0);
+    gold_x2_ff[6] = ^(c & 31'h26444380);
+    gold_x2_ff[7] = ^(c & 31'h4c888700);
+    gold_x2_ff[8] = ^(c & 31'h19110e0f);
+    gold_x2_ff[9] = ^(c & 31'h32221c1e);
+    gold_x2_ff[10] = ^(c & 31'h6444383c);
+    gold_x2_ff[11] = ^(c & 31'h48887077);
+    gold_x2_ff[12] = ^(c & 31'h1110e0e1);
+    gold_x2_ff[13] = ^(c & 31'h2221c1c2);
+    gold_x2_ff[14] = ^(c & 31'h44438384);
+    gold_x2_ff[15] = ^(c & 31'h08870707);
+    gold_x2_ff[16] = ^(c & 31'h110e0e0e);
+    gold_x2_ff[17] = ^(c & 31'h221c1c1c);
+    gold_x2_ff[18] = ^(c & 31'h44383838);
+    gold_x2_ff[19] = ^(c & 31'h0870707f);
+    gold_x2_ff[20] = ^(c & 31'h10e0e0fe);
+    gold_x2_ff[21] = ^(c & 31'h21c1c1fc);
+    gold_x2_ff[22] = ^(c & 31'h438383f8);
+    gold_x2_ff[23] = ^(c & 31'h070707ff);
+    gold_x2_ff[24] = ^(c & 31'h0e0e0ffe);
+    gold_x2_ff[25] = ^(c & 31'h1c1c1ffc);
+    gold_x2_ff[26] = ^(c & 31'h38383ff8);
+    gold_x2_ff[27] = ^(c & 31'h70707ff0);
+    gold_x2_ff[28] = ^(c & 31'h60e0ffef);
+    gold_x2_ff[29] = ^(c & 31'h41c1ffd1);
+    gold_x2_ff[30] = ^(c & 31'h0383ffad);
+end endfunction
