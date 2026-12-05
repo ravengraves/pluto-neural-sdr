@@ -38,7 +38,7 @@ In bidirectional held-out replay, the selected model pair made 12,231 errors in 
 
 Vivado 2025.2 rebuilt the design from the vendored sources and met all routed timing constraints. The configuration stream from its FPGA synchronization word onward matched the benchtop-tested image byte-for-byte (SHA-256 `dc8671628f4fc184fb4eff79b15d3bc84636c618380a3d9869bf84472c21a13b`). The complete rebuilt firmware passed a checksummed RAM upload to a Rev.C radio. The packaged firmware SHA-256 is `4e2a048393e2f6bdb98c8d9eaff5626271548cc2d6bdf0ca4f5c68debc14cae1`.
 
-Full training reproduced the selected plane, its metadata, and the three decoder JSON files byte-for-byte. The neural Verilator link delivered all 40 expected payload segments in order for each of QPSK, 16-QAM and 64-QAM. The classical 16-QAM link also delivered 40/40. The decoder test checked every table address for all three modulations.
+Full training reproduced the selected plane, its metadata, and the three decoder JSON files byte-for-byte. The neural Verilator link delivered all 40 expected payload segments in order for each of QPSK, 16-QAM and 64-QAM. The classical 16-QAM link also delivered 40/40. The decoder test checked every table address for all three modulations. A separate end-to-end check recorded 18 fresh captures across both directions and all three modulations at a single TX gain. All 18 produced labelled codewords. A four-step training run selected checkpoints on validation BLER and evaluated them on held-out recordings. The five-run table above uses the full-campaign model.
 
 ## Usage
 
