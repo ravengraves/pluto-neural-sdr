@@ -218,3 +218,42 @@ Run the benchmark on the USB host with three idle radios and the UDP bridge buil
 ```
 
 Each invocation saves its commands, per-radio firmware versions, bridge logs, hardware counters and per-path results. The two-second warmup and drain are outside the timed delivery window. The archived CSV includes all 28 scouting windows and ten confirmation windows. [Per-run throughput and loss](tdma64.csv)
+
+## Equal transmit allocation
+
+All three senders offered traffic concurrently. Each radio transmitted 64-QAM in its assigned TDMA slots on the approximately 2 m bench. Each row reports five separately restarted 15-second runs. Each sender offered 9 Mbit/s of randomized 512-byte UDP payloads. The two receiver configurations reused the same five payload seeds and alternated test order. Both stages on enables the resident correction plane and soft decoder on every receiver. The test checked applied AXI enables and matching programs before and after each window. All configurations used firmware `0x0007ffff`, 906 MHz, full band, e12, six LDPC iterations, R1 and −12 dB TX gain.
+
+Slot 0 carries two NR frames for synchronization, and each later slot carries one frame. For 2/2/2, the NR owns slot 0, UE1 owns slots 1–2 and UE2 owns slots 3–4. For 4/4/4, the NR owns slots 0–2, UE1 owns slots 3–6 and UE2 owns slots 7–10. Both UEs listen in all NR slots. The NR listens in both UE allocations. This gives each radio equal scheduled data frames in the two new schedules. The 2/1/1 split repeats the original measurement as a control.
+
+Mean ± sample standard deviation of verified UDP payload goodput in Mbit/s:
+
+| TX frames (NR/UE1/UE2) | Both neural stages | NR → UE1 | NR → UE2 | NR → both | UE1 → NR | UE2 → NR | Aggregate |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 2/1/1 | off | 3.34 ± 1.20 | 5.83 ± 0.07 | 3.20 ± 1.16 | 2.67 ± 0.23 | 2.28 ± 0.54 | 8.15 ± 0.44 |
+| 2/1/1 | on | 2.46 ± 1.72 | 5.79 ± 0.09 | 2.36 ± 1.64 | 2.69 ± 0.23 | 2.21 ± 0.63 | 7.26 ± 1.31 |
+| 2/2/2 | off | 2.60 ± 0.60 | 3.75 ± 0.04 | 2.45 ± 0.56 | 3.82 ± 0.21 | 2.69 ± 1.05 | 8.95 ± 1.10 |
+| 2/2/2 | on | 3.30 ± 0.53 | 3.73 ± 0.08 | 3.12 ± 0.51 | 3.87 ± 0.18 | 3.15 ± 0.88 | 10.14 ± 1.24 |
+| 4/4/4 | off | 2.32 ± 1.03 | 2.73 ± 1.47 | 1.94 ± 1.13 | 2.91 ± 1.53 | 2.07 ± 1.22 | 6.92 ± 3.72 |
+| 4/4/4 | on | 1.06 ± 1.32 | 1.44 ± 1.81 | 0.78 ± 1.29 | 1.48 ± 2.02 | 1.02 ± 1.56 | 3.28 ± 4.70 |
+
+NR → both counts a payload once when both UEs received that exact packet during the window. Aggregate adds this common downlink to the two uplinks. UE uplink traffic terminates at the NR. Neither UE listens during the other UE’s slots. UDP loss below includes a two-second drain for late packets.
+
+| TX frames | Both neural stages | NR → UE1 loss | NR → UE2 loss | UE1 → NR loss | UE2 → NR loss |
+|---|---|---:|---:|---:|---:|
+| 2/1/1 | off | 62.8% | 35.1% | 70.2% | 74.6% |
+| 2/1/1 | on | 72.6% | 35.5% | 69.9% | 75.3% |
+| 2/2/2 | off | 71.0% | 58.2% | 57.4% | 70.1% |
+| 2/2/2 | on | 63.3% | 58.4% | 56.8% | 64.9% |
+| 4/4/4 | off | 74.2% | 69.6% | 67.6% | 76.9% |
+| 4/4/4 | on | 88.2% | 84.0% | 83.5% | 88.6% |
+
+To reproduce one measurement, run the command below on the USB host with the models resident on three idle radios. Use `--neural off` for bypass and `--frames 4/4/4` for the longer equal allocation.
+
+```sh
+.venv/bin/python host/udp/benchmark_tdma64.py \
+  --nr "$NR_IP" --ue1 "$UE1_IP" --ue2 "$UE2_IP" --frames 2/2/2 --neural on \
+  --tx-gain -12 --eblk 12 --payload 512 --loads 9 --seconds 15 --runs 1 \
+  --out "$HOME/data/tdma-equal-run1"
+```
+
+[All 30 runs, per-path packet counts and applied neural enables](tdma64_equal.csv)

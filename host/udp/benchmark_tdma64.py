@@ -88,6 +88,10 @@ def main():
     for role in ('nr', 'ue1', 'ue2'):
         p.add_argument('--' + role, required=True)
     p.add_argument('--out', type=Path, required=True)
+    p.add_argument('--frames', choices=('2/1/1', '2/2/2', '4/4/4'), default='2/1/1',
+                   help='TX frames per superframe for NR, UE1 and UE2')
+    p.add_argument('--neural', choices=('off', 'on'), default='off',
+                   help='enable both resident neural receiver stages on all three radios')
     p.add_argument('--tx-gain', type=float, default=-12)
     p.add_argument('--eblk', type=int, default=20)
     p.add_argument('--band', type=lambda v: int(v, 0), default=255)
@@ -102,14 +106,29 @@ def main():
             or not 16 <= args.payload <= 1472 or not math.isfinite(args.seconds)
             or any(not math.isfinite(v) or v <= 0 for v in args.loads)):
         p.error('invalid endpoints, run length, payload size or offered loads')
-    profile = FrameProfile(2, args.eblk, 6, 1, args.band, 0, 1, 3)
+    nr, ue1, ue2 = map(int, args.frames.split('/'))
+    # Slot zero contains the NR synchronization pair. Each later slot carries one frame.
+    slots = nr + ue1 + ue2 - 1
+    down = (1 << (nr - 1)) - 1
+    up1 = ((1 << ue1) - 1) << (nr - 1)
+    up2 = ((1 << ue2) - 1) << (nr - 1 + ue1)
+    profile = FrameProfile(2, args.eblk, 6, 1, args.band, 0, 1, slots)
     args.out.mkdir(parents=True, exist_ok=False)
-    masks = [(1, 6), (2, 1), (4, 1)]
+    masks = [(down, up1 | up2), (up1, down), (up2, down)]
     with ExitStack() as stack:
         nodes = [stack.enter_context(LinkControl(ip)) for ip in ips]
         if any(n.client.reg_get('MODE') for n in nodes):
             raise RuntimeError('three idle radios required')
         versions = [n.client.reg_get('VERSION') for n in nodes]
+        def verify_neural(node):
+            state = node.status()
+            enabled = args.neural == 'on'
+            if (state['neural_pending'] or any(state[key] != enabled for key in
+                    ('requested_plane', 'requested_decoder', 'applied_plane', 'applied_decoder'))
+                    or (enabled and not (state['matching_plane'] and state['matching_decoder']))):
+                raise RuntimeError(f'neural readback mismatch: {state}')
+            return state
+
         commands = {}
         procs = []
         sinks = []
@@ -126,7 +145,7 @@ def main():
             cmd = [str(HERE / 'build/kbnn_udp'), '--role', 'rover' if i else 'hub',
                    '--frame-profile', 'auto', '--ip', ips[i], '--freq', '906000000',
                    '--tx-gain', str(args.tx_gain), '--band', hex(args.band),
-                   '--plane', 'off', '--decoder', 'off', '--slots', '3',
+                   '--plane', args.neural, '--decoder', args.neural, '--slots', str(slots),
                    '--tx-mask', str(masks[i][0]), '--rx-mask', str(masks[i][1]),
                    '--mod', '2', '--eblk', str(args.eblk), '--iters', '6', '--repeat', '1',
                    '--listen', f'127.0.0.1:{PORTS[i]}', '--forward', f'127.0.0.1:{PORTS[i]+1}']
@@ -149,6 +168,7 @@ def main():
                         if (mask.tx, mask.rx) != masks[i]:
                             raise RuntimeError(f'wrong slot masks for {ips[i]}')
                     counters = ('RX_OK', 'RX_BAD', 'RX_IDLE', 'RX_OVERRUNS')
+                    states = [verify_neural(node) for node in nodes]
                     before = [node.client.reg_get_many(counters) for node in nodes]
                     row = trial(src, sinks, args.loads[k], args.payload, args.seconds,
                                 args.seed + run * len(args.loads) + k)
@@ -158,6 +178,11 @@ def main():
                         after = nodes[i].client.reg_get_many(counters)
                         for name, a, b in zip(counters, before[i], after):
                             row[label + '_' + name.lower()] = (b - a) & 0xffffffff
+                        verify_neural(nodes[i])
+                        row[label + '_plane'] = int(states[i]['applied_plane'])
+                        row[label + '_decoder'] = int(states[i]['applied_decoder'])
+                    row['frames'] = args.frames
+                    row['neural'] = args.neural
                     row['run'] = run + 1
                     if writer is None:
                         writer = csv.DictWriter(f, fieldnames=row)

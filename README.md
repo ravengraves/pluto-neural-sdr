@@ -10,6 +10,8 @@ The current image is `firmware/pluto_tdd_frame_profile.frm` (VERSION `0x0007ffff
 
 **9.01 ± 1.37 Mbit/s aggregate UDP payload goodput** across five independently restarted 15-second runs, with 9 Mbit/s offered per sender. The highest of those five runs was 10.78 Mbit/s. This 64-QAM benchtop measurement counts the shared downlink once and includes both uplinks. Mean per-path UDP loss reached 82.2% under saturation. [Per-link throughput, loss and reproduction command](docs/neural_llr/frame_profile/README.md#three-radio-64-qam-throughput)
 
+With equal 2/2/2 frame allocations and both neural receiver stages enabled, the three radios delivered **10.14 ± 1.24 Mbit/s aggregate** over five 15-second runs. Mean per-path UDP loss was 56.8–64.9% at 9 Mbit/s offered per sender. [Equal-frame BNN comparison and per-path throughput](docs/neural_llr/frame_profile/README.md#equal-transmit-allocation)
+
 ## Previous single-program image resource usage and timing
 
 The previous single-program neural image targets the XC7Z010-1. Slack values are from routed timing analysis.
