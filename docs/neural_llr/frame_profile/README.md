@@ -257,3 +257,14 @@ To reproduce one measurement, run the command below on the USB host with the mod
 ```
 
 [All 30 runs, per-path packet counts and applied neural enables](tdma64_equal.csv)
+
+## Repeat of the 2/2/2 comparison
+
+Five fresh pairs used the equal two-frame allocation on firmware `0x0007ffff`. Each trial restarted all three bridges. The modes shared one new payload seed per pair and alternated order between pairs. At 906 MHz each sender offered 9 Mbit/s of 512-byte UDP payloads over 15 seconds using 64-QAM, e12, R1, six LDPC iterations, full band and −12 dB TX gain. Both stages were verified on all three receivers. The table reports mean ± sample standard deviation of verified UDP payload goodput in Mbit/s. The common downlink counts each broadcast once upon delivery to both UEs.
+
+| Plane and decoder | NR → both UEs | UE1 → NR | UE2 → NR | Aggregate |
+|---|---:|---:|---:|---:|
+| Off | 3.48 ± 0.07 | 3.86 ± 0.16 | 3.01 ± 0.33 | 10.35 ± 0.31 |
+| On | 3.50 ± 0.07 | 3.95 ± 0.19 | 2.75 ± 1.20 | 10.20 ± 1.32 |
+
+Across the five pairs, the mean on-minus-off aggregate difference was -0.15 Mbit/s (sample SD 1.13). The on and off measurements occupied successive on-air windows. [Ten individual runs](tdma64_222_repeat.csv)
