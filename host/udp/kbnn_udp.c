@@ -21,7 +21,7 @@
 
 enum { MODE=2,TONE_AMP=4,MCS=11,SIGMA2=12,W_SCALE=13,TX_BLOCKS=14,RX_OK=16,RX_BAD=17,
        RX_FRAMES=19,RX_OVERRUN=23,TX_UNDERRUN=24,RX_LEVEL=29,AGC_CFG=33,AGC_STAT=34,
-       BNN_CTRL=40,TXMASK=45,RXMASK=46,RX_NOISE=47,RX_SIG=48,SYNC_CTL=49,
+       BOOT_PROFILE=35,BOOT_STATUS=36,PROFILE_REQUEST=37,ACTIVE_PROFILE=38,LINK_STATUS=39,BNN_CTRL=40,TXMASK=45,RXMASK=46,RX_NOISE=47,RX_SIG=48,SYNC_CTL=49,
        TDD_CFG=51,TDD_STAT=52,RX_MCS=53,BAND_CFG=54,TDD_TIME=55,ULOFF=56 };
 #define QUEUE 256
 
@@ -30,9 +30,11 @@ struct node {
     struct kbnn_reliability nn;
     unsigned slots,txmask,rxmask,mod,repeat,tx_batch,rx_batch,kernel_buffers;
     int decoder_on,plane_on;
+    int profile_request,frame_profile,follow_profile,live_profile;
+    uint32_t learned_profile;
     int txmask_set,rxmask_set,rx_bandwidth_set,nn_experimental;
     double frequency,tx_gain,rx_gain,rx_bandwidth,seconds;
-    unsigned band,eblk,iters,guard;
+    unsigned band,eblk,iters,guard,rs;
     unsigned squelch_seed;
     int squelch_gain_comp;
     int ctl,sock,hub,ta,rx_gain_auto;
@@ -55,7 +57,7 @@ struct node {
     double last_sigma,pending_sigma;
     unsigned rephases,last_nominal;
 };
-static struct node n={.ctl=-1,.sock=-1,.ip="",.role="hub",
+static struct node n={.profile_request=-1,.ctl=-1,.sock=-1,.ip="",.role="hub",
     .listen="127.0.0.1:5000",.frequency=906e6,.tx_gain=0,.rx_gain=73,.rx_gain_auto=1,.rx_bandwidth=2000000,.band=24,.eblk=50,.iters=12,.guard=1,
     .queue_lock=PTHREAD_MUTEX_INITIALIZER,.dest_lock=PTHREAD_MUTEX_INITIALIZER,
     .wire_lock=PTHREAD_MUTEX_INITIALIZER,.slots=3,.repeat=4,.nn_mode="off"};
@@ -247,14 +249,38 @@ static void setup_radio(void) {
     uint32_t version=rd(1);
     if (rd(0)!=0x4b424e4e || (version>>16)!=7 || (version&0xe401)!=0xe401)
         fatal("requires current TDD firmware with phase-scrambled repetition and AGC");
+    if (n.profile_request==1 && !(version&0x40)) fatal("automatic frame profiles require feature 0x0040");
+    n.live_profile=(version&0x80)!=0;
+    n.frame_profile=(version&0x40) && n.profile_request!=0;
+    n.follow_profile=n.frame_profile && !n.hub;
+    if(n.frame_profile && n.hub && n.eblk<5) fatal("NR profile eblk must be at least five");
+    if(n.frame_profile && n.hub && n.repeat>1 && (n.mod+1u)*(unsigned)__builtin_popcount(n.band)>4)
+        fatal("repeat RAM supports up to four QPSK, two 16-QAM or one 64-QAM subcarrier groups");
+    uint32_t mask=n.follow_profile || n.slots==32?0xffffffffu:(1u<<n.slots)-1;
+    if(!n.txmask_set)n.txmask=n.hub?1:mask&~1u;
+    if(!n.rxmask_set)n.rxmask=n.hub?mask&~1u:1;
+    if((!n.txmask && !n.follow_profile) || !n.rxmask || ((n.txmask|n.rxmask)&~mask) || (n.txmask&n.rxmask) || ((n.txmask&1)!= (unsigned)n.hub))fatal("invalid/disjoint slot masks or slot-0 owner");
+    if(!n.tx_batch)n.tx_batch=n.follow_profile ? 64 : n.band==24?4:n.hub?(8u<<n.mod):64;
+    if(!n.rx_batch)n.rx_batch=n.follow_profile ? 16 : n.band==24?8:n.hub?64:(8u<<n.mod);
+    if(!n.kernel_buffers)n.kernel_buffers=4;
+    if((n.tx_batch&1) || (n.rx_batch&1) || n.kernel_buffers>8)fatal("DMA cell batches must be even; kernel buffers must be 1..8");
+    if(!n.rx_bandwidth_set)n.rx_bandwidth=!n.frame_profile && n.band==24?2000000:6144000;
+    if(n.follow_profile && !(n.rxmask&1u))fatal("automatic UE must receive the NR reference slot");
+    if(n.nn_path && !n.follow_profile && !n.nn_experimental && (n.band!=255 || n.eblk!=20 || n.iters!=6 || n.repeat!=1))
+        fatal("NN training profile is full-band/e20/6iter/R1; use --nn-profile experimental for other profiles");
     if(n.band!=24 && !(version&8))fatal("wideband streaming requires DMA-valid firmware (feature 0x0008); flash the updated verified image");
     n.squelch_gain_comp=(version&0x8000)!=0;
     if (rd(MODE)!=0) fatal("modem already active; stop its current owner before starting this node");
     uint32_t ctrl=rd(BNN_CTRL);
-    if(n.decoder_on && (!(version&16) || ((rd(44)>>12)&7)!=(1u|(n.mod<<1))))
-        fatal("load and verify a matching decoder model before enabling it");
+    if(n.decoder_on) {
+        uint32_t status=(rd(44)>>12)&15;
+        bool ready=(version&0x20) && (status&8) ? (status & (1u<<n.mod)) != 0 :
+                                                  status == (1u|(n.mod<<1));
+        if(!(version&16) || (n.follow_profile ? status!=15 : !ready))
+            fatal("load and verify a matching decoder model before enabling it");
+    }
     uint32_t plane_mod=(ctrl>>8)&15;
-    if(n.plane_on && (!(ctrl&1u) || (plane_mod!=15 && plane_mod!=n.mod)))
+    if(n.plane_on && (!(ctrl&1u) || (plane_mod!=15 && (n.follow_profile || plane_mod!=n.mod))))
         fatal("swap a matching plane image before enabling it");
     n.configured=1; wr(MODE,0); wr(AGC_CFG,0);
     wr(BNN_CTRL,(ctrl&~7u) | (n.plane_on?(ctrl&3u):0u) | (n.decoder_on?4u:0u));
@@ -307,12 +333,27 @@ static void setup_radio(void) {
     check_attr(channel(n.phy,"altvoltage0",1),"powerdown",0,0);
     check_attr(channel(n.phy,"altvoltage1",1),"powerdown",0,0);
     if (!(spi_rd(0x15)&0x80)) fatal("independent FDD pin control was not enabled");
-    wr(TONE_AMP,(69u<<24)|(48u<<16)); wr(SYNC_CTL,0x2809a00d);
-    wr(MCS,((n.repeat==4?2u:n.repeat==2?1u:0u)<<24)|(n.iters<<16)|(n.eblk<<8)|n.mod); wr(RX_MCS,0);
+    wr(TONE_AMP,((n.frame_profile?61u:69u)<<24)|(48u<<16)); wr(SYNC_CTL,0x2809a00d);
+    if(!n.follow_profile)
+        wr(MCS,((n.repeat==4?2u:n.repeat==2?1u:0u)<<24)|(n.iters<<16)|(n.eblk<<8)|n.mod);
+    wr(RX_MCS,0);
     wr(SIGMA2,671089); n.last_nominal=400; n.w_word=(3u<<16)|400; wr(W_SCALE,n.w_word);
-    wr(BAND_CFG,n.band|(1u<<10)); wr(TXMASK,n.txmask); wr(RXMASK,n.rxmask);
+    wr(BAND_CFG,(n.band|(n.rs<<8))|(1u<<10)); wr(TXMASK,n.txmask); wr(RXMASK,n.rxmask);
     wr(TDD_TIME,0x28081428);
-    wr(TDD_CFG,(n.hub?1u:2u)|((n.slots-1)<<2)|(n.guard<<7)|(1u<<13)|(1u<<15)|(1u<<17)|((uint32_t)(n.ta&4095)<<20));
+    wr(TDD_CFG,(n.hub?1u:2u)|((n.slots-1)<<2)|(n.guard<<7)|((uint32_t)n.frame_profile<<19)|(1u<<13)|(1u<<15)|(1u<<17)|((uint32_t)(n.ta&4095)<<20));
+    if(n.hub && n.frame_profile && n.live_profile) {
+        unsigned log_repeat=n.repeat==4?2u:n.repeat==2?1u:0u;
+        uint32_t profile=n.mod|(n.eblk<<2)|(n.iters<<8)|(log_repeat<<13)|(n.rs<<15)|
+                         (n.band<<16)|(n.guard<<24)|((n.slots-1)<<27);
+        wr(PROFILE_REQUEST,profile);
+        for(unsigned attempt=0;attempt<100;attempt++) {
+            uint32_t status=rd(LINK_STATUS);
+            if(status&14u) fatal("NR startup profile rejected");
+            if((status&17u)==16u && rd(ACTIVE_PROFILE)==profile) break;
+            if(attempt==99) fatal("NR startup profile commit timed out");
+            usleep(1000);
+        }
+    }
     spi_wr(0xfc,(spi_rd(0xfc)&31)|(1u<<5)); spi_wr(0xfe,(spi_rd(0xfe)&31)|(1u<<5));
     unsigned seed=spi_rd(0x2b0)&127,imax=spi_rd(0xfd)&127;
     n.squelch_seed=seed;
@@ -341,9 +382,13 @@ static void setup_radio(void) {
     n.tx_started=1;
     if (pthread_create(&n.rx_thread,NULL,receive,NULL)) fatal("RX thread");
     n.rx_started=1;
-    fprintf(stderr,"READY role=%s ip=%s uri=%s LO=%.3fMHz band=0x%02x mod=%u e%u R%u iters%u TX=%.2fdB listen=%s forward=%s AGCseed=%u RXbw=%.3fMHz RXseed=%.1fdB AGCramp=%u GS=%u\n",
+    if (n.follow_profile)
+        fprintf(stderr,"READY role=%s ip=%s uri=%s LO=%.3fMHz RXbw=%.3fMHz txmask=0x%08x rxmask=0x%08x plane=%d decoder=%d\n",
+                n.role,n.ip,n.uri,n.frequency/1e6,n.rx_bandwidth/1e6,n.txmask,n.rxmask,n.plane_on,n.decoder_on);
+    else fprintf(stderr,"READY role=%s ip=%s uri=%s LO=%.3fMHz band=0x%02x mod=%u e%u R%u iters%u TX=%.2fdB listen=%s forward=%s AGCseed=%u RXbw=%.3fMHz RXseed=%.1fdB AGCramp=%u GS=%u\n",
         n.role,n.ip,n.uri,n.frequency/1e6,n.band,n.mod,n.eblk,n.repeat,n.iters,n.tx_gain,n.listen,n.forward?n.forward:"last UDP sender",seed,n.rx_bandwidth/1e6,n.rx_gain,ramp,n.guard);
-    fprintf(stderr,"PLAN slots=%u txmask=0x%08x rxmask=0x%08x superframe_ms=%.6f NN=%s model=%s profile=%s\n",n.slots,n.txmask,n.rxmask,(14*(n.slots+1)+n.guard*n.slots)*1096/7680.,n.nn_mode,n.nn_path?n.nn_path:"none",n.nn_experimental?"experimental":"strict");
+    fprintf(stderr,"FRAME_PROFILE %s\n",n.follow_profile?"awaiting NR header":n.frame_profile?"NR advertises":"fixed");
+    if (!n.follow_profile) fprintf(stderr,"PLAN slots=%u txmask=0x%08x rxmask=0x%08x superframe_ms=%.6f NN=%s model=%s profile=%s\n",n.slots,n.txmask,n.rxmask,(14*(n.slots+1)+n.guard*n.slots)*1096/7680.,n.nn_mode,n.nn_path?n.nn_path:"none",n.nn_experimental?"experimental":"strict");
     fprintf(stderr,"DMA tx_batch_cells=%u rx_batch_cells=%u kernel_buffers=%u\n",n.tx_batch,n.rx_batch,n.kernel_buffers);
 }
 
@@ -357,9 +402,41 @@ static int calibration_skip(void) {
     }
     return 1;
 }
+static uint32_t advertised_profile(void) {
+    if(n.live_profile && n.frame_profile) {
+        unsigned role=(rd(LINK_STATUS)>>5)&3u;
+        if(role==1u) return rd(ACTIVE_PROFILE);
+        if(role!=2u) return 0;
+        return (rd(BOOT_STATUS)&1u) ? rd(BOOT_PROFILE) : 0;
+    }
+    if(n.follow_profile) return (rd(BOOT_STATUS)&1u) ? rd(BOOT_PROFILE) : 0;
+    uint32_t mcs=rd(MCS), band=rd(BAND_CFG), slots=rd(TDD_CFG);
+    unsigned e=(mcs>>8)&63u, iters=(mcs>>16)&31u, repeat=(mcs>>24)&3u, guard=(slots>>7)&7u;
+    if(e<5) e=5;
+    if(e>50) e=50;
+    return (mcs&3u) | e<<2 | (iters?iters:1u)<<8 | (repeat==3?2u:repeat)<<13 |
+           ((band>>8)&1u)<<15 | ((band&255u)?(band&255u):255u)<<16 |
+           (guard?guard:1u)<<24 | ((slots>>2)&31u)<<27;
+}
+
 static int noise_update(void) {
     static double s2[32],h2[32],raw_noise[32],raw_signal[32];
     static unsigned attempts,valid;
+    if (n.frame_profile) {
+        uint32_t profile=advertised_profile();
+        if (n.learned_profile!=profile) {
+            n.learned_profile=profile;
+            valid=attempts=0; n.pending_sigma=0; n.last_sigma=0;
+            if (profile) {
+                n.mod=profile&3u; n.eblk=(profile>>2)&63u; n.iters=(profile>>8)&31u;
+                n.repeat=1u<<((profile>>13)&3u); n.rs=(profile>>15)&1u; n.band=(profile>>16)&255u;
+                n.guard=(profile>>24)&7u; n.slots=1u+(profile>>27);
+                fprintf(stderr,"NR_PROFILE mod=%u e=%u iters=%u repeat=%u band=0x%02x rs=%u guard=%u slots=%u\n",
+                        n.mod,n.eblk,n.iters,n.repeat,n.band,n.rs,n.guard,n.slots);
+            } else fprintf(stderr,"NR_PROFILE lost\n");
+        }
+        if (!profile || !n.band) return 0;
+    }
     unsigned groups=0;for(unsigned b=n.band;b;b>>=1)groups+=b&1;
     double denominator=13.*groups; static unsigned gain_steps[32];
     {
@@ -407,7 +484,8 @@ static int noise_update(void) {
     sq=kbnn_squelch_base(sq,steps/keep,n.squelch_gain_comp);
     n.last_nominal=ws;
     uint32_t sigma_reg=(uint32_t)lround(sigma*67108864.);
-    if(n.nn_path && strcmp(n.nn_mode,"off")) {
+    if(n.nn_path && strcmp(n.nn_mode,"off") && (n.nn_experimental ||
+        (n.band==255 && n.eblk==20 && n.iters==6 && n.repeat==1))) {
         qsort(raw_noise,used,sizeof(double),double_compare);qsort(raw_signal,used,sizeof(double),double_compare);
         double noise=used%2?raw_noise[used/2]:(raw_noise[used/2-1]+raw_noise[used/2])*.5;
         double signal=used%2?raw_signal[used/2]:(raw_signal[used/2-1]+raw_signal[used/2])*.5;
@@ -424,7 +502,7 @@ static int noise_update(void) {
 int main(int argc,char **argv) {
     for (int i=1;i<argc;i++) {
         if (!strcmp(argv[i],"--help")) {
-            printf("Usage: %s --role hub|rover --ip PLUTO_IP [--uri IIO_URI] [--listen IP:PORT] [--forward IP:PORT] [--freq HZ] [--tx-gain DB] [--rx-gain DB|auto] [--rx-bandwidth HZ] [--guard SYMBOLS] [--ta SAMPLES] [--seconds N] [--tx-batch-cells N] [--rx-batch-cells N] [--kernel-buffers N] [--slots N] [--tx-mask MASK] [--rx-mask MASK] [--mod 0|1|2] [--eblk N] [--iters N] [--repeat 1|2|4] [--band MASK] [--decoder on|off] [--plane on|off] [--nn-model JSON] [--nn-mode off|shadow|on] [--nn-profile strict|experimental]\nDefaults: 1.17MHz band0x18,7.68MSps,QPSK e50,R4,TX0dB,RXseed=maximum available (73dB at906MHz),RXbw2MHz,LO906MHz,UDP127.0.0.1:5000. RX gain seeds fabric AGC; it remains adaptive. Without --forward reply to last local sender.\n",argv[0]); return 0;
+            printf("Usage: %s --role hub|rover --ip PLUTO_IP [--uri IIO_URI] [--listen IP:PORT] [--forward IP:PORT] [--frame-profile auto|fixed] [--freq HZ] [--tx-gain DB] [--rx-gain DB|auto] [--rx-bandwidth HZ] [--guard SYMBOLS] [--ta SAMPLES] [--seconds N] [--tx-batch-cells N] [--rx-batch-cells N] [--kernel-buffers N] [--slots N] [--tx-mask MASK] [--rx-mask MASK] [--mod 0|1|2] [--eblk N] [--iters N] [--repeat 1|2|4] [--band MASK] [--rs 0|1] [--decoder on|off] [--plane on|off] [--nn-model JSON] [--nn-mode off|shadow|on] [--nn-profile strict|experimental]\nDefaults: 1.17MHz band0x18,7.68MSps,QPSK e50,R4,TX0dB,RXseed=maximum available (73dB at906MHz),RXbw2MHz,LO906MHz,UDP127.0.0.1:5000. RX gain seeds fabric AGC; it remains adaptive. Without --forward reply to last local sender.\n",argv[0]); return 0;
         }
         if (i+1>=argc) fatal("missing option value");
         const char *key=argv[i],*v=argv[++i];
@@ -433,6 +511,11 @@ int main(int argc,char **argv) {
         else if (!strcmp(key,"--uri")) n.uri=v;
         else if (!strcmp(key,"--listen")) n.listen=v;
         else if (!strcmp(key,"--forward")) n.forward=v;
+        else if (!strcmp(key,"--frame-profile")) {
+            if (!strcmp(v,"auto")) n.profile_request=1;
+            else if (!strcmp(v,"fixed")) n.profile_request=0;
+            else fatal("--frame-profile expects auto or fixed");
+        }
         else if (!strcmp(key,"--freq")) n.frequency=number(v);
         else if (!strcmp(key,"--tx-gain")) n.tx_gain=number(v);
         else if (!strcmp(key,"--rx-gain")) {
@@ -453,11 +536,12 @@ int main(int argc,char **argv) {
         else if (!strcmp(key,"--nn-model")) n.nn_path=v;
         else if (!strcmp(key,"--nn-mode")) n.nn_mode=v;
         else if (!strcmp(key,"--nn-profile")) {if(strcmp(v,"strict") && strcmp(v,"experimental"))fatal("invalid NN profile");n.nn_experimental=!strcmp(v,"experimental");}
-        else if (!strcmp(key,"--slots") || !strcmp(key,"--mod") || !strcmp(key,"--eblk") || !strcmp(key,"--iters") || !strcmp(key,"--repeat")) {
+        else if (!strcmp(key,"--slots") || !strcmp(key,"--mod") || !strcmp(key,"--eblk") || !strcmp(key,"--iters") || !strcmp(key,"--repeat") || !strcmp(key,"--rs")) {
             double x=number(v);if(x<0 || x>50 || x!=floor(x))fatal("invalid integer radio option");
             if(!strcmp(key,"--slots"))n.slots=(unsigned)x;
             else if(!strcmp(key,"--mod"))n.mod=(unsigned)x;
             else if(!strcmp(key,"--eblk"))n.eblk=(unsigned)x;
+            else if(!strcmp(key,"--rs")){if(x>1)fatal("--rs expects 0 or 1"); n.rs=(unsigned)x;}
             else if(!strcmp(key,"--iters"))n.iters=(unsigned)x;
             else n.repeat=(unsigned)x;
         }
@@ -484,20 +568,10 @@ int main(int argc,char **argv) {
     n.hub=!strcmp(n.role,"hub");
     if(n.slots<2 || n.slots>32 || n.mod>2 || n.eblk<4 || n.eblk>50 || n.iters<1 || n.iters>31 || (n.repeat!=1 && n.repeat!=2 && n.repeat!=4) || !n.band || n.band>255)fatal("invalid modem profile");
     unsigned shifted=n.band;while(!(shifted&1))shifted>>=1;if(shifted&(shifted+1))fatal("band must be contiguous");
-    uint32_t mask=n.slots==32?0xffffffffu:(1u<<n.slots)-1;
-    if(!n.txmask_set)n.txmask=n.hub?1:mask&~1u;
-    if(!n.rxmask_set)n.rxmask=n.hub?mask&~1u:1;
-    if(!n.txmask || !n.rxmask || ((n.txmask|n.rxmask)&~mask) || (n.txmask&n.rxmask) || ((n.txmask&1)!= (unsigned)n.hub))fatal("invalid/disjoint slot masks or slot-0 owner");
-    if(!n.tx_batch)n.tx_batch=n.band==24?4:n.hub?(8u<<n.mod):64;
-    if(!n.rx_batch)n.rx_batch=n.band==24?8:n.hub?64:(8u<<n.mod);
-    if(!n.kernel_buffers)n.kernel_buffers=4;
-    if((n.tx_batch&1) || (n.rx_batch&1) || n.kernel_buffers>8)fatal("DMA cell batches must be even; kernel buffers must be 1..8");
-    if(!n.rx_bandwidth_set)n.rx_bandwidth=n.band==24?2000000:6144000;
     if(strcmp(n.nn_mode,"off") && strcmp(n.nn_mode,"on") && strcmp(n.nn_mode,"shadow"))fatal("invalid NN mode");
     if(!n.nn_path && strcmp(n.nn_mode,"off"))fatal("NN mode requires --nn-model");
     if(n.nn_path) {
         char error[200];if(kbnn_reliability_load(&n.nn,n.nn_path,error,sizeof(error)))fatal(error);
-        if(!n.nn_experimental && (n.band!=255 || n.eblk!=20 || n.iters!=6 || n.repeat!=1))fatal("NN training profile is full-band/e20/6iter/R1; use --nn-profile experimental for other profiles");
     }
     char uri[256]; if (!n.uri) { snprintf(uri,sizeof(uri),"ip:%s",n.ip); n.uri=uri; }
     n.random=(uint32_t)millis()^(uint32_t)getpid()^0x91ae01u; if (!n.random) n.random=1;

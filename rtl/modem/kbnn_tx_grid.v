@@ -32,6 +32,8 @@ module kbnn_tx_grid #(
     input  wire               clk,
     input  wire               rst,
     input  wire               sym_go,
+    input  wire               bootstrap,
+    input  wire [43:0]        boot_body,
     input  wire               frame_sym0,      // this symbol is the frame's sync symbol
     input  wire               flush_bits,      // with sym_go: first data symbol of a frame -> drop buffered coded bits
     input  wire [3:0]         sym_l,           // symbol index within the slot (pilot phase)
@@ -122,6 +124,27 @@ module kbnn_tx_grid #(
 
     // two-stage write pipeline: stage 1 = {w1_*} (+ the mapper output register), stage 2 = grid_* outputs
     localparam [1:0] W_ZERO = 2'd0, W_MAP = 2'd1, W_SYNC = 2'd2;
+    // Fixed central carriers on symbol 0, independent of the payload band.
+    // Each even Gold pilot is the phase reference for the next odd tone.
+    // Transmit body MSB first then CRC-8 (poly 07); lower amplitude on odd
+    // tones preserves the repeated-half sync detector.
+    wire boot_k = (ku >= N-52 || (ku >= 2 && ku <= 53));
+    wire boot_crc_k = ku >= 38 && ku <= 53;
+    wire boot_tone = (bootstrap === 1'b1) && sy && boot_k;
+    reg [43:0] boot_shift;
+    reg [7:0] boot_crc;
+    reg [1:0] boot_ref;
+    wire boot_bit = boot_crc_k ? boot_crc[7] : boot_shift[43];
+    always @(posedge clk) begin
+        if (sym_go && frame_sym0) begin boot_shift <= boot_body; boot_crc <= 8'd0; end
+        else if (re_issue && boot_tone) begin
+            if (!ku[0]) boot_ref <= g_bits;
+            else begin
+                boot_shift <= {boot_shift[42:0],1'b0};
+                boot_crc <= {boot_crc[6:0],1'b0} ^ ((!boot_crc_k && (boot_crc[7]^boot_bit)) ? 8'h07 : 8'd0);
+            end
+        end
+    end
     reg w1_v; reg [LOGN-1:0] w1_k; reg [1:0] w1_sel; reg [1:0] w1_sb; reg w1_buf;
     assign init_busy = (state == S_INIT);
 
@@ -146,6 +169,7 @@ module kbnn_tx_grid #(
             grid_we <= w1_v; grid_k <= w1_k; init_sel <= w1_buf;
             case (w1_sel)
                 W_MAP:   begin grid_re <= m_re; grid_im <= m_im; end
+                2'd3:    begin grid_re <= w1_sb[0] ? -16'sd4096 : 16'sd4096; grid_im <= w1_sb[1] ? -16'sd4096 : 16'sd4096; end
                 W_SYNC:  begin grid_re <= w1_sb[0] ? -16'sd8192 : 16'sd8192; grid_im <= w1_sb[1] ? -16'sd8192 : 16'sd8192; end
                 default: begin grid_re <= 16'sd0; grid_im <= 16'sd0; end
             endcase
@@ -167,8 +191,8 @@ module kbnn_tx_grid #(
             // prefetch: one combinational advance so the bits of u = 0 are valid in the first S_USED cycle
             S_PRE: if (g_ready && !g_load) state <= S_USED;
             S_USED: if (re_issue) begin
-                w1_v <= 1'b1; w1_k <= ku; w1_sb <= g_bits;
-                w1_sel <= sy ? ((sy_tone && g_in) ? W_SYNC : W_ZERO) : ((is_pilot && g_in) || mask_ok) ? W_MAP : W_ZERO;
+                w1_v <= 1'b1; w1_k <= ku; w1_sb <= boot_tone && ku[0] ? boot_ref ^ {2{boot_bit}} : g_bits;
+                w1_sel <= boot_tone ? (ku[0] ? 2'd3 : W_SYNC) : sy ? ((sy_tone && g_in) ? W_SYNC : W_ZERO) : ((is_pilot && g_in) || mask_ok) ? W_MAP : W_ZERO;
                 u <= u + 1'b1; u12 <= (u12 == 4'd11) ? 4'd0 : u12 + 1'b1;
                 ku <= (u == HALF - 1) ? 1 : ku + 1'b1;
                 if (gcnt == 7'd77) begin gcnt <= 7'd0; midx <= midx1; g_in <= band[midx1[2:0]]; mask_ok <= mask_at(midx1); end else gcnt <= gcnt + 1'b1;

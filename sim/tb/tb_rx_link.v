@@ -86,11 +86,11 @@ module tb_rx_link;
             reg [17:0] rows [0:1023]; integer k;
             $readmemh("sim/vectors/neural_llr.hex", rows);
             for (k=0; k<1024; k=k+1) begin
-                @(negedge pclk); bnn_we=1; bnn_addr=16'h6000+k; bnn_wdata=rows[k];
+                @(negedge pclk); bnn_we=1; bnn_addr=16'h7000+MOD*1024+k; bnn_wdata=rows[k];
             end
             @(negedge pclk); bnn_addr=16'h6400; bnn_wdata=MOD;
             @(negedge pclk); bnn_we=0; bnn_ctrl=4;
-            if (!bnn_status[12]) $fatal(1,"decoder image incomplete");
+            if (bnn_status[15:12] != (8 | (1 << MOD))) $fatal(1,"resident decoder image incomplete");
         end
 `endif
 `ifdef TB_BNN

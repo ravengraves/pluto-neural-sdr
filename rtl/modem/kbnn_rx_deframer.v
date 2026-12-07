@@ -29,6 +29,8 @@ module kbnn_rx_deframer #(
     parameter integer P = 64,
     parameter EDGE_FILE = "rtl/ldpc/kbnn_ldpc_bg2_z64_edges.hex"
 ) (
+    input wire bootstrap,
+    input wire [1:0] frame_phase,
     input  wire               clk,
     input  wire               rst,
     input  wire               frame_sync,
@@ -62,7 +64,7 @@ module kbnn_rx_deframer #(
         if (rst) begin fw <= 0; fifo_overflow <= 1'b0; end
         else begin
             if (push && !fifo_full) begin
-                refifo[fw[9:0]] <= frame_sync ? {6*LLR_W{1'b0}} : llr_in; resync[fw[9:0]] <= frame_sync; fw <= fw + 1'b1;
+                refifo[fw[9:0]] <= frame_sync ? {{(6*LLR_W-2){1'b0}},frame_phase} : llr_in; resync[fw[9:0]] <= frame_sync; fw <= fw + 1'b1;
             end
             if (push && fifo_full) fifo_overflow <= 1'b1;
         end
@@ -137,7 +139,10 @@ module kbnn_rx_deframer #(
             end else if (re_cur[6*LLR_W]) begin
                 wpos <= 12'd0; re_active <= 1'b0; fpos <= 13'd0; c_ph <= 2'd0;   // frame sync marker: restart at a block boundary
                 // repetition phase; the group decoded one group ago has finished: no good block in three groups -> slip one frame
-                if (rep_on && rr == rr_last) begin
+                if (bootstrap === 1'b1) begin
+                    rr <= re_cur[1:0]; rep_scrambler <= kbnn_rep_seed(re_cur[1:0]);
+                    g_miss <= 0;
+                end else if (rep_on && rr == rr_last) begin
                     g_okp <= 1'b0; g_miss <= g_okp ? 2'd0 : (g_miss == 2'd3) ? 2'd3 : g_miss + 1'b1;
                     if (!g_okp && g_miss == 2'd2) begin
                         g_miss <= 2'd0; rep_scrambler <= kbnn_rep_seed(rr_last);

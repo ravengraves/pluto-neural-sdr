@@ -142,6 +142,8 @@ def main():
                 str(HERE / 'build/kbnn_udp'),
                 '--role',
                 role,
+                '--frame-profile',
+                'fixed',
                 '--ip',
                 ip,
                 '--listen',

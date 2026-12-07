@@ -33,3 +33,12 @@ set_false_path -from [get_cells -hier -regexp {.*kbnn_modem.*/u_tdd/ensm_(enable
 set_false_path -from [get_cells -hier -regexp {.*kbnn_modem.*/u_agc/p_(hi|up)_reg.*}]
 # per-slot RX scaling table (register 32 SLOT_RX, AXI-clock LUTRAM) read in the sample clock: quasi-static
 set_false_path -from [get_cells -hier -regexp {.*kbnn_modem.*/slot_rx_tab_reg.*}] -to [get_clocks rx_clk]
+
+# The bootstrap and command event mailboxes hold their data beyond the
+# receiving clock's synchronizer latency. Keep the local pipeline stages
+# timed. Only the first flip-flop captures an asynchronous event or level.
+set_false_path -to [get_cells -hier -regexp {.*kbnn_modem.*/(accepted_sync|lost_sync|flush_sync|lease_sync|submit_sync|ack_sync|committed_sync|mask_req_sync|mask_ack_sync|standby_sync)_reg\[0\]}]
+
+# Bound the two bundled-data handoffs to one receiving clock period.
+set_max_delay -datapath_only 16.270 -from [get_cells -hier -regexp {.*kbnn_modem.*/(u_boot_rx/profile|submitted)_reg\[[0-9]+\]}] -to [get_clocks rx_clk]
+set_max_delay -datapath_only 10.000 -from [get_cells -hier -regexp {.*kbnn_modem.*/active_profile_reg\[[0-9]+\]}] -to [get_cells -hier -regexp {.*kbnn_modem.*/committed_axi_reg\[[0-9]+\]}]

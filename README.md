@@ -2,9 +2,13 @@
 
 Bidirectional UDP over a time-division radio link on the ADALM-Pluto Rev.C (Zynq XC7Z010 and AD9363). The FPGA combines OFDM, QPSK/16-QAM/64-QAM, an optional I/Q correction plane, an independently switchable neural soft demapper, and LDPC. Model changes within this architecture use FPGA RAM uploads.
 
-## FPGA resource usage and timing
+## Automatic NR frame profile
 
-The released neural image targets the XC7Z010-1. Slack values are from routed timing analysis.
+The current image is `firmware/pluto_tdd_frame_profile.frm` (VERSION `0x0007ffff`). The NR advertises the PHY profile, and the UE uses it for both RX and TX. The UE launcher handles control-service startup and loads the requested resident neural programs. [Usage, current FPGA utilization and on-air test results](docs/neural_llr/frame_profile/README.md)
+
+## Previous single-program image resource usage and timing
+
+The previous single-program neural image targets the XC7Z010-1. Slack values are from routed timing analysis.
 
 | Resource or timing metric | Used / slack | Available | Utilization |
 |---|---:|---:|---:|
@@ -51,10 +55,13 @@ Run these commands from the checkout root. The host and training environments ca
 | Build register service | `sh fw/ctl/build.sh` | Zig 0.13 on PATH, or set `ZIG` to the executable. Produces a static ARM binary in `fw/build/` |
 | Check packaged firmware | `(cd firmware && sha256sum -c SHA256SUMS)` | Complete Rev.C image plus stock FIT and lean device tree |
 | Rebuild firmware | `./scripts/build_firmware.sh` | Source the Vivado 2025.2 environment first. Requires GNU Make, Python 3, Zynq-7000 part support and C locale. Writes `build/pluto.frm`, checksum and routed timing report |
-| Verify upload into radio RAM | `.venv/bin/python host/pluto_flash.py firmware/pluto_tdd_neural_llr.frm --ip "$RX_IP" --stage-only` | Checks the transfer and deletes the temporary upload |
-| Flash one radio | `.venv/bin/python host/pluto_flash.py firmware/pluto_tdd_neural_llr.frm --ip "$RX_IP"` | Stop its bridge first. Uses SSH, verifies the uploaded image, flashes and reboots. Substitute `build/pluto.frm` to deploy a rebuild |
+| Verify upload into radio RAM | `.venv/bin/python host/pluto_flash.py firmware/pluto_tdd_frame_profile.frm --ip "$RX_IP" --stage-only` | Checks the transfer and deletes the temporary upload |
+| Flash one radio | `.venv/bin/python host/pluto_flash.py firmware/pluto_tdd_frame_profile.frm --ip "$RX_IP"` | Stop its bridge first. Uses SSH, verifies the uploaded image, flashes and reboots. Substitute `build/pluto.frm` to deploy a rebuild |
 | Bootstrap both radios | `for ip in "$TX_IP" "$RX_IP"; do .venv/bin/python host/pluto_ctl.py bootstrap --ip "$ip"; done` | Starts the volatile register service; repeat after reboot |
 | Run minimal RTL link | `make -C sim link PY="$(pwd)/.venv/bin/python"` | Verilator 5, C++ compiler, GNU Make, NumPy. Compares recovered payload bytes |
+| Update a running NR or toggle an individual neural stage | [Live AXI control commands and Python API](docs/LIVE_CONTROL.md) | Frame-boundary profile commit and independent per-radio enables |
+| Start an automatic UE | `.venv/bin/python host/udp/start_ue.py --ip "$RX_IP" --tx-mask 0x6 --plane on --decoder on` | UE learns modulation, LDPC rate matching, iterations, repetitions, band, pilots and slot timing from NR slot 0 |
+| Verify over-the-air profile inheritance | `make -C sim bootstrap_header tdd_profile PY=python3` | Tests damaged headers and decodes both peers' payloads with mismatched UE register defaults |
 | Run neural RTL link | `make -C sim neural MOD=2 PY="$(pwd)/.venv/bin/python"` | Uses the selected plane and matching soft decoder. MOD 0/1/2 selects QPSK/16-QAM/64-QAM |
 | Check every decoder RAM input | `make -C sim decoder PY=python3` | NumPy, h5py, Verilator 5; verifies neural, bypass and modulation-mismatch paths |
 | Record a labelled campaign | `PLUTO_CTL=udp .venv/bin/python host/record_bler_campaign.py --a-ip "$TX_IP" --b-ip "$RX_IP" --powers=-24,-28,-32 --sessions 2 --data "$DATA"` | Alternates TX/RX. Each gain and modulation gets distinct train, validation and test seeds. Raw IQ and manifest stay in the chosen directory |
@@ -68,7 +75,7 @@ Use an **absolute Python executable** or an activated virtual environment for th
 
 ### Load the selected pair
 
-The image exposes VERSION `0x0007ff1f`. With the receiving modem idle, select the program for its RX modulation. Use the factory SSH account or set `PLUTO_PASSWORD` to the radio's configured password.
+The earlier single-program image exposes VERSION `0x0007ff1f`. The current frame-profile image supports the same manual programming interface and three resident programs. With the receiving modem idle, select the program for its RX modulation. Use the factory SSH account or set `PLUTO_PASSWORD` to the radio's configured password.
 
 ```sh
 export PLUTO_IP="$RX_IP"

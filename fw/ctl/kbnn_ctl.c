@@ -99,7 +99,9 @@ static const struct { const char *name; int idx; } REGNAMES[] = {
     {"DBG_RX", 26}, {"DBG_FFT", 27}, {"DBG_BYTES", 28}, {"RX_LEVEL", 29}, {"DBG_RXWORD", 30}, {"DBG_MISC", 31},
     {"TX_MASK0", 32}, {"TX_MASK1", 33}, {"TX_MASK2", 34}, {"TX_MASK3", 35}, {"RX_MASK0", 36}, {"RX_MASK1", 37},
     {"RX_MASK2", 38}, {"RX_MASK3", 39}, {"BNN_CTRL", 40}, {"BNN_ADDR", 41}, {"BNN_DATA", 42}, {"BNN_OP", 43},
-    {"BNN_STATUS", 44},
+    {"BNN_STATUS", 44}, {"BOOT_PROFILE", 35}, {"BOOT_STATUS", 36}, {"NR_PROFILE_REQUEST", 37},
+    {"ACTIVE_PROFILE", 38}, {"LINK_CTRL_STATUS", 39}, {"TDD_CFG", 51}, {"BAND_CFG", 54},
+    {"SLOT_CONTROL", 57}, {"ACTIVE_TX_MASK", 58}, {"ACTIVE_RX_MASK", 59},
 };
 #define NREGNAMES ((int)(sizeof REGNAMES / sizeof REGNAMES[0]))
 
@@ -454,7 +456,7 @@ fail:
 #define REP_MAGIC 0x3152424Bu
 #define MAXDG 65507
 enum { OP_PING = 1, OP_REG_WRITE = 2, OP_REG_READ = 3, OP_IMG_UPLOAD = 4, OP_IMG_SWAP = 5, OP_IMG_INFO = 6,
-       OP_BUS_READ = 7, OP_IMG_VERIFY = 8, OP_SLEEP = 9, OP_EXIT = 10 };
+       OP_BUS_READ = 7, OP_IMG_VERIFY = 8, OP_SLEEP = 9, OP_EXIT = 10, OP_NEURAL_ENABLES = 11, OP_UE_BAND = 12 };
 enum { ST_OK = 0, ST_BADOP = 1, ST_BADARG = 2, ST_IMG = 3, ST_HW = 4, ST_TOOBIG = 5, ST_SKIP = 0xFE };
 
 static struct { int slot; uint32_t total, end; uint8_t buf[MAX_IMG]; } g_up = {.slot = -1};
@@ -488,6 +490,24 @@ static int exec_op(uint8_t code, uint8_t arg, const uint8_t *p, uint16_t len, ui
         int i = off_index(le32(p));
         if (i < 0) return ST_BADARG;
         wr((unsigned)i, le32(p + 4));
+        return ST_OK;
+    }
+    case OP_UE_BAND: {
+        if (len != 4) return ST_BADOP;
+        uint32_t band = le32(p);
+        if (!band || band > 255 || (rd(51) & 0x80003u) != 0x80002u)
+            return ST_BADARG;
+        wr(54, (rd(54) & ~255u) | band);
+        return ST_OK;
+    }
+    case OP_NEURAL_ENABLES: {
+        if (len != 8) return ST_BADOP;
+        uint32_t mask = le32(p), value = le32(p + 4);
+        if (!mask || (mask & ~5u) || (value & ~mask)) return ST_BADARG;
+        if (cap < 4) return ST_TOOBIG;
+        wr(R_BNN_CTRL, (rd(R_BNN_CTRL) & ~mask) | value);
+        barrier();
+        put32(out, rd(R_BNN_CTRL)); *olen = 4;
         return ST_OK;
     }
     case OP_REG_READ: {

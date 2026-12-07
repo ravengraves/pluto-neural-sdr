@@ -1,0 +1,9 @@
+phase,sender,receiver,packets_sent,packets_received
+0,UE1,NR,30,30
+0,UE2,NR,30,25
+0,NR,UE1,30,29
+0,NR,UE2,30,29
+1,UE1,NR,30,30
+1,UE2,NR,30,29
+1,NR,UE1,30,29
+1,NR,UE2,30,30

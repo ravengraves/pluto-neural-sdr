@@ -70,6 +70,7 @@ module kbnn_bnn_dec #(
     output reg  [15:0]        out_w,
     output reg  [7:0]         out_sym,
     output reg                fs_out,
+    output wire               drained,
     output wire [31:0]        status
 );
     localparam integer NCOMB = (USED + 2) / 3;
@@ -491,5 +492,6 @@ module kbnn_bnn_dec #(
             out_re <= sat_add(x3_re, d_re); out_im <= sat_add(x3_im, d_im);
         end
     end
+    assign drained = q_empty && bstate == B_FREE && st == S_IDLE && est == E_IDLE && !e_busy;
     assign status = {overruns, symbols_done, 5'd0, grp, st, 2'b00, (st != S_IDLE) | (est != E_IDLE), e_busy};
 endmodule

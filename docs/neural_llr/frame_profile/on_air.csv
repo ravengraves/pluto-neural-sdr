@@ -1,0 +1,7 @@
+modulation,e_blocks,iterations,repetitions,band,direction,udp_received,udp_sent,good_blocks,bad_blocks,block_error_rate
+QPSK,20,6,1,0xff,uplink,30,30,8428,0,0.0
+QPSK,20,6,1,0xff,downlink,29,30,8273,0,0.0
+16-QAM,24,8,2,0x18,uplink,30,30,668,0,0.0
+16-QAM,24,8,2,0x18,downlink,30,30,660,0,0.0
+64-QAM,20,6,4,0x8,uplink,30,30,532,0,0.0
+64-QAM,20,6,4,0x8,downlink,30,30,529,0,0.0

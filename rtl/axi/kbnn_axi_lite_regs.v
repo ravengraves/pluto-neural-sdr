@@ -11,9 +11,11 @@
 module kbnn_axi_lite_regs #(
     parameter integer NREG = 32,
     parameter integer AW   = 5,
-    parameter [NREG-1:0] RB_MASK = {NREG{1'b0}}
+    parameter [NREG-1:0] RB_MASK = {NREG{1'b0}},
+    parameter [NREG-1:0] LOCK_MASK = {NREG{1'b0}}
 ) (
     input  wire        s_axi_aclk,
+    input  wire        lock_words, // keep a submitted bundled-data mailbox immutable until acknowledged
     input  wire        s_axi_aresetn,
     input  wire        s_axi_awvalid,
     input  wire [15:0] s_axi_awaddr,
@@ -36,6 +38,8 @@ module kbnn_axi_lite_regs #(
     input  wire        s_axi_rready,
     output reg  [NREG*32-1:0] wr_regs,
     output reg  [NREG-1:0]    wr_strobe,
+    output wire [31:0]        wr_payload, // complete write bus, sampled with wr_strobe
+    output reg                wr_fullword,  // full byte-enable write, alongside wr_strobe
     input  wire [NREG*32-1:0] rd_regs
 );
     assign s_axi_bresp = 2'b00;
@@ -44,7 +48,9 @@ module kbnn_axi_lite_regs #(
     reg [AW-1:0] aw_addr;
     reg [31:0] w_data;
     reg [3:0]  w_strb;
+    assign wr_payload = w_data;
     wire       do_write = aw_got && w_got && !s_axi_bvalid;
+    always @(posedge s_axi_aclk) wr_fullword <= do_write && (&w_strb);
     // one explicit decode per register (clock enable = address match): a variable-index part-select write over the whole
     // NREG*32-bit vector made Vivado build per-bit muxes once NREG was not a power of two (2,267 LUT for 40 registers)
     genvar g;
@@ -53,7 +59,7 @@ module kbnn_axi_lite_regs #(
             if (!s_axi_aresetn) begin wr_regs[g*32 +: 32] <= 32'd0; wr_strobe[g] <= 1'b0; end
             else begin
                 wr_strobe[g] <= do_write && (aw_addr == g);
-                if (do_write && (aw_addr == g)) begin
+                if (do_write && (aw_addr == g) && (!LOCK_MASK[g] || !lock_words)) begin
                     if (w_strb[0]) wr_regs[g*32 +  0 +: 8] <= w_data[7:0];
                     if (w_strb[1]) wr_regs[g*32 +  8 +: 8] <= w_data[15:8];
                     if (w_strb[2]) wr_regs[g*32 + 16 +: 8] <= w_data[23:16];
@@ -62,6 +68,7 @@ module kbnn_axi_lite_regs #(
             end
         end
     end endgenerate
+    wire locked_write = LOCK_MASK[aw_addr] && lock_words;
     // read mux: registers beyond NREG (and RB_MASK registers) read as zero here
     reg [31:0] rd_mux; integer i;
     always @(*) begin
@@ -80,7 +87,7 @@ module kbnn_axi_lite_regs #(
         initial for (k = 0; k < (1 << AW); k = k + 1) rb[k] = 32'd0;
         reg [31:0] q;
         always @(posedge s_axi_aclk) begin
-            if (do_write) begin
+            if (do_write && !locked_write) begin
                 if (w_strb[0]) rb[aw_addr][7:0]   <= w_data[7:0];
                 if (w_strb[1]) rb[aw_addr][15:8]  <= w_data[15:8];
                 if (w_strb[2]) rb[aw_addr][23:16] <= w_data[23:16];

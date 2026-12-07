@@ -9,7 +9,7 @@
 //
 // Register map (32-bit words)
 //   0 ID 0x4B424E4E    1 VERSION      2 MODE        3 TONE_INC (square period log2 [3:0])  4 TONE_AMP
-//   32 SLOT_RX (wo, below); 33 AGC_CFG (wo), 34 AGC_STAT (ro) (v0x0007_4000, docs/TDD.md section 3.6); 35..39 unused, read 0
+//   32 SLOT_RX (wo, below); 33 AGC_CFG (wo), 34 AGC_STAT (ro) (v0x0007_4000, docs/TDD.md section 3.6); 35..36 peer profile/status; 37..39 atomic submit/committed profile/local status
 //   33 AGC_CFG: [0] enable (TDD roles; 0: every gain entry and the chip-index copy follow the seed), [7:1] seed index (the gain the host
 //      set before enabling), [14:8] index maximum (the chip's), [20:15] target L (1.5 dB units, L = 4 log2(RX_LEVEL) - 40), [27:21] the
 //      ceiling of the no-frame ramp
@@ -60,7 +60,7 @@
 //   41 BNN_ADDR engine bus word address (auto-increment
 //   after each BNN_DATA write / read request; 0x4007 wraps to 0x4000)   42 BNN_DATA w: engine write at BNN_ADDR, r: last read
 //   result   43 BNN_OP w: [31] = 1 commit the staging row to WRAM row [15:0], [31] = 0 read request at BNN_ADDR
-//   44 BNN_STATUS {overruns[7:0], symbols[7:0], 1'b0, decoder_mod[1:0], decoder_ready, 1'b0, group[2:0], state[3:0], 2'b0, active, engine busy}
+//   44 BNN_STATUS {overruns[7:0], symbols[7:0], decoder_status[3:0], 1'b0, group[2:0], state[3:0], 2'b0, active, engine busy}
 //   Equaliser noise estimate (read-only, processing clock = AXI clock, updated once per data symbol 5..13 of a received frame,
 //   held otherwise, 0 in MODE 0; kbnn_chan_eq header): 47 RX_NOISE = (sum over the symbol's 52 pilots of
 //   |ls - e^(j theta) h_old|^2) >> 10 (LS estimate against the comb-table entry it replaces, best common rotation; Q2.13 H,
@@ -70,7 +70,7 @@
 //   pilot |H|^2 = RX_SIG * 2048 / 104 - sigma2, SNR = |H|^2 / sigma2 (host/pluto_modem_test.py calibrate_sigma2, --auto-sigma2)
 `timescale 1ns/1ps
 module kbnn_modem_top #(
-    parameter [31:0] VERSION = 32'h0007_FE1F,     // full builds read VERSION | 0x100 (MODEM_FULL flag); 0x0010 compiled neural demapper, 0x0001 phase-scrambled repetition, 0x0002 median CFO / applied-CFO readback, 0x0004 bounded tracking updates, 0x0008 DMA underflow-aware payload;
+    parameter [31:0] VERSION = 32'h0007_FEFF,     // full builds read VERSION | 0x100 (MODEM_FULL flag); 0x0080 atomic profile and frame-boundary NN toggles, 0x0040 OTA bootstrap, 0x0020 resident per-modulation decoders, 0x0010 compiled neural demapper, 0x0001 phase-scrambled repetition, 0x0002 median CFO / applied-CFO readback, 0x0004 bounded tracking updates, 0x0008 DMA underflow-aware payload;
                                                   // minor bits = features: 0x0200 burst tracking,
                                                   // 0x0400 repetition, 0x0800 per-slot RX scaling (SLOT_RX), 0x1000 TX chain off when idle,
                                                   // 0x2000 fixed paths (sync TS, comb4 / comb2, tracking, ENSM mode 1; docs/TDD.md section 11),
@@ -134,18 +134,20 @@ module kbnn_modem_top #(
     (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 s_axi RRESP" *)   output wire [1:0]  s_axi_rresp,
     (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 s_axi RREADY" *)  input  wire        s_axi_rready
 );
-    localparam integer NREG = 57;                       // 0..31 control/status, 32 SLOT_RX, 33..35 AGC, 40..44 BNN, 45..46 TDD slot masks, 47..48 noise, 49..50 sync options/status, 51..52 TDD config / status, 53 RX MCS, 54 band / pilot pattern, 55 TDD timing, 56 uplink offset
+    localparam integer NREG = 60;                       // 0..31 control/status, 32 SLOT_RX, 33..35 AGC, 40..44 BNN, 45..46 TDD slot masks, 47..48 noise, 49..50 sync options/status, 51..52 TDD config / status, 53 RX MCS, 54 band / pilot pattern, 55 TDD timing, 56 uplink offset
     wire [NREG*32-1:0] wr_regs;
     wire [NREG-1:0]    wr_strobe;
+    wire mask_busy;
+    wire wr_fullword; wire [31:0] wr_payload;
     reg  [NREG*32-1:0] rd_regs;
-    kbnn_axi_lite_regs #(.NREG(NREG), .AW(6), .RB_MASK(57'h0ea69000000389c)) u_regs (   // RB_MASK: registers that read back their written value (none of the rd_regs overrides below; recompute if the map changes)
-        .s_axi_aclk(s_axi_aclk), .s_axi_aresetn(s_axi_aresetn),
+    kbnn_axi_lite_regs #(.NREG(NREG), .AW(6), .RB_MASK(60'h0ea69000000389c), .LOCK_MASK(60'h000600000000000)) u_regs (   // RB_MASK: registers that read back their written value (none of the rd_regs overrides below; recompute if the map changes)
+        .s_axi_aclk(s_axi_aclk), .lock_words(mask_busy), .s_axi_aresetn(s_axi_aresetn),
         .s_axi_awvalid(s_axi_awvalid), .s_axi_awaddr(s_axi_awaddr), .s_axi_awprot(s_axi_awprot), .s_axi_awready(s_axi_awready),
         .s_axi_wvalid(s_axi_wvalid), .s_axi_wdata(s_axi_wdata), .s_axi_wstrb(s_axi_wstrb), .s_axi_wready(s_axi_wready),
         .s_axi_bvalid(s_axi_bvalid), .s_axi_bresp(s_axi_bresp), .s_axi_bready(s_axi_bready),
         .s_axi_arvalid(s_axi_arvalid), .s_axi_araddr(s_axi_araddr), .s_axi_arprot(s_axi_arprot), .s_axi_arready(s_axi_arready),
         .s_axi_rvalid(s_axi_rvalid), .s_axi_rdata(s_axi_rdata), .s_axi_rresp(s_axi_rresp), .s_axi_rready(s_axi_rready),
-        .wr_regs(wr_regs), .wr_strobe(wr_strobe), .rd_regs(rd_regs));
+        .wr_regs(wr_regs), .wr_strobe(wr_strobe), .wr_payload(wr_payload), .wr_fullword(wr_fullword), .rd_regs(rd_regs));
 
     // control registers (AXI domain) -> data-path domain: quasi-static, double-registered
     wire [1:0]  r_mode_a = wr_regs[2*32 +: 2];
@@ -191,7 +193,8 @@ module kbnn_modem_top #(
     wire [5:0] mcs_e   = mcs[13:8];
     wire [4:0] mcs_it  = mcs[20:16];
     wire [31:0] mcs_rx = rxmcs[31] ? rxmcs : mcs;           // RX_MCS (53) [31] = 1: the receiver's own MCS (DL / UL)
-    wire       modem_on = (mode == 2'd1) || (mode == 2'd2);
+    wire standby;
+    wire       modem_on = ((mode == 2'd1) || (mode == 2'd2)) && !standby;
     wire       prst = ~s_axi_aresetn;
 
     // counters (data-path domain)
@@ -235,21 +238,201 @@ module kbnn_modem_top #(
     wire [31:0] rx_since_start; wire rx_locked, rx_frame_start; wire [31:0] sync_stat;
     (* shreg_extract = "no" *) reg [31:0] txm_s1, txm, rxm_s1, rxm, tcfg_s1, tcfg, ttim_s1, ttim, bcfg_s1, bcfg;
     always @(posedge clk) begin
-        txm_s1 <= wr_regs[45*32 +: 32]; txm <= txm_s1;
-        rxm_s1 <= wr_regs[46*32 +: 32]; rxm <= rxm_s1;
+        txm_s1 <= wr_regs[45*32 +: 32];
+        rxm_s1 <= wr_regs[46*32 +: 32];
         tcfg_s1 <= wr_regs[51*32 +: 32]; tcfg <= tcfg_s1;
         ttim_s1 <= wr_regs[55*32 +: 32]; ttim <= ttim_s1;
         bcfg_s1 <= wr_regs[54*32 +: 32]; bcfg <= bcfg_s1;
     end
     wire [1:0] role = tcfg[1:0];                                      // 0 continuous, 1 nr, 2 ue
     wire       tdd_on = (role != 2'd0);
+    wire auto_phy = tcfg[19] && tdd_on;
+    wire auto_ue = auto_phy && role == 2;
+    wire [31:0] peer_profile;
+    wire [23:0] peer_status;
+    wire sf_tick, tx_run;
+    wire [31:0] tdd_stat;
+    reg [31:0] active_profile;
+    reg peer_valid, was_tracking, lost_toggle;
+    reg [1:0] stale_sf;
+    reg [11:0] tx_flush;
+    (* ASYNC_REG = "TRUE" *) reg [2:0] accepted_sync, lost_sync, flush_sync, lease_sync;
+    // The CRC-verified profile mailbox remains stable for a whole frame.
+    // A third edge on its synchronized event allows the 32 data bits to settle.
+    wire new_peer = accepted_sync[2] != accepted_sync[1];
+    wire local_loss = (auto_ue && peer_valid && !lease_sync[1]) || (was_tracking && !tdd_stat[31]) || (sf_tick && stale_sf == 2);
+    wire [7:0] local_band = bcfg[7:0] == 0 ? 8'hff : bcfg[7:0];
+    wire [31:0] local_profile = {tcfg[6:2],tcfg[9:7] == 0 ? 3'd1 : tcfg[9:7],
+        local_band,bcfg[8],mcs[25:24] == 3 ? 2'd2 : mcs[25:24],mcs_it == 0 ? 5'd1 : mcs_it,
+        mcs_e < 5 ? 6'd5 : mcs_e > 50 ? 6'd50 : mcs_e,mcs_mod};
+    // AXI owns this immutable request mailbox until the sample domain
+    // acknowledges the change and its TX flush. Duplicate writes are harmless.
+    wire [31:0] submit_word = wr_payload;
+    reg [31:0] submitted;
+    reg submit_toggle, submit_valid;
+    reg [2:0] submit_error;
+    reg [3:0] submit_bands;
+    integer band_i;
+    always @* begin
+        submit_bands=0;
+        for (band_i=0; band_i<8; band_i=band_i+1)
+            submit_bands=submit_bands+submit_word[16+band_i];
+    end
+    wire repeat_fits = submit_word[14:13]==0 ||
+        submit_bands <= (submit_word[1:0]==0 ? 4 : submit_word[1:0]==1 ? 2 : 1);
+    wire legal_submit = submit_word[1:0]<3 && submit_word[7:2]>=5 && submit_word[7:2]<=50 &&
+        submit_word[12:8]!=0 && submit_word[14:13]<3 && submit_word[23:16]!=0 &&
+        submit_word[26:24]!=0 && submit_word[31:27]!=0 && repeat_fits;
+    wire [1:0] role_axi = wr_regs[51*32+19] ? wr_regs[51*32 +: 2] : 2'b00;
+    assign standby = auto_phy && role==3 && (mode==1 || mode==2);
+    reg boot_rx_on,boot_rx_ue,standby_p;
+    reg mask_request,mask_ack;
+    reg [2:0] mask_error;
+    (* ASYNC_REG="TRUE" *) reg [2:0] mask_req_sync,mask_ack_sync,standby_sync;
+    wire mask_boundary;
+    wire mask_wait = mask_req_sync[2]!=mask_ack;
+    assign mask_busy = mask_request!=mask_ack_sync[2];
+    wire [31:0] stage_tx=wr_regs[45*32 +: 32], stage_rx=wr_regs[46*32 +: 32];
+    wire mask_legal = stage_rx!=0 && !(|(stage_tx & stage_rx)) &&
+                      (role_axi!=1 || stage_tx[0]) && (role_axi!=2 || stage_rx[0]);
+    reg standby_quiet;
+    always @(posedge clk) begin
+        mask_req_sync <= {mask_req_sync[1:0],mask_request};
+        standby_quiet <= standby && !ensm_txnrx && !cpack_fifo_wr_en && !upack_fifo_rd_en;
+        if (rst) mask_ack<=0;
+        else if (!auto_phy || mode==0 || mode==3 || (mask_wait && (standby_quiet || mask_boundary))) begin
+            txm<=txm_s1; rxm<=rxm_s1; mask_ack<=mask_req_sync[2];
+        end
+    end
+    always @(posedge s_axi_aclk) begin
+        mask_ack_sync <= {mask_ack_sync[1:0],mask_ack};
+        standby_sync <= {standby_sync[1:0],standby_quiet};
+        if (prst) begin mask_request<=0; mask_error<=0; end
+        else if (wr_strobe[57]) begin
+            if (!wr_fullword) mask_error<=4;
+            else if (mask_busy) mask_error<=2;
+            else if ((r_mode_a!=1 && r_mode_a!=2) || role_axi==0) mask_error<=3;
+            else if (wr_payload!=1 || !mask_legal) mask_error<=1;
+            else begin mask_request<=~mask_request; mask_error<=0; end
+        end else if (mask_busy && (wr_strobe[45] || wr_strobe[46])) mask_error<=2;
+    end
+    always @(posedge s_axi_aclk) begin
+        standby_p <= role_axi==3;
+        boot_rx_on <= role_axi==1 || role_axi==2;
+        boot_rx_ue <= role_axi==2;
+    end
+    reg submit_ack;
+    (* ASYNC_REG = "TRUE" *) reg [2:0] submit_sync, ack_sync;
+    wire submit_busy = submit_toggle != ack_sync[2];
+    always @(posedge s_axi_aclk) begin
+        ack_sync <= {ack_sync[1:0],submit_ack};
+        if (prst) begin submitted<=0; submit_toggle<=0; submit_valid<=0; submit_error<=0; end
+        else if (wr_strobe[37]) begin
+            if (!wr_fullword) submit_error<=4;
+            else if (r_mode_a!=0 && ((role_axi!=1 && role_axi!=3) || (r_mode_a!=1 && r_mode_a!=2))) submit_error<=3;
+            else if (!legal_submit) submit_error<=1;
+            else if (submit_valid && submitted==submit_word) submit_error<=0;
+            else if (submit_busy) submit_error<=2;
+            else begin
+                submitted<=submit_word; submit_toggle<=~submit_toggle; submit_valid<=1; submit_error<=0;
+            end
+        end
+    end
+
+    reg [31:0] requested_profile;
+    reg profile_pending, sample_has_submit, submit_seen, reacquire;
+    reg [1:0] silent_sf;
+    wire new_submit = submit_sync[2]!=submit_seen;
+    wire ue_guard = auto_ue && !peer_valid;
+    wire tx_hold = standby || (auto_phy && (ue_guard || tx_flush != 0));
+    wire geometry_change = requested_profile[31:24]!=active_profile[31:24];
+    // The received profile and atomic submit are both stable by the end of
+    // their respective toggle synchronizers. Clock crossings carry no pulse.
+    always @(posedge s_axi_aclk) begin
+        lost_sync <= {lost_sync[1:0],lost_toggle};
+        flush_sync <= {flush_sync[1:0],tx_hold};
+    end
+    always @(posedge clk) begin
+        submit_sync <= {submit_sync[1:0],submit_toggle};
+        accepted_sync <= {accepted_sync[1:0],peer_status[8]};
+        lease_sync <= {lease_sync[1:0],peer_status[0]};
+        was_tracking <= tdd_stat[31];
+        reacquire <= 0;
+        if (rst) begin
+            submit_seen<=0; submit_ack<=0; sample_has_submit<=0;
+            peer_valid<=0; stale_sf<=0; tx_flush<=0; lost_toggle<=0;
+            active_profile<=0; requested_profile<=0; profile_pending<=0; silent_sf<=0;
+        end else begin
+            if (new_submit) begin submit_seen<=submit_sync[2]; sample_has_submit<=1; end
+            if (!modem_on || !auto_phy) begin
+                // Keep a submitted profile across MODE stops; fixed operation
+                // continues to use its original MCS, RX_MCS and band registers.
+                active_profile <= (sample_has_submit || new_submit) ? submitted : local_profile;
+                submit_ack<=submit_sync[2]; peer_valid<=0; stale_sf<=0; tx_flush<=0;
+                requested_profile<=0; profile_pending<=0; silent_sf<=0;
+            end else begin
+                if (dac_valid_i0 && tx_flush!=0) tx_flush<=tx_flush-1'b1;
+                if (new_submit && !auto_ue) begin
+                    requested_profile<=submitted;
+                    profile_pending<=active_profile!=submitted;
+                    silent_sf<=0;
+                end else if (!profile_pending && tx_flush==0) submit_ack<=submit_seen;
+                // Until the first atomic submit, the original split-register
+                // startup interface stays valid. Its profile is held in MODE.
+                if (peer_valid && local_loss) begin
+                    peer_valid<=0; lost_toggle<=~lost_toggle;
+                    if (auto_ue) begin profile_pending<=0; reacquire<=1; end
+                end else if (new_peer && lease_sync[1]) begin
+                    peer_valid<=1; stale_sf<=0;
+                    if (auto_ue) begin
+                        requested_profile<=peer_profile;
+                        if (!peer_valid || peer_profile!=active_profile) profile_pending<=1;
+                    end
+                end else if (sf_tick && stale_sf!=3) stale_sf<=stale_sf+1'b1;
+
+                if (profile_pending && !tx_run && !(auto_ue && local_loss)) begin
+                    // On a scheduling change, close the old NR TX mask for
+                    // four old superframe boundaries. Peers expire their lease
+                    // after three, so they listen before the new geometry starts.
+                    if (!auto_ue && geometry_change && silent_sf!=3) begin
+                        if (sf_tick) silent_sf<=silent_sf+1'b1;
+                    end else if (auto_ue || !geometry_change || sf_tick) begin
+                        active_profile<=requested_profile; profile_pending<=0; tx_flush<=12'd2048;
+                        if (auto_ue && geometry_change) reacquire<=1;
+                    end
+                end
+            end
+        end
+    end
+    // Coherent AXI readback of committed profiles. The applied profile crosses
+    // separately from the submitted word (the UE also learns profiles on air).
+    reg committed_toggle, nr_running, was_auto_live;
+    reg [31:0] committed_axi;
+    (* ASYNC_REG = "TRUE" *) reg [2:0] committed_sync;
+    wire commit_event = profile_pending && !tx_run && !(auto_ue && local_loss) &&
+        (auto_ue || !geometry_change || (silent_sf==3 && sf_tick));
+    always @(posedge clk) begin
+        nr_running <= modem_on && auto_phy && !auto_ue;
+        was_auto_live <= modem_on && auto_phy;
+        if (rst) committed_toggle<=0;
+        else if ((!nr_running && modem_on && auto_phy && !auto_ue) || commit_event ||
+                 ((!modem_on || !auto_phy) && (was_auto_live || new_submit)))
+            committed_toggle<=~committed_toggle;
+    end
+    always @(posedge s_axi_aclk) begin
+        committed_sync<={committed_sync[1:0],committed_toggle};
+        if (prst) committed_axi<=0;
+        else if (committed_sync[2]!=committed_sync[1])
+            committed_axi<=active_profile;
+    end
+    wire [4:0] neural_status;
     // SYNC_CTL to the receiver: with a TDD role every frame is a burst: [15] grid_en on (ghost suppression); role 0 passes SYNC_CTL unchanged
     wire [31:0] sync_ctl_rx = tdd_on ? {sync_ctl[31:16], 1'b1, sync_ctl[14:0]} : sync_ctl;
     // band (TX and RX: one carrier, one band) and pilot pattern: TX side from the synchronised copy, RX side in the processing clock
     // = AXI clock (direct)
     function [7:0] band_of; input [7:0] b; begin band_of = (b != 8'd0) ? b : 8'hFF; end endfunction
     reg [7:0] tx_band, rx_band; reg rx_rs;
-    always @(posedge clk) tx_band <= band_of(bcfg[7:0]);
+    always @(posedge clk) tx_band <= auto_phy ? active_profile[23:16] : band_of(bcfg[7:0]);
     always @(posedge s_axi_aclk) begin rx_band <= band_of(wr_regs[54*32 +: 8]); rx_rs <= wr_regs[54*32 + 8]; end
     // TX gain (narrow band: the same total power on 1/n of the subcarriers): BAND_CFG[31:16] Q4.12, 0 = automatic sqrt(8 / n_groups)
     reg [3:0] tb_n; integer ti;
@@ -271,11 +454,13 @@ module kbnn_modem_top #(
     wire signed [15:0] txg_re = gain_sat(tx_re, tx_gain), txg_im = gain_sat(tx_im, tx_gain);
     // slot timing, frame release, ENSM pins, receive gating (kbnn_tdd_ctl); the receiver runs in MODE 1 and 2 (2: raw ADC to the DMA
     // while the slot logic keeps its reference, for TDD captures)
-    wire tx_run, tx_ready, rx_blank, det_mute; wire [31:0] tdd_stat, ul_off;
+    wire tx_ready, rx_blank, det_mute; wire [31:0] ul_off;
     wire fw_start, rx_trk, tr_v; wire [4:0] rx_peer; wire signed [11:0] tr_err;
     wire agc_tick, agc_cur_rx, agc_nxt_rx, agc_free; wire [4:0] agc_cur_peer, agc_nxt_peer, agc_ev_peer;
     kbnn_tdd_ctl #(.SYM(SYM_SAMPLES), .NSYM_FRAME(14), .LAT(1)) u_tdd (
-        .clk(clk), .rst(rst), .enable(modem_on), .role(role), .p_m1(tcfg[6:2]), .gs(tcfg[9:7]), .txmask(txm), .rxmask(rxm),
+        .clk(clk), .rst(rst), .enable(modem_on && !reacquire), .role(role), .p_m1(auto_phy ? active_profile[31:27] : tcfg[6:2]), .gs(auto_phy ? active_profile[26:24] : tcfg[9:7]),
+        .mask_wait(mask_wait), .mask_boundary(mask_boundary),
+        .txmask((tx_hold || (auto_phy && profile_pending)) ? 32'd0 : txm), .rxmask(ue_guard ? 32'hffffffff : rxm), .superframe_tick(sf_tick),
         .ta(tcfg[31:20]), .lead(ttim[7:0]), .tail(ttim[15:8]), .rxtail(ttim[31:24]), .idle_tx(mode == 2'd3),
         .adv(dac_valid_i0), .rx_tick(adc_valid_i0), .rx_ev(rx_frame_start), .rx_since_start(rx_since_start),
         .tx_ready(tx_ready), .tr_v(tr_v), .tr_err(tr_err), .tx_run(tx_run), .ensm_enable(ensm_enable), .ensm_txnrx(ensm_txnrx),
@@ -339,12 +524,15 @@ module kbnn_modem_top #(
     generate if (MODEM_FULL) begin : g_modem
         kbnn_modem_core #(.LOGN(LOGN), .CP(CP), .USED(USED), .NSYM_FRAME(NSYM_FRAME), .LDPC_P(LDPC_P), .TW_DIR(TW_DIR),
                           .PROG_FILE(PROG_FILE), .EDGE_FILE(EDGE_FILE), .TANH_FILE(TANH_FILE)) u_core (
-            .clk(clk), .rst(rst), .pclk(s_axi_aclk), .prst(prst | !(r_mode_a == 2'd1 || r_mode_a == 2'd2)),
-            .tx_enable(modem_on), .tx_run(tx_run), .tx_ready(tx_ready), .rx_mute(det_mute), .rx_since_start(rx_since_start), .rx_locked(rx_locked), .rx_frame_start(rx_frame_start),
+            .clk(clk), .rst(rst), .pclk(s_axi_aclk), .prst(prst | standby_p | !(r_mode_a == 2'd1 || r_mode_a == 2'd2)),
+            .bootstrap(auto_phy), .boot_ue(auto_ue), .rx_bootstrap(boot_rx_on), .rx_boot_ue(boot_rx_ue), .boot_lost(lost_sync[2]^lost_sync[1]), .boot_tx_reset_p(flush_sync[2]),
+            .tx_profile(active_profile), .expected_profile(committed_axi), .peer_profile(peer_profile), .peer_status(peer_status), .neural_status(neural_status),
+            .tx_enable(modem_on && !tx_hold), .tx_run(tx_run), .tx_ready(tx_ready), .rx_mute(det_mute), .rx_since_start(rx_since_start), .rx_locked(rx_locked), .rx_frame_start(rx_frame_start),
             .rx_fw_start(fw_start), .rx_trk(rx_trk), .rx_peer(rx_peer), .rx_tr_v(tr_v), .rx_tr_err(tr_err),
-            .rx_enable(modem_on), .mod(mcs_mod), .e_blocks(mcs_e), .max_iter(mcs_rx[20:16]), .rx_mod(mcs_rx[1:0]), .rx_e_blocks(mcs_rx[13:8]),
-            .tx_rep(mcs[25:24] == 2'd3 ? 2'd2 : mcs[25:24]), .rx_rep(mcs_rx[25:24] == 2'd3 ? 2'd2 : mcs_rx[25:24]), .tx_mask({104{1'b1}}), .rx_mask({104{1'b1}}),
-            .tx_band(tx_band), .rx_band(rx_band), .tx_rs(bcfg[8]), .rx_rs(rx_rs),
+            .rx_enable(modem_on), .mod(auto_phy ? active_profile[1:0] : mcs_mod), .e_blocks(auto_phy ? active_profile[7:2] : mcs_e),
+            .max_iter(auto_phy ? active_profile[12:8] : mcs_rx[20:16]), .rx_mod(auto_phy ? active_profile[1:0] : mcs_rx[1:0]), .rx_e_blocks(auto_phy ? active_profile[7:2] : mcs_rx[13:8]),
+            .tx_rep(auto_phy ? active_profile[14:13] : mcs[25:24] == 2'd3 ? 2'd2 : mcs[25:24]), .rx_rep(auto_phy ? active_profile[14:13] : mcs_rx[25:24] == 2'd3 ? 2'd2 : mcs_rx[25:24]), .tx_mask({104{1'b1}}), .rx_mask({104{1'b1}}),
+            .tx_band(tx_band), .rx_band(rx_band), .tx_rs(auto_phy ? active_profile[15] : bcfg[8]), .rx_rs(rx_rs),
             .sigma2(wr_regs[12*32 +: 32]), .w_scale(wr_regs[13*32 +: 16]), .sync_cfg(sync_cfg_rx), .sync_ctl(sync_ctl_rx), .sync_stat(sync_stat),
             .eng_rst(prst), .bnn_ctrl(wr_regs[40*32 +: 32]), .bnn_we(eng_we), .bnn_re(eng_re), .bnn_addr(eng_waddr), .bnn_wdata(eng_wdata),
             .bnn_rdata(bnn_rdata), .bnn_rvalid(bnn_rvalid), .bnn_status(bnn_status),
@@ -356,6 +544,7 @@ module kbnn_modem_top #(
             .blocks_ok(blocks_ok), .blocks_bad(blocks_bad), .blocks_idle(blocks_idle), .frames_synced(frames_synced), .rx_overruns(rx_overruns),
             .cfo_inc(cfo_inc), .cpe_angle(cpe_angle), .rx_noise(rx_noise), .rx_sig(rx_sig), .fifo_overflow(), .fft_busy(fft_busy), .dbg_tx(dbg_tx), .dbg_rx(dbg_rx), .dbg_fft(dbg_fft));
     end else begin : g_nomodem
+        assign peer_profile = 0; assign peer_status = 0; assign neural_status=0;
         assign dbg_tx = 0; assign dbg_rx = 0; assign dbg_fft = 0; assign rx_since_start = 0; assign rx_locked = 1'b0; assign rx_frame_start = 1'b0; assign tx_ready = 1'b0;
         assign tr_v = 1'b0; assign tr_err = 12'sd0;
         assign tx_valid = 1'b0; assign tx_sym_start = 1'b0; assign tx_re = 16'sd0; assign tx_im = 16'sd0; assign tx_underrun = 1'b0;
@@ -377,7 +566,7 @@ module kbnn_modem_top #(
     // not a zero payload word: leave the byte stream stalled until real data.
     wire tx_fifo_valid = upack_fifo_rd_en_q && !upack_fifo_rd_underflow;
     always @(posedge clk) begin
-        if (rst || !modem_on) begin tx_bcnt <= 2'd0; tx_word_v <= 1'b0; tx_nxt_v <= 1'b0; dbg_bytes <= 0; dbg_words <= 0; end
+        if (rst || !modem_on || tx_hold) begin tx_bcnt <= 2'd0; tx_word_v <= 1'b0; tx_nxt_v <= 1'b0; dbg_bytes <= 0; dbg_words <= 0; end
         else begin
             if (byte_valid && byte_ready) begin
                 if (tx_bcnt == 2'd3) tx_word_v <= 1'b0;
@@ -413,12 +602,12 @@ module kbnn_modem_top #(
             end
             2'd1: begin
                 // decoded bytes: pop one word per sample slot when available
-                word_rd <= adc_valid_i0 && !word_empty && !word_rd;
-                cpack_fifo_wr_en <= word_rd_q;
+                word_rd <= !standby && adc_valid_i0 && !word_empty && !word_rd;
+                cpack_fifo_wr_en <= !standby && word_rd_q;
                 cpack_fifo_wr_data_0 <= word_data[15:0]; cpack_fifo_wr_data_1 <= word_data[31:16];
             end
             default: begin
-                cpack_fifo_wr_en <= adc_valid_i0;
+                cpack_fifo_wr_en <= !standby && adc_valid_i0;
                 cpack_fifo_wr_data_0 <= adc_data_i0; cpack_fifo_wr_data_1 <= adc_data_q0;
             end
         endcase
@@ -431,15 +620,16 @@ module kbnn_modem_top #(
     always @(posedge clk) begin
         upack_enable_0 <= dac_enable_i0; upack_enable_1 <= dac_enable_q0;
         upack_enable_2 <= dac_enable_i1; upack_enable_3 <= dac_enable_q1;
-        dac_data_i1 <= upack_fifo_rd_data_2; dac_data_q1 <= upack_fifo_rd_data_3;
+        dac_data_i1 <= standby ? 16'd0 : upack_fifo_rd_data_2; dac_data_q1 <= standby ? 16'd0 : upack_fifo_rd_data_3;
         case (mode)
             2'd3: begin upack_fifo_rd_en <= dac_valid_i0 | dac_valid_i1; dac_data_i0 <= tone_re; dac_data_q0 <= tone_im; end
             2'd1, 2'd2: begin
                 // pull a payload word while the prefetch slot is free (one read in flight at a time)
-                upack_fifo_rd_en <= !tx_nxt_v && !upack_fifo_rd_en && !upack_fifo_rd_en_q;
+                upack_fifo_rd_en <= !tx_hold && !tx_nxt_v && !upack_fifo_rd_en && !upack_fifo_rd_en_q;
                 // zero until the modem's first sample: a held constant is a perfect Schmidl-Cox match and
                 // makes the receiver false-sync on it
-                if (tx_valid) begin dac_data_i0 <= txg_on ? txg_re : tx_re; dac_data_q0 <= txg_on ? txg_im : tx_im; end
+                if (tx_hold) begin dac_data_i0<=0; dac_data_q0<=0; end
+                else if (tx_valid) begin dac_data_i0 <= txg_on ? txg_re : tx_re; dac_data_q0 <= txg_on ? txg_im : tx_im; end
                 else if (!tx_seen || (tdd_on && trq == 4'd0)) begin dac_data_i0 <= 16'd0; dac_data_q0 <= 16'd0; end   // TDD: zeros between frames
             end
             default: begin upack_fifo_rd_en <= dac_valid_i0 | dac_valid_i1; dac_data_i0 <= upack_fifo_rd_data_0; dac_data_q0 <= upack_fifo_rd_data_1; end
@@ -478,7 +668,11 @@ module kbnn_modem_top #(
         rd_regs[32*32 +: 32] = 32'd0;                                   // SLOT_RX: write-only table port
         rd_regs[33*32 +: 32] = 32'd0;                                   // AGC_CFG: write-only
         rd_regs[34*32 +: 32] = agc_stat;                                // AGC_STAT (sample domain, snapshot)
-        rd_regs[35*32 +: 5*32] = {5*32{1'b0}};                         // 35..39 unused
+        rd_regs[35*32 +: 32] = peer_profile;
+        rd_regs[36*32 +: 32] = {8'd0,peer_status};
+        rd_regs[37*32 +: 32] = submitted;
+        rd_regs[38*32 +: 32] = committed_axi;
+        rd_regs[39*32 +: 32] = {19'd0,neural_status,1'b0,role_axi,submit_valid,submit_error,submit_busy};
         rd_regs[41*32 +: 32] = {16'd0, eng_addr};                       // BNN_ADDR: current (auto-incremented) address
         rd_regs[42*32 +: 32] = eng_rdata;                               // BNN_DATA: result of the last read request
         rd_regs[44*32 +: 32] = bnn_status;
@@ -486,6 +680,10 @@ module kbnn_modem_top #(
         rd_regs[48*32 +: 32] = rx_sig;                                  // RX_SIG
         rd_regs[50*32 +: 32] = sync_stat;                               // SYNC_STAT (sample domain, read directly like RX_FRAMES)
         rd_regs[52*32 +: 32] = tdd_stat;                                // TDD_STAT (sample domain)
+        rd_regs[57*32 +: 32] = {26'd0,standby_sync[2],1'b1,mask_error,mask_busy};
+        // Atomic live updates are stable before their synchronized acknowledgement.
+        rd_regs[58*32 +: 32] = txm;
+        rd_regs[59*32 +: 32] = rxm;
         rd_regs[56*32 +: 32] = ul_off;                                  // TDD_ULOFF (sample domain)
     end
 endmodule

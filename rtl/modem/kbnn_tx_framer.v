@@ -31,6 +31,8 @@ module kbnn_tx_framer #(
     input  wire        rst,
     input  wire        enable,
     input  wire        frame_sync,       // pulse: a new frame begins -> restart at a block boundary
+    input  wire        bootstrap,
+    output wire [5:0]  next_sequence, // next frame: group ID and phase
     input  wire [7:0]  ring_bits,        // with frame_sync: coded bits read from here but not placed into the frame (grid bit ring)
     input  wire [5:0]  e_blocks,         // transmitted coded bits = 64 * e_blocks (5..50)
     input  wire [1:0]  rep_l2,           // repetition R = 1 << rep_l2 (0..2), quasi-static
@@ -79,7 +81,17 @@ module kbnn_tx_framer #(
     reg [7:0]  rp_wa, rp_ra; reg [1:0] rp_r; reg rec_q;
     wire [1:0] rp_last = (rep_l2 == 2'd2) ? 2'd3 : (rep_l2 == 2'd1) ? 2'd1 : 2'd0;
     wire       rp_play = (rp_r != 2'd0);                 // this frame replays the group's first frame
-    wire       rp_grp_end = (rp_r == rp_last);           // the frame boundary now ends the group
+    reg first_group;
+    reg [3:0] group_id;
+    wire       rp_grp_end = (rp_r == rp_last) || ((bootstrap === 1'b1) && first_group);
+    wire [1:0] following_phase = rp_grp_end ? 2'd0 : rp_r + 1'b1;
+    wire [3:0] following_id = (rp_grp_end && !first_group) ? group_id + 1'b1 : group_id;
+    assign next_sequence = {following_id, following_phase};
+    always @(posedge clk) begin
+        if (rst) begin first_group <= 1'b1; group_id <= 0; end
+        else if (frame_sync) begin first_group <= 1'b0; group_id <= following_id; end
+    end
+    //           // the frame boundary now ends the group
     // ---------------------------------------------------------------- word reader
     reg [5:0]  rd_word;
     reg        rd_active, req_q;         // req_q: a word request waiting for the next block

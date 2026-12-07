@@ -33,6 +33,8 @@ PAGE = 4096
 DEFAULT_PORT = 7777
 REQ_MAGIC, REP_MAGIC = 0x3143424B, 0x3152424B
 OP_PING, OP_REG_WRITE, OP_REG_READ, OP_IMG_UPLOAD, OP_IMG_SWAP, OP_IMG_INFO, OP_BUS_READ, OP_IMG_VERIFY, OP_SLEEP, OP_EXIT = range(1, 11)
+OP_NEURAL_ENABLES = 11
+OP_UE_BAND = 12
 SW_VERIFY, SW_MODECYCLE, SW_ZERO, SW_LOADONLY = 1, 2, 4, 8
 STATUS = {0: "ok", 1: "bad op/length", 2: "bad argument", 3: "image error", 4: "hardware/timeout", 5: "reply too large", 0xFE: "skipped"}
 REMOTE_BIN, REMOTE_PID, REMOTE_LOG = "/tmp/kbnn_ctl", "/tmp/kbnn_ctl.pid", "/tmp/kbnn_ctl.log"
@@ -159,6 +161,14 @@ class CtlClient:
 
     def reg_set(self, reg, value: int) -> None:
         self.batch([self.op_write(reg, value)])
+
+    def set_ue_band(self, band: int) -> None:
+        self.batch([(OP_UE_BAND, 0, struct.pack("<I", band))])
+
+    def update_neural_enables(self, mask: int, value: int) -> int:
+        """Update selected BNN_CTRL enable bits in one serialized radio-side operation."""
+        data = struct.pack("<II", mask, value)
+        return struct.unpack("<I", self.batch([(OP_NEURAL_ENABLES, 0, data)])[0][2])[0]
 
     def reg_get_many(self, regs) -> list[int]:
         return [struct.unpack("<I", r[2])[0] for r in self.batch([self.op_read(r) for r in regs])]

@@ -68,6 +68,9 @@ module kbnn_tdd_ctl #(
     output reg         fw_start,                  // tracked frame start: the next receiver input sample is a frame's first
     output wire        trk,                       // the current slot is tracked (detector pulses = measurements only)
     output wire [4:0]  peer,                      // CFO slot of kbnn_rx_top: nr the current slot (one ue each), ue 0 (the nr)
+    output wire superframe_tick,
+    input wire mask_wait,
+    output wire mask_boundary,
     output wire [31:0] stat,
     output reg  [31:0] ul_off,
     output wire        agc_tick,
@@ -140,6 +143,7 @@ module kbnn_tdd_ctl #(
     // a wrong pair; one frame of the pair measured every superframe, the other position decoding noise) measures only one of them:
     // TM superframes in a row with exactly one of the two measured drop the reference (re-acquisition)
     reg m_f0, m_f1; reg [4:0] pmiss;
+    assign superframe_tick = sf_wrap;
     wire sf_wrap = adv && sym_end && ss == lm1 && slot == p_m1;                      // end of a superframe
     always @(posedge clk) begin
         ref_set <= 1'b0;
@@ -189,13 +193,19 @@ module kbnn_tdd_ctl #(
     reg [14:0] run_cnt; reg [4:0] cur_slot; reg lead_on, keep_on; reg [7:0] tail_cnt; reg [9:0] rxt_cnt; reg [9:0] mute_cnt; reg rx_open;
     wire own_after = txmask[(cur_slot == p_m1) ? 5'd0 : cur_slot + 5'd1] && (cur_slot != p_m1 || is_nr);
     wire txwin = lead_on | tx_run | keep_on | (tail_cnt != 8'd0);
+    wire draining = mask_wait === 1'b1;
+    // At the first sample of the last guard symbol, RX gating, RF lead and
+    // trigger for the next slot have not yet been evaluated. Finish an
+    // already armed burst, and cancel any bridge between consecutive slots.
+    assign mask_boundary = !txwin && !ensm_txnrx &&
+        (!run || (adv && last_before && sub==0));
     always @(posedge clk) begin
         if (rst || !enable) begin
             tx_run <= 1'b0; run_cnt <= 15'd0; lead_on <= 1'b0; keep_on <= 1'b0; tail_cnt <= 8'd0; n_skip <= 12'd0; cur_slot <= 5'd0;
         end else if (cont) tx_run <= 1'b1;
         else begin
-            if (at_lead && allow && own_n && !txwin) lead_on <= 1'b1;
-            if (at_trig && allow && own_n) begin
+            if (at_lead && allow && own_n && !txwin && !draining) lead_on <= 1'b1;
+            if (at_trig && allow && own_n && (!draining || lead_on)) begin
                 lead_on <= 1'b0; keep_on <= 1'b0;
                 if (tx_ready && !tx_run) begin tx_run <= 1'b1; run_cnt <= (nslot == 5'd0) ? 2 * FRAME - 1 : FRAME - 1; cur_slot <= nslot; end
                 else begin tail_cnt <= tail; if (n_skip != 12'hFFF) n_skip <= n_skip + 1'b1; end
@@ -203,9 +213,11 @@ module kbnn_tdd_ctl #(
                 if (run_cnt != 15'd0) run_cnt <= run_cnt - 1'b1;
                 else begin
                     tx_run <= 1'b0;
-                    if (own_after && allow) keep_on <= 1'b1; else tail_cnt <= tail;
+                    if (own_after && allow && !draining) keep_on <= 1'b1; else tail_cnt <= tail;
                 end
             end else if (tail_cnt != 8'd0 && adv) tail_cnt <= tail_cnt - 1'b1;
+            if (draining && keep_on) begin keep_on<=0; tail_cnt<=tail; end
+            if (at_trig && lead_on && !own_n) begin lead_on<=0; tail_cnt<=tail; end
             if (!allow) begin lead_on <= 1'b0; keep_on <= 1'b0; end
         end
     end

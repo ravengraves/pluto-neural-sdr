@@ -30,6 +30,11 @@ module kbnn_rx_top #(
     input  wire               prst,
     input  wire [1:0]         mod,
     input  wire [5:0]         e_blocks,
+    input  wire               bootstrap, boot_local_ue, boot_lost,
+    output wire [31:0]        boot_profile,
+    output wire [23:0]        boot_status,
+    input wire [31:0] expected_profile,
+    output wire [4:0] neural_status,
     input  wire [1:0]         rep_l2,            // repetition R = 1 << rep_l2 (kbnn_rx_deframer chase combining; processing domain)
     input  wire [4:0]         max_iter,
     input  wire [31:0]        sigma2,
@@ -418,24 +423,51 @@ module kbnn_rx_top #(
     wire ce_rd_en; wire [LOGN-1:0] ce_rd_k; reg [31:0] ce_rd_data;
     always @(posedge pclk) if (ce_rd_en) ce_rd_data <= symram[{rbuf, ce_rd_k}];
 
+    reg [7:0] cur_sym;
+    reg ce_start;
+    wire use_boot = (bootstrap === 1'b1);
+    wire boot_good, boot_changed, boot_usable, boot_sequence_ok;
+    wire [1:0] boot_phase = boot_status[2:1];
+    kbnn_boot_rx #(.LOGN(LOGN)) u_boot_rx (
+        .clk(pclk), .rst(prst || !use_boot), .lost(boot_lost), .local_ue(boot_local_ue), .allowed_band(band),
+        .frame_begin(ce_start && cur_sym == 0), .sync_symbol(cur_sym == 0),
+        .rd_en(ce_rd_en), .rd_k(ce_rd_k), .rd_data(ce_rd_data),
+        .profile(boot_profile), .status(boot_status), .accepted(boot_good),
+        .changed(boot_changed), .usable(boot_sequence_ok));
+    // On the NR, decode only frames which echo the active local profile.
+    // Both receivers latch per-frame fields from the validated header, so an
+    // AXI profile update never changes the demodulation of an in-flight frame.
+    reg peer_matches;
+    always @(posedge pclk) if (boot_good)
+        peer_matches <= boot_local_ue || boot_profile == expected_profile;
+    assign boot_usable = boot_sequence_ok && peer_matches;
+    wire inherit = use_boot;
+    reg [7:0] frame_band;
+    reg frame_rs;
+    always @(posedge pclk) begin
+        frame_band <= inherit ? (!boot_status[0] ? 8'hff : boot_profile[23:16]) : band;
+        frame_rs <= inherit ? boot_profile[15] : rs;
+    end
     // quasi-static MCS controls (sample-clock registers in kbnn_modem_top) re-registered in the processing clock
     reg [1:0] mod_p1, mod_p; reg [5:0] e_blocks_p1, e_blocks_p; reg [4:0] max_iter_p1, max_iter_p; reg [1:0] rep_p1, rep_p;
     always @(posedge pclk) begin
-        mod_p1 <= mod; mod_p <= mod_p1; e_blocks_p1 <= e_blocks; e_blocks_p <= e_blocks_p1; max_iter_p1 <= max_iter; max_iter_p <= max_iter_p1; rep_p1 <= rep_l2; rep_p <= rep_p1;
+        mod_p1 <= mod; mod_p <= inherit ? boot_profile[1:0] : mod_p1; e_blocks_p1 <= e_blocks; e_blocks_p <= inherit ? boot_profile[7:2] : e_blocks_p1; max_iter_p1 <= max_iter; max_iter_p <= inherit ? boot_profile[12:8] : max_iter_p1; rep_p1 <= rep_l2; rep_p <= inherit ? boot_profile[14:13] : rep_p1;
     end
     // ---------------------------------------------------------------- channel estimation / equalisation
-    reg ce_start; wire ce_busy, ce_done, ce_v, ce_pilot; wire [15:0] ce_u, ce_w; wire signed [15:0] ce_re, ce_im;
+    wire ce_busy, ce_done, ce_v, ce_pilot; wire [15:0] ce_u, ce_w; wire signed [15:0] ce_re, ce_im;
     wire signed [17:0] ce_hre, ce_him;
-    reg [7:0] cur_sym; reg [7:0] pending_sym; reg pending;
+    reg [7:0] pending_sym; reg pending;
     localparam integer CAW = $clog2((USED + 2) / 3);
     wire [CAW-1:0] tb_addr; wire [35:0] tb_data; wire signed [15:0] ce_drift; wire ce_filled, bnn_hold, bnn_active;
     kbnn_chan_eq #(.LOGN(LOGN), .USED(USED)) u_ce (
         .clk(pclk), .rst(prst), .rd_en(ce_rd_en), .rd_k(ce_rd_k), .rd_data(ce_rd_data), .start(ce_start),
-        .sym_l(cur_sym[3:0]), .band(band), .rs(rs), .slot(8'd0), .sigma2(sigma2), .w_scale(w_scale), .table_reset(1'b0), .busy(ce_busy), .done(ce_done),
+        .sym_l(cur_sym[3:0]), .band(frame_band), .rs(frame_rs), .slot(8'd0), .sigma2(sigma2), .w_scale(w_scale), .table_reset(1'b0), .busy(ce_busy), .done(ce_done),
         .out_valid(ce_v), .out_u(ce_u), .out_is_pilot(ce_pilot), .out_re(ce_re), .out_im(ce_im), .out_w(ce_w),
         .out_h_re(ce_hre), .out_h_im(ce_him), .cpe_angle(cpe_angle),
         .ext_raddr(tb_addr), .ext_rdata(tb_data), .drift_o(ce_drift), .table_filled(ce_filled),
         .noise_acc(noise_acc), .sig_acc(sig_acc), .noise_valid());
+    reg boot_fs;
+    always @(posedge pclk) boot_fs <= boot_good && boot_sequence_ok && (boot_local_ue || boot_profile==expected_profile);
     reg fs_p;   // frame sync pulse for the deframer (processing domain) when symbol 0 arrives
     always @(posedge pclk) begin
         ce_start <= 1'b0; fs_p <= 1'b0;
@@ -455,29 +487,44 @@ module kbnn_rx_top #(
     wire bnn_v, bnn_fs; wire [15:0] bnn_u, bnn_w; wire signed [15:0] bnn_re_o, bnn_im_o; wire [7:0] bnn_sym;
     // the sync TS (no data REs) is not passed to the BNN wrapper
     wire ce_nodata = (cur_sym == 8'd0);
-    wire decoder_bus = bnn_addr[15:10] == 6'h18 || bnn_addr == 16'h6400;
+    wire decoder_bus = bnn_addr[15:10] == 6'h18 || bnn_addr == 16'h6400 || bnn_addr[15:12] == 4'h7;
     wire [31:0] plane_rdata, plane_status;
-    wire plane_rvalid, decoder_rvalid, decoder_ready;
+    wire plane_rvalid, decoder_rvalid;
     wire [17:0] decoder_rdata;
-    wire [1:0] decoder_mod;
+    wire [3:0] decoder_status;
+    wire plane_drained;
+    wire [1:0] nn_request = {bnn_ctrl[2],bnn_ctrl[0]};
+    reg [1:0] frame_nn;
+    // A validated sync symbol separates old and new payload. Drain the
+    // previous symbol's correction queue before changing either data path.
+    always @(posedge pclk) begin
+        if (prst || !use_boot || (boot_good && plane_drained)) frame_nn<=nn_request;
+    end
+    wire [1:0] nn_applied = (use_boot && !prst) ? frame_nn : nn_request;
+    wire nn_pending = nn_applied != nn_request;
+    wire [31:0] plane_ctrl = {bnn_ctrl[31:1],nn_applied[0]};
+    wire [3:0] valid_mods = {1'b0,decoder_status[2:0]};
+    wire decoder_match = decoder_status[3] ? valid_mods[mod_p] :
+                         decoder_status[0] && mod_p == decoder_status[2:1];
+    assign neural_status = {nn_applied[1] && decoder_match,bnn_active,nn_pending,nn_applied};
     assign bnn_rvalid = plane_rvalid || decoder_rvalid;
     assign bnn_rdata = decoder_rvalid ? {14'd0,decoder_rdata} : plane_rdata;
-    assign bnn_status = plane_status | {17'd0,decoder_mod,decoder_ready,12'd0};
+    assign bnn_status = plane_status | {16'd0,decoder_status,11'd0,nn_pending};
     kbnn_bnn_dec #(.USED(USED), .TANH_FILE(TANH_FILE)) u_bnn (
-        .clk(pclk), .rst(prst), .eng_rst(eng_rst), .ctrl(bnn_ctrl), .cur_mod(mod_p), .rs(rs), .active(bnn_active),
+        .clk(pclk), .rst(prst || (use_boot && boot_changed)), .eng_rst(eng_rst), .ctrl(plane_ctrl), .cur_mod(mod_p), .rs(frame_rs), .active(bnn_active),
         .h_we(bnn_we && !decoder_bus), .h_re(bnn_re && !decoder_bus), .h_addr(bnn_addr), .h_wdata(bnn_wdata), .h_rdata(plane_rdata), .h_rvalid(plane_rvalid),
         .ce_start(ce_start && !ce_nodata), .ce_sym(cur_sym), .ce_done(ce_done && !ce_nodata), .ce_v(ce_v), .ce_pilot(ce_pilot), .ce_re(ce_re), .ce_im(ce_im), .ce_w(ce_w),
         .ce_h_re(ce_hre), .ce_h_im(ce_him), .noise_acc(noise_acc), .sig_acc(sig_acc),
-        .fs_in(fs_p), .tb_addr(tb_addr), .tb_data(tb_data), .drift(ce_drift), .table_filled(ce_filled), .hold(bnn_hold),
+        .fs_in(use_boot ? boot_fs : fs_p), .tb_addr(tb_addr), .tb_data(tb_data), .drift(ce_drift), .table_filled(ce_filled), .hold(bnn_hold),
         .out_v(bnn_v), .out_u(bnn_u), .out_re(bnn_re_o), .out_im(bnn_im_o), .out_w(bnn_w), .out_sym(bnn_sym), .fs_out(bnn_fs),
-        .status(plane_status));
+        .drained(plane_drained), .status(plane_status));
     wire               dm_v  = bnn_active ? bnn_v : (ce_v & ~ce_pilot);
     wire [15:0]        dm_u  = bnn_active ? bnn_u : ce_u;
     wire signed [15:0] dm_re = bnn_active ? bnn_re_o : ce_re;
     wire signed [15:0] dm_im = bnn_active ? bnn_im_o : ce_im;
     wire [15:0]        dm_w  = bnn_active ? bnn_w : ce_w;
     wire [3:0]         dm_sym = bnn_active ? bnn_sym[3:0] : cur_sym[3:0];
-    wire               dm_fs = bnn_active ? bnn_fs : fs_p;
+    wire               dm_fs = bnn_active ? bnn_fs : (use_boot ? boot_fs : fs_p);
     // LLR demapping of data REs
     wire lv; wire [1:0] lmod; wire signed [6*8-1:0] llr8;
     kbnn_llr_demap #(.LLR_W(8), .LLR_SHIFT(12)) u_llr (.clk(pclk), .in_valid(dm_v), .mod(mod_p), .in_re(dm_re), .in_im(dm_im), .w(dm_w),
@@ -489,11 +536,10 @@ module kbnn_rx_top #(
     always @(posedge pclk) weight_bins <= {weight_bins[11:0], next_bin};
     wire [35:0] llr6;
     kbnn_neural_llr u_neural_llr (
-        .clk(pclk), .eng_rst(eng_rst), .enable(bnn_ctrl[2]),
+        .clk(pclk), .eng_rst(eng_rst), .enable(nn_applied[1]),
         .mod_code(lmod), .weight_bin(weight_bins[13:12]), .baseline(llr8),
         .bus_we(bnn_we), .bus_re(bnn_re), .bus_addr(bnn_addr), .bus_data(bnn_wdata),
-        .readback(decoder_rdata), .read_valid(decoder_rvalid), .ready(decoder_ready),
-        .loaded_mod(decoder_mod), .llr(llr6));
+        .readback(decoder_rdata), .read_valid(decoder_rvalid), .status(decoder_status), .llr(llr6));
     // deframer
     wire bv; wire [7:0] bd; wire [4:0] last_iters;
     // resource mask: looked up at the equaliser output (cur_sym, ce_u) and delayed by the demapper latency
@@ -502,16 +548,16 @@ module kbnn_rx_top #(
     // and the delay chain is one stage shorter, same total latency)
     wire mok_ce; reg [5:0] mok_d; reg [3:0] dm_sym_q; reg [LOGN-1:0] dm_u_q;
     always @(posedge pclk) begin dm_sym_q <= dm_sym; dm_u_q <= dm_u[LOGN-1:0]; end
-    kbnn_re_mask #(.UW(LOGN)) u_rxmask (.sym_l(dm_sym_q), .u(dm_u_q), .mask(re_mask), .band(band), .mask_ok(mok_ce));
+    kbnn_re_mask #(.UW(LOGN)) u_rxmask (.sym_l(dm_sym_q), .u(dm_u_q), .mask(re_mask), .band(frame_band), .mask_ok(mok_ce));
     always @(posedge pclk) mok_d <= {mok_d[4:0], mok_ce};
     reg decoder_valid, decoder_mask, decoder_fs;
     always @(posedge pclk) begin
-        decoder_valid <= lv && !prst;
+        decoder_valid <= lv && !prst && (!use_boot || boot_usable);
         decoder_mask <= mok_d[5];
         decoder_fs <= dm_fs && !prst;
     end
     kbnn_rx_deframer #(.LLR_W(LLR_W), .P(LDPC_P), .EDGE_FILE(EDGE_FILE)) u_defr (
-        .clk(pclk), .rst(prst), .frame_sync(decoder_fs), .e_blocks(e_blocks_p), .mod(mod_p), .max_iter(max_iter_p), .rep_l2(rep_p),
+        .clk(pclk), .rst(prst || (use_boot && boot_changed)), .bootstrap(use_boot), .frame_phase(boot_phase), .frame_sync(decoder_fs), .e_blocks(e_blocks_p), .mod(mod_p), .max_iter(max_iter_p), .rep_l2(rep_p),
         .llr_valid(decoder_valid), .llr_in(llr6), .mask_ok(decoder_mask), .byte_valid(bv), .byte_data(bd), .blocks_ok(blocks_ok), .blocks_bad(blocks_bad),
         .blocks_idle(blocks_idle), .last_iters(last_iters), .fifo_overflow(fifo_overflow));
     // bytes -> 32-bit words -> async FIFO to the sample domain
@@ -527,4 +573,75 @@ module kbnn_rx_top #(
     end
     kbnn_async_fifo #(.W(32), .AW(8)) u_fifo (.wr_clk(pclk), .wr_rst(prst), .wr_en(bword_v), .wr_data(bword), .wr_full(),
                                               .rd_clk(clk), .rd_rst(rst), .rd_en(word_rd), .rd_data(word_data), .rd_empty(word_empty));
+endmodule
+
+// Bootstrap receiver observes the channel estimator's natural-order sync-symbol
+// RAM walk. Adjacent even/odd tones share the Gold phase. The stronger axis
+// of the reference gives a differential hard decision with no channel fit.
+module kbnn_boot_rx #(parameter integer LOGN=10) (
+    input wire clk,rst,lost,local_ue,frame_begin,sync_symbol,rd_en,
+    input wire [LOGN-1:0] rd_k, input wire [31:0] rd_data, input wire [7:0] allowed_band,
+    output reg [31:0] profile, output wire [23:0] status,
+    output reg accepted,changed,usable
+);
+    localparam integer N=1<<LOGN;
+    reg selected,odd,crc_tone,last;
+    always @(posedge clk) begin
+        selected <= rd_en && sync_symbol && (rd_k >= N-52 || (rd_k >= 2 && rd_k <= 53));
+        odd <= rd_k[0]; crc_tone <= rd_k >= 38 && rd_k <= 53; last <= rd_k == 53;
+    end
+    // A one's-complement magnitude differs by at most one count.
+    wire [14:0] abs_re = rd_data[30:16] ^ {15{rd_data[31]}};
+    wire [14:0] abs_im = rd_data[14:0] ^ {15{rd_data[15]}};
+    reg ref_re,ref_im,use_im;
+    always @(posedge clk) if (selected && !odd) begin
+        ref_re <= rd_data[31]; ref_im <= rd_data[15]; use_im <= abs_im > abs_re;
+    end
+    wire received = use_im ? (ref_im ^ rd_data[15]) : (ref_re ^ rd_data[31]);
+    reg [43:0] body;
+    reg [7:0] crc;
+    wire [7:0] crc_next = {crc[6:0],1'b0} ^ ((crc[7]^received) ? 8'h07 : 8'd0);
+    wire [31:0] cfg = body[33:2];
+    wire [1:0] phase = body[1:0];
+    wire [3:0] gid = body[37:34];
+    wire peer_ue = body[38];
+    reg valid,previous_usable;
+    reg [1:0] last_phase;
+    reg [3:0] last_id;
+    reg last_ue;
+    reg [7:0] accepted_count,rejected_count;
+    assign status={rejected_count,accepted_count,last_ue,last_id,last_phase,valid};
+    wire supported = body[43:39]==5'b10110 && peer_ue!=local_ue &&
+                     cfg[1:0]!=3 && cfg[7:2]>=5 && cfg[7:2]<=50 &&
+                     cfg[12:8]!=0 && cfg[14:13]!=3 && cfg[23:16]!=0 &&
+                     cfg[26:24]!=0 && cfg[31:27]!=0 &&
+                     phase < (3'd1 << cfg[14:13]);
+    wire denied = local_ue && cfg[23:16]!=allowed_band;
+    wire revoke = local_ue && valid && profile[23:16]!=allowed_band;
+    always @(posedge clk) begin
+        accepted<=0; changed<=0;
+        if (rst) begin
+            valid<=0; usable<=0; previous_usable<=0; crc<=0; profile<=0;
+            accepted_count<=0; rejected_count<=0; last_phase<=0; last_id<=0; last_ue<=0;
+        end else begin
+            if (lost || revoke) begin valid<=0; usable<=0; previous_usable<=0; end
+            if (frame_begin) begin crc<=0; usable<=0; end
+            if (selected && odd) begin
+                crc<=crc_next;
+                if (!crc_tone) body<={body[42:0],received};
+                if (last) begin
+                    if (crc_next==0 && supported && !denied && !lost) begin
+                        accepted<=1; accepted_count<=accepted_count+1'b1;
+                        valid<=1; changed<=!valid || profile!=cfg;
+                        usable <= phase==0 || (previous_usable && last_id==gid && phase==last_phase+2'd1 && profile==cfg);
+                        previous_usable <= phase==0 || (previous_usable && last_id==gid && phase==last_phase+2'd1 && profile==cfg);
+                        profile<=cfg; last_id<=gid; last_phase<=phase; last_ue<=peer_ue;
+                    end else begin
+                        rejected_count<=rejected_count+1'b1; previous_usable<=0;
+                        if (crc_next==0 && supported && denied) valid<=0;
+                    end
+                end
+            end
+        end
+    end
 endmodule

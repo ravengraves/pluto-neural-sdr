@@ -19,6 +19,12 @@ module kbnn_modem_core #(
     input  wire               pclk,
     input  wire               prst,
     // configuration (static while enabled)
+    input  wire               bootstrap, boot_ue, rx_bootstrap, rx_boot_ue, boot_lost, boot_tx_reset_p,
+    input  wire [31:0]        tx_profile,
+    input wire [31:0] expected_profile,
+    output wire [4:0] neural_status,
+    output wire [31:0]        peer_profile,
+    output wire [23:0]        peer_status,
     input  wire               tx_enable,
     input  wire               tx_run,           // TDD frame release (kbnn_tdd_ctl; 1 = continuous)
     output wire               tx_ready,
@@ -103,15 +109,17 @@ module kbnn_modem_core #(
 
     kbnn_tx_top #(.LOGN(LOGN), .CP(CP), .USED(USED), .NSYM_FRAME(NSYM_FRAME), .W(W), .PROG_FILE(PROG_FILE)) u_tx (
         .clk(clk), .rst(rst | ~tx_enable), .enable(tx_enable), .tx_run(tx_run), .tx_ready(tx_ready), .tx_adv(tx_adv), .mod(mod), .re_mask(tx_mask), .band(tx_band),
+        .bootstrap(bootstrap), .boot_ue(boot_ue), .boot_profile(tx_profile),
         .rs(tx_rs), .e_blocks(e_blocks), .rep_l2(tx_rep),
         .byte_valid(byte_valid), .byte_data(byte_data), .byte_ready(byte_ready),
         .tx_valid(tx_valid), .tx_sym_start(tx_sym_start), .tx_re(tx_re), .tx_im(tx_im), .tx_underrun(tx_underrun),
         .blocks_sent(blocks_sent), .idle_blocks(idle_blocks), .symbols_built(symbols_built),
-        .pclk(pclk), .prst(prst), .fft_req(t_req), .fft_ack(t_ack), .fft_rd_en(t_rd_en), .fft_rd_addr(t_rd_addr), .fft_rd_data(t_rd_data),
+        .pclk(pclk), .prst(prst || (boot_tx_reset_p === 1'b1)), .fft_req(t_req), .fft_ack(t_ack), .fft_rd_en(t_rd_en), .fft_rd_addr(t_rd_addr), .fft_rd_data(t_rd_data),
         .fft_out_valid(t_ov), .fft_out_sof(t_osof), .fft_out_idx(t_oidx), .fft_out_re(t_ore), .fft_out_im(t_oim), .dbg(dbg_tx));
 
     kbnn_rx_top #(.LOGN(LOGN), .CP(CP), .USED(USED), .NSYM_FRAME(NSYM_FRAME), .LDPC_P(LDPC_P), .W(W), .EDGE_FILE(EDGE_FILE), .TANH_FILE(TANH_FILE)) u_rx (
         .clk(clk), .rst(rst | ~rx_enable), .in_valid(in_valid), .in_re(in_re), .in_im(in_im), .enable(rx_enable),
+        .bootstrap(rx_bootstrap), .boot_local_ue(rx_boot_ue), .boot_lost(boot_lost), .boot_profile(peer_profile), .boot_status(peer_status), .expected_profile(expected_profile), .neural_status(neural_status),
         .pclk(pclk), .prst(prst), .mod(rx_mod), .re_mask(rx_mask), .band(rx_band), .rs(rx_rs), .mute(rx_mute),
         .eng_rst(eng_rst), .bnn_ctrl(bnn_ctrl), .bnn_we(bnn_we), .bnn_re(bnn_re), .bnn_addr(bnn_addr), .bnn_wdata(bnn_wdata),
         .bnn_rdata(bnn_rdata), .bnn_rvalid(bnn_rvalid), .bnn_status(bnn_status), .e_blocks(rx_e_blocks), .rep_l2(rx_rep), .max_iter(max_iter), .sigma2(sigma2), .w_scale(w_scale), .sync_cfg(sync_cfg), .sync_ctl(sync_ctl), .sync_stat(sync_stat),
