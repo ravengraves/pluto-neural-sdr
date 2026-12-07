@@ -167,3 +167,54 @@ The 2026-12-07 teto-00 Verilator run used two complete modem instances with inde
 | After exchanging NR and UE roles in MODE 1, QPSK, E20, one copy, band 0xff | 83 | 70 |
 
 During the band mismatch, the UE emitted zero nonzero DAC samples across 199,756 sample ticks. In the separate slot and role test, the new owner transmitted four bursts in reassigned slot 2 before the role exchange. Both tests recorded zero RF overlaps, TX underruns or burst-length errors. These packet counts come from distinct measurement windows and characterize reconfiguration and delivery.
+
+## Five-run receiver benchmark
+
+On December 7, 2026, B transmitted to C on the approximately 2 m benchtop link with both radios running firmware `0x0007ffff`. Each cell gives mean hardware BLER (%) ± sample standard deviation (percentage points) across five runs. Each run exercised all four receiver modes with identical seeded payloads in counterbalanced order.
+
+| Modulation | TX gain (dB) | Both off | Decoder only | Plane only | Both on |
+|---|---:|---:|---:|---:|---:|
+| QPSK | -40 | 99.573 ± 0.100 | 99.602 ± 0.042 | 99.581 ± 0.048 | 99.597 ± 0.106 |
+| QPSK | -39 | 99.584 ± 0.051 | 99.584 ± 0.055 | 99.635 ± 0.091 | 99.635 ± 0.084 |
+| QPSK | -38 | 99.588 ± 0.019 | 99.414 ± 0.260 | 99.584 ± 0.068 | 99.582 ± 0.098 |
+| 16-QAM | -34.5 | 99.622 ± 0.050 | 99.615 ± 0.049 | 99.606 ± 0.030 | 99.634 ± 0.049 |
+| 16-QAM | -33.5 | 99.612 ± 0.029 | 99.561 ± 0.032 | 99.577 ± 0.059 | 99.587 ± 0.032 |
+| 16-QAM | -32 | 99.556 ± 0.116 | 99.581 ± 0.086 | 99.535 ± 0.137 | 99.589 ± 0.025 |
+| 64-QAM | -29 | 99.617 ± 0.038 | 99.638 ± 0.029 | 99.621 ± 0.038 | 99.620 ± 0.033 |
+| 64-QAM | -26 | 81.283 ± 24.119 | 89.674 ± 13.610 | 78.864 ± 21.021 | 91.473 ± 12.069 |
+| 64-QAM | -24 | 39.494 ± 43.216 | 49.493 ± 46.637 | 40.542 ± 43.382 | 52.119 ± 48.114 |
+
+The fixed frame profile preserved the previous test settings: 906 MHz, full band (4.68 MHz), e20, six LDPC iterations, one transmission per block and a 1:7 downlink/uplink schedule. Each two-second phase offered 200 randomized 256-byte UDP payloads. BLER is RX_BAD / (RX_OK + RX_IDLE + RX_BAD), including background traffic. The 180 phases delivered 1,755 of 36,000 offered datagrams and recorded 0 RX overruns. The RF channel was measured in separate sessions on the two images, so their difference includes changes in link conditions. [Per-run BLER, pooled block counts, UDP delivery and goodput](../../results.csv) · [Earlier firmware measurements](results_0007ff1f.csv)
+
+In the original gain sweep, QPSK and 16-QAM each delivered 0/12,000 UDP datagrams. In a separate QPSK control at −18 dB, each of the four enable combinations delivered 200/200 datagrams. Across those four control phases the receiver recorded zero bad blocks in 36,136 observed blocks. The control is excluded from the five-run statistics.
+
+## Three-radio 64-QAM throughput
+
+**9.01 ± 1.37 Mbit/s aggregate UDP payload goodput** across five independently restarted 15-second runs, with 9 Mbit/s offered per sender. The highest of those five runs was 10.78 Mbit/s. At that offered load, mean per-path UDP loss reached 82.2%.
+
+Three benchtop Plutos used automatic frame profiles on firmware `0x0007ffff` at 906 MHz, 4.68 MHz occupied bandwidth, −12 dB TX gain on all three radios, six LDPC iterations, R1, one guard symbol and both neural stages off. Slot 0 carried the NR broadcast, slot 1 the UE1 uplink and slot 2 the UE2 uplink. All three senders offered traffic concurrently. The scout varied coding length, payload size and offered load, then selected e12 with 512-byte UDP payloads and 9 Mbit/s offered per sender for confirmation. Both confirmation loads used fresh seeds and alternated order across sessions.
+
+Rates are arithmetic means ± sample standard deviation in decimal Mbit/s. Each receiver verifies complete payload bytes and counts each packet once. Aggregate sums both uplinks plus the downlink packets delivered to **both** UEs within the measurement window. Late packets count toward delivery during a two-second drain and contribute zero to the measured rate.
+
+| Offered per sender (Mbit/s) | NR → UE1 | NR → UE2 | NR → both (common) | UE1 → NR | UE2 → NR | Aggregate |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1.5 | 1.06 ± 0.28 | 1.44 ± 0.01 | 1.03 ± 0.27 | 1.28 ± 0.09 | 1.20 ± 0.11 | 3.51 ± 0.43 |
+| 9 | 5.00 ± 0.44 | 5.82 ± 0.07 | 4.79 ± 0.43 | 2.62 ± 0.27 | 1.60 ± 1.45 | 9.01 ± 1.37 |
+
+| Offered per sender (Mbit/s) | NR → UE1 loss | NR → UE2 loss | UE1 → NR loss | UE2 → NR loss |
+|---:|---:|---:|---:|---:|
+| 1.5 | 29.1% | 4.1% | 14.4% | 20.1% |
+| 9 | 44.3% | 35.2% | 70.7% | 82.2% |
+
+UE2’s uplink fell below 0.08 Mbit/s in two of the five saturated runs. The aggregate rate includes this variation between receivers.
+
+Run the benchmark on the USB host with three idle radios and the UDP bridge built. Set each environment variable to its board address and choose a fresh output directory.
+
+```sh
+.venv/bin/python host/udp/benchmark_tdma64.py \
+  --nr "$NR_IP" --ue1 "$UE1_IP" --ue2 "$UE2_IP" \
+  --tx-gain -12 --eblk 12 --payload 512 --loads 1.5 9 --runs 1 --seconds 15 \
+  --out "$HOME/data/tdma64-run1"
+```
+
+Each invocation saves its commands, per-radio firmware versions, bridge logs, hardware counters and per-path results. The two-second warmup and drain are outside the timed delivery window. The archived CSV includes all 28 scouting windows and ten confirmation windows. [Per-run throughput and loss](tdma64.csv)

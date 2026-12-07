@@ -6,6 +6,10 @@ Bidirectional UDP over a time-division radio link on the ADALM-Pluto Rev.C (Zynq
 
 The current image is `firmware/pluto_tdd_frame_profile.frm` (VERSION `0x0007ffff`). The NR advertises the PHY profile, and the UE uses it for both RX and TX. The UE launcher handles control-service startup and loads the requested resident neural programs. [Usage, current FPGA utilization and on-air test results](docs/neural_llr/frame_profile/README.md)
 
+## Three-radio TDMA throughput
+
+**9.01 ± 1.37 Mbit/s aggregate UDP payload goodput** across five independently restarted 15-second runs, with 9 Mbit/s offered per sender. The highest of those five runs was 10.78 Mbit/s. This 64-QAM benchtop measurement counts the shared downlink once and includes both uplinks. Mean per-path UDP loss reached 82.2% under saturation. [Per-link throughput, loss and reproduction command](docs/neural_llr/frame_profile/README.md#three-radio-64-qam-throughput)
+
 ## Previous single-program image resource usage and timing
 
 The previous single-program neural image targets the XC7Z010-1. Slack values are from routed timing analysis.
@@ -20,21 +24,23 @@ The previous single-program neural image targets the XC7Z010-1. Slack values are
 
 ## Benchtop results
 
-The two Pluto radios were on a benchtop approximately **2 m apart**. Each cell gives mean hardware BLER (%) ± sample standard deviation (percentage points) across five B → C runs. A zero in all five runs means zero observed block errors.
+On December 7, 2026, B transmitted to C on the approximately 2 m benchtop link with both radios running firmware `0x0007ffff`. Each cell gives mean hardware BLER (%) ± sample standard deviation (percentage points) across five runs. Each run exercised all four receiver modes with identical seeded payloads in counterbalanced order.
 
 | Modulation | TX gain (dB) | Both off | Decoder only | Plane only | Both on |
 |---|---:|---:|---:|---:|---:|
-| QPSK | -40 | 8.053 ± 1.402 | 5.240 ± 1.440 | 9.383 ± 3.012 | 3.147 ± 1.398 |
-| QPSK | -39 | 0.288 ± 0.214 | 0.046 ± 0.042 | 0.206 ± 0.136 | 0.053 ± 0.047 |
-| QPSK | -38 | 0.024 ± 0.012 | 0.002 ± 0.005 | 0.027 ± 0.017 | 0.002 ± 0.005 |
-| 16-QAM | -34.5 | 7.696 ± 0.812 | 6.215 ± 0.543 | 5.821 ± 0.248 | 4.629 ± 0.162 |
-| 16-QAM | -33.5 | 0.266 ± 0.049 | 0.073 ± 0.024 | 0.225 ± 0.044 | 0.033 ± 0.030 |
-| 16-QAM | -32 | 0.029 ± 0.006 | 0.000 ± 0.000 | 0.031 ± 0.017 | 0.000 ± 0.000 |
-| 64-QAM | -29 | 1.530 ± 1.066 | 1.803 ± 0.431 | 1.637 ± 1.059 | 1.944 ± 0.261 |
-| 64-QAM | -26 | 0.066 ± 0.068 | 0.000 ± 0.000 | 0.086 ± 0.121 | 0.000 ± 0.000 |
-| 64-QAM | -24 | 0.006 ± 0.002 | 0.000 ± 0.000 | 0.005 ± 0.004 | 0.000 ± 0.000 |
+| QPSK | -40 | 99.573 ± 0.100 | 99.602 ± 0.042 | 99.581 ± 0.048 | 99.597 ± 0.106 |
+| QPSK | -39 | 99.584 ± 0.051 | 99.584 ± 0.055 | 99.635 ± 0.091 | 99.635 ± 0.084 |
+| QPSK | -38 | 99.588 ± 0.019 | 99.414 ± 0.260 | 99.584 ± 0.068 | 99.582 ± 0.098 |
+| 16-QAM | -34.5 | 99.622 ± 0.050 | 99.615 ± 0.049 | 99.606 ± 0.030 | 99.634 ± 0.049 |
+| 16-QAM | -33.5 | 99.612 ± 0.029 | 99.561 ± 0.032 | 99.577 ± 0.059 | 99.587 ± 0.032 |
+| 16-QAM | -32 | 99.556 ± 0.116 | 99.581 ± 0.086 | 99.535 ± 0.137 | 99.589 ± 0.025 |
+| 64-QAM | -29 | 99.617 ± 0.038 | 99.638 ± 0.029 | 99.621 ± 0.038 | 99.620 ± 0.033 |
+| 64-QAM | -26 | 81.283 ± 24.119 | 89.674 ± 13.610 | 78.864 ± 21.021 | 91.473 ± 12.069 |
+| 64-QAM | -24 | 39.494 ± 43.216 | 49.493 ± 46.637 | 40.542 ± 43.382 | 52.119 ± 48.114 |
 
-The benchmark used a 906 MHz carrier, 4.68 MHz occupied bandwidth, e20, six LDPC iterations, single repetition, and a 1:7 downlink/uplink slot schedule. Each phase offered 200 randomized 256-byte datagrams over two seconds. BLER counts bad blocks divided by successful, idle and bad blocks. All 180 phases reported zero RX overruns. Low-power 64-QAM had the lowest mean BLER with both neural stages off. TX gain is a radio setting in dB. [Per-run counts, delivery and goodput](docs/results.csv)
+The fixed frame profile preserved the previous test settings: 906 MHz, full band (4.68 MHz), e20, six LDPC iterations, one transmission per block and a 1:7 downlink/uplink schedule. Each two-second phase offered 200 randomized 256-byte UDP payloads. BLER is RX_BAD / (RX_OK + RX_IDLE + RX_BAD), including background traffic. The 180 phases delivered 1,755 of 36,000 offered datagrams and recorded 0 RX overruns. The RF channel was measured in separate sessions on the two images, so their difference includes changes in link conditions. [Per-run BLER, delivery and goodput](docs/results.csv)
+
+In the original gain sweep, QPSK and 16-QAM each delivered 0/12,000 UDP datagrams. In a separate QPSK control at −18 dB, each of the four enable combinations delivered 200/200 datagrams. Across those four control phases the receiver recorded zero bad blocks in 36,136 observed blocks. The control is excluded from the five-run statistics.
 
 In bidirectional held-out replay, the selected model pair made 12,231 errors in 32,105 codewords (38.10%), versus 12,818 (39.93%) with the previous pair. On 64-QAM the selected pair measured 47.85% versus 45.29% with both stages off. These recordings cover a broader signal-to-noise range than the on-air table. [Held-out results by capture](docs/waterfall_heldout_bler.csv)
 
@@ -68,6 +74,7 @@ Run these commands from the checkout root. The host and training environments ca
 | Prepare codewords | `python nn/prepare_bler_data.py --data "$DATA" --cfo-smoothing --warmup-frames 32 --allow-unlabelled` | Training environment. Verifies raw SHA-256, reconstructs labelled frames, stores caches and quality rejections |
 | Train and evaluate | `python nn/train_waterfall_receiver.py "$DATA" "$OUTPUT"` | Set OUTPUT to a fresh directory. CUDA PyTorch, NumPy and h5py. Selects on validation BLER before opening test data |
 | Benchmark on air | `.venv/bin/python host/udp/benchmark_neural_llr.py --sender "$TX_IP" --receiver "$RX_IP" --plane "$MODEL/joint_plane.kbd" --model "$MODEL/mod0.json" --mix-enables --gains -40 -39 -38 --cycles 5 --out "$TRIAL"` | Both radios idle, bridge built, MODEL a model directory, TRIAL a new output directory. Saves phase counts in JSON |
+| Measure three-radio 64-QAM throughput | `.venv/bin/python host/udp/benchmark_tdma64.py --nr "$NR_IP" --ue1 "$UE1_IP" --ue2 "$UE2_IP" --eblk 12 --payload 512 --loads 1.5 9 --seconds 15 --out "$TRIAL"` | Three idle radios, bridge built, fresh trial directory. Saves per-path goodput, UDP loss and FPGA counters |
 
 Capture uses fabric AGC by default. Pass `--fixed-rx-gain 48` for a fixed 48 dB analog receiver gain in both directions.
 
