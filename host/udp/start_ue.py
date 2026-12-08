@@ -60,7 +60,8 @@ def main():
 
         # Preload both once, with full readback; bridge selects enable bits.
         if args.plane == 'on' or args.decoder == 'on' or client.reg_get('VERSION') & 0x80:
-            provision(client,args.models)
+            provision(client,args.models,enable_plane=args.plane=='on',
+                      enable_decoder=args.decoder=='on')
     finally:
         client.close()
     os.execv(str(bridge), [str(bridge), '--role','rover','--frame-profile','auto','--ip',args.ip,

@@ -49,7 +49,7 @@ def checked_bundle(models: Path, version: int, capability: int):
     return hdr, programs, hashes
 
 
-def provision(client, models=DEFAULT_MODELS):
+def provision(client, models=DEFAULT_MODELS, *, enable_plane=False, enable_decoder=False):
     ident, version, mode = client.reg_get_many([0,1,2])
     if ident != 0x4B424E4E or mode:
         raise ValueError('provision requires an idle kbnn modem')
@@ -63,9 +63,10 @@ def provision(client, models=DEFAULT_MODELS):
     if result['mismatches']:
         raise RuntimeError('full plane readback mismatch')
     load_many(client,programs) # verifies all 1024 packed rows per modulation
-    client.reg_set('BNN_CTRL',0xf00)
+    requested=0xf00 | (1 if enable_plane else 0) | (4 if enable_decoder else 0)
+    client.reg_set('BNN_CTRL',requested)
     ctrl,status = client.reg_get_many(['BNN_CTRL','BNN_STATUS'])
-    if ctrl!=0xf00 or status & 0xf000 != 0xf000:
+    if ctrl!=requested or status & 0xf000 != 0xf000:
         raise RuntimeError(f'provision readback mismatch ctrl={ctrl:#x} status={status:#x}')
     return dict(version=f'0x{version:08x}', plane_activation=f'0x{capability:08x}',
                 model_sha256=hashes, plane_readback=result,
@@ -76,9 +77,11 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--ip',required=True)
     p.add_argument('--models',type=Path,default=DEFAULT_MODELS)
+    p.add_argument('--plane',choices=('off','on'),default='off')
+    p.add_argument('--decoder',choices=('off','on'),default='off')
     a=p.parse_args()
     client=bootstrap(a.ip,images=[])
     try:
-        print(json.dumps(provision(client,a.models),indent=2))
+        print(json.dumps(provision(client,a.models,enable_plane=a.plane=='on',enable_decoder=a.decoder=='on'),indent=2))
     finally:
         client.close()

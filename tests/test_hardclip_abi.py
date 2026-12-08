@@ -82,6 +82,8 @@ def test_provision_preserves_independent_disabled_defaults(monkeypatch):
     result=provision(a)
     assert a.regs['BNN_CTRL']==0xf00 and result['decoder_rows_verified']==3072
     assert a.writes==[('plane','joint_plane.kbd'),('decoders',[0,1,2]),('BNN_CTRL',0xf00)]
+    active=Fake();provision(active,enable_plane=True,enable_decoder=True)
+    assert active.regs['BNN_CTRL']==0xf05
     bad=Fake();bad.regs[61]=0
     with pytest.raises(ValueError):provision(bad)
     assert bad.writes==[]

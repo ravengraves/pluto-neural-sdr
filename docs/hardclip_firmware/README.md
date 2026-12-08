@@ -87,7 +87,9 @@ sh fw/ctl/build.sh
 The preflight checks all manifest hashes before model writes, loads and
 checks the full joint plane (all WRAM rows and all AUX words), uploads
 and verifies all 1024 soft rows per modulation, then leaves BNN_CTRL at
-0xf00 (both stages disabled, resident multi-head tag).
+0xf00 by default (both stages disabled, resident multi-head tag). Explicit
+`--plane on` and/or `--decoder on` activate the corresponding verified
+program while still idle, for a bridge configured to start enabled.
 `--models path/to/legacy_tanh_bundle` is the explicit older major7
 option when running the matching firmware. Do not use a legacy bundle
 or an unmarked experimental model on a major8 board.
@@ -192,4 +194,3 @@ v0.39 FIT and lean Rev.C DTB from the release, with SHA validation before
 repack; no kernel or root filesystem reset/change beyond the normal
 firmware image. Subsequent hardware results must use the exact firmware
 and paired model hashes given above.
-
