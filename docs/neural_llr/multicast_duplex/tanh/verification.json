@@ -1,0 +1,36 @@
+{
+  "complete_trials": 15,
+  "start_unix": 1796718105.2838848,
+  "end_unix": 1796720054.063113,
+  "unique_payload_seeds": 270,
+  "directions": {
+    "UE to NR": {
+      "windows": 540,
+      "observed": 5020706,
+      "bad": 924629,
+      "zero_observed": 11,
+      "reference_lost": 2,
+      "no_snr": 11,
+      "counter_resets": 833,
+      "tx_counter_resets": 0,
+      "rx_overruns": 0,
+      "tx_underruns": 0,
+      "udp_offered": 108000,
+      "udp_received": 72186
+    },
+    "NR to UE": {
+      "windows": 540,
+      "observed": 4827862,
+      "bad": 876101,
+      "zero_observed": 2,
+      "reference_lost": 2,
+      "no_snr": 2,
+      "counter_resets": 1035,
+      "tx_counter_resets": 999,
+      "rx_overruns": 0,
+      "tx_underruns": 0,
+      "udp_offered": 108000,
+      "udp_received": 66161
+    }
+  }
+}

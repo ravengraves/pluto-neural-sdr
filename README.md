@@ -156,6 +156,16 @@ the fraction of received blocks that fail to decode. In receiver-mode names and
 commands, "decoder" refers to the neural soft demapper and "plane" to the
 symbol-correction plane.
 
+### Equal-airtime hard-clip multicast waterfall
+
+The default firmware was tested in both directions at 906 MHz on the 2 m bench. Five repetitions covered nine transmit gains per modulation and all four combinations of plane and soft-demapper enables. Each radio sent 200 randomized UDP packets per two-second window. Enabling both stages lowered mean 16-QAM BLER from **0.59% to 0.29% downlink** and **3.87% to 2.62% uplink**. Uplink 64-QAM worsened from **35.46% to 36.54%**. The paired 95% intervals included zero for QPSK in both directions and for downlink 64-QAM.
+
+![Hard-clip BLER versus transmit gain in both directions](docs/neural_llr/multicast_duplex/hardclip/duplex_tx_gain.svg)
+
+![Hard-clip BLER versus measured pilot SNR in both directions](docs/neural_llr/multicast_duplex/hardclip/duplex_pilot_snr.svg)
+
+At weak signal, packets can be lost before the decoder counts a block. The packet-loss figure includes those outages. [Measured means, standard deviations and paired intervals](docs/neural_llr/multicast_duplex/README.md) · [Packet loss versus TX gain](docs/neural_llr/multicast_duplex/hardclip/duplex_udp_delivery.pdf) · [All campaigns (CSV)](docs/results.csv) · [Validation training curves](docs/training/activation_ablation_raw/hardclip_training.pdf) · [Previous-model comparison](docs/neural_llr/tuned_tanh_comparison/README.md)
+
 ### Three-radio TDMA throughput
 
 In the three-radio benchtop test, one base radio (NR) and two user radios (UE1,
