@@ -345,4 +345,23 @@ The extended session added 21 complete repetitions per setting. The table combin
 
 Entries are mean BLER (%) ± one sample standard deviation (percentage points). The final column gives the within-repetition difference and a nominal paired Student t interval with 30 degrees of freedom. Repetitions share one bench and successive RF windows, so these intervals describe within-bench variation.
 
-In the append-only CSV, data rows 1–36 are the gain-selection sweep, rows 37–108 are the first ten fixed-gain repeats, and subsequent rows are the extended session. Each batch has 36 rows in the same order. The `runs` column counts the populated per-run values in each row. The confidence CSV provides the original ten, the extended session alone, the combined fixed-gain repeats, and descriptive subsets including calibration. [All per-run BLER values](../../results.csv) · [Means, sample SDs and paired intervals](bler_confidence.csv)
+In the results CSV, data rows 1–36 are the gain-selection sweep, rows 37–108 are the first ten fixed-gain repeats, and rows 109–288 are the extended fixed-gain session. Each batch has 36 rows in the same order. The `runs` column counts the populated per-run values in each row. The confidence CSV provides the original ten, the extended session alone, the combined fixed-gain repeats, and descriptive subsets including calibration. [All per-run BLER values](../../results.csv) · [Means, sample SDs and paired intervals](bler_confidence.csv)
+
+## BLER versus measured pilot SNR
+
+![Measured hardware BLER on a logarithmic axis versus effective pilot SNR for four receiver modes in QPSK, 16-QAM and 64-QAM](bler_vs_snr.svg)
+
+From 2026-12-08 02:08 UTC to 2026-12-08 03:07 UTC, two radios on the approximately 2 m benchtop link at 906 MHz recorded 1,080 two-second measurement windows over 58.9 minutes from first to last measurement, including 36.0 minutes inside the timed windows. Repetitions per modulation were QPSK 10, 16-QAM 10, 64-QAM 10. All four receiver modes used matched payload seeds within each gain and repetition. Nine TX gains, spaced by 0.5 dB, spanned −33 to −29 dB for QPSK, −28 to −24 dB for 16-QAM, and −23.5 to −19.5 dB for 64-QAM. Measured phase-mean SNR ranges were QPSK 1.9–11.0 dB, 16-QAM 8.8–16.6 dB, 64-QAM 11.1–21.0 dB. The table and curves use completed modulation sweeps. A host process termination interrupted one sweep after 18 windows. Those windows are retained separately in the session archive. Acquisition resumed with fresh seeds and the same deadline. The hardware counted 725,935 bad blocks in 20,105,590 observations and 0 RX overruns.
+
+The host sampled the pilot registers every 100 ms during payload transmission. For each usable read, effective pilot SNR in dB is `10 log10(2 × RX_SIG / RX_NOISE − 1)`. The factor of two follows the equalizer register scaling and the subtraction removes the noise contribution to pilot power. The phase mean averages valid dB readings. The recorder retains the raw register values and skips an estimate if the block counters did not advance, the noise register changed across the signal read, or the powers yield an undefined logarithm. 21,527 of 21,600 reads were usable, and 0 windows lacked a valid SNR. This estimates effective SNR from pilot residuals, which also contain temporal channel variation and synchronization error.
+
+The curve groups phase-mean SNR into half-open 0.5 dB bins separately for each receiver mode and modulation. Each point is drawn at the mean phase SNR of that bin. BLER pools hardware bad blocks divided by bad, good and idle blocks. An open downward triangle marks zero observed errors at the one-block resolution (1 / observed blocks). Empty bins have no connecting line. The bin CSV gives the number of windows and blocks behind each point. [Vector PDF](bler_vs_snr.pdf) · [Plotted bins](bler_vs_snr.csv) · [Per-window SNR and BLER](bler_snr_phases.csv) · [Per-gain results](../../results.csv)
+
+The `campaign` column in the release results CSV identifies `pilot_snr` rows. Earlier campaigns retain their BLER measurements and have empty SNR fields. The `mean_rx_sig` and `mean_rx_noise` columns are raw register units.
+
+Use a fresh output directory for acquisition. Rebuild the plot offline from the saved phase CSV with Python and Matplotlib.
+
+```sh
+.venv/bin/python host/udp/benchmark_bler_grid.py --sender "$TX_IP" --receiver "$RX_IP" --out "$TRIAL" --snr-sweep --minutes 60 --seed 43710000
+python3 host/udp/plot_bler_snr.py "$TRIAL/phases.csv" --out "$TRIAL/bler_vs_snr" --bin-db 0.5
+```

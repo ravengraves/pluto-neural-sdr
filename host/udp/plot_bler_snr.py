@@ -82,7 +82,10 @@ def main():
     fig.legend(handles=legend,loc='upper center',ncol=4,frameon=False)
     fig.subplots_adjust(left=.095,right=.99,wspace=.16,bottom=.23,top=.81)
     for ext in ['pdf','svg']:
-        fig.savefig(args.out.with_suffix('.'+ext),bbox_inches='tight',pad_inches=.04)
+        metadata = {'Date': None} if ext == 'svg' else {'CreationDate': None}
+        fig.savefig(args.out.with_suffix('.' + ext), bbox_inches='tight', pad_inches=.04, metadata=metadata)
+    svg = args.out.with_suffix('.svg')
+    svg.write_text('\n'.join(line.rstrip() for line in svg.read_text().splitlines()) + '\n')
     print(f'{len(rows)} occupied bins; {missing} phases without a valid SNR estimate')
 
 

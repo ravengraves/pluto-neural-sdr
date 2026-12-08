@@ -32,6 +32,10 @@ Two benchtop radios approximately 2 m apart ran ten fresh trials per setting aft
 
 The extended campaign reached **31 fixed-gain repetitions per setting** (21 additional repetitions). At low TX power, switching both stages on changed mean BLER from 30.84% to 24.44% for QPSK, from 32.78% to 28.14% for 16-QAM, and from 36.70% to 53.18% for 64-QAM. [Updated mean BLER, sample SD and paired intervals](docs/neural_llr/frame_profile/README.md#extended-fixed-gain-replication) · [Conference paper (PDF)](reports/conference/paper.pdf)
 
+![On-air BLER versus measured pilot SNR for all four receiver modes](docs/neural_llr/frame_profile/bler_vs_snr.svg)
+
+[BLER versus measured pilot SNR](docs/neural_llr/frame_profile/README.md#bler-versus-measured-pilot-snr) covers all nine TX gains per modulation. [Log-scale figure (PDF)](docs/neural_llr/frame_profile/bler_vs_snr.pdf) · [Phase measurements (CSV)](docs/neural_llr/frame_profile/bler_snr_phases.csv)
+
 **Original five-run gain-selection sweep**
 
 Two benchtop radios approximately 2 m apart used fixed frame profiles on firmware `0x0007ffff`. A baseline-only scout and two four-mode calibration passes showed the BLER transition shifting over time. A wider five-gain sweep then used five fresh runs at every gain and all four receiver modes. For each modulation the three increasing gains minimizing squared deviations from 50%, 30% and 10% mean both-off BLER were selected from that sweep. Selection used only the both-off results and retained every run and receiver mode at each chosen gain. These descriptive operating points were selected using the same measurements reported here. The table reports measured BLER (%) as mean ± sample standard deviation (percentage points) over five runs at each setting.
