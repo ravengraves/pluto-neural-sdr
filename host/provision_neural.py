@@ -7,11 +7,12 @@ Preloading leaves both independent receiver enables off.
 import argparse
 import hashlib
 import json
+import zlib
 from pathlib import Path
 
 from kbd_image import DEFAULT_MODELS, HARDCLIP_ABI, HARDCLIP_MAJOR, hw_compat, read_kbd
 from load_neural_llr import check_program_activation, load_many
-from pluto_ctl import bootstrap
+from pluto_ctl import bootstrap, CtlClient
 
 REQUIRED = ['joint_plane.kbd', *(f'mod{m}.json' for m in range(3))]
 
@@ -73,15 +74,44 @@ def provision(client, models=DEFAULT_MODELS, *, enable_plane=False, enable_decod
                 decoder_rows_verified=3072,ctrl=f'0x{ctrl:08x}',status=f'0x{status:08x}')
 
 
+def verify_resident(client, models=DEFAULT_MODELS):
+    """Read only, with the receiver idle and both stages disabled."""
+    ident,version,mode,ctrl,status=client.reg_get_many([0,1,2,40,44])
+    if ident!=0x4B424E4E or mode or ctrl!=0xf00 or status&0xf000!=0xf000:
+        raise ValueError('verify requires idle, fully resident models with both enables off')
+    capability=client.reg_get(61) if version>>16==HARDCLIP_MAJOR else 0
+    _,programs,hashes=checked_bundle(Path(models),version,capability)
+    data=(Path(models)/'joint_plane.kbd').read_bytes()
+    slot=client.info(3)
+    if not slot['valid'] or slot['size']!=len(data) or slot['crc']!=(zlib.crc32(data)&0xffffffff):
+        raise ValueError('daemon slot 3 is not the exact requested plane image')
+    verification=client.verify(3,rows=0)
+    if verification['mismatches']:
+        raise RuntimeError('resident plane readback mismatch')
+    from neural_llr import pack_rows
+    for mod,p in enumerate(programs):
+        want=pack_rows(p).tolist()
+        if client.bus_read(0x7000+1024*mod,1024)!=want:
+            raise RuntimeError(f'resident decoder {mod} readback mismatch')
+    return dict(version=f'0x{version:08x}',plane_activation=f'0x{capability:08x}',
+                model_sha256=hashes,plane_readback=verification,decoder_rows_verified=3072,
+                ctrl=f'0x{ctrl:08x}',status=f'0x{status:08x}')
+
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--ip',required=True)
     p.add_argument('--models',type=Path,default=DEFAULT_MODELS)
+    p.add_argument('--verify-only',action='store_true',help='read back complete idle disabled model bundle without writes')
     p.add_argument('--plane',choices=('off','on'),default='off')
     p.add_argument('--decoder',choices=('off','on'),default='off')
     a=p.parse_args()
-    client=bootstrap(a.ip,images=[])
+    if a.verify_only and (a.plane=='on' or a.decoder=='on'):
+        p.error('--verify-only requires both enables off')
+    client=CtlClient(a.ip) if a.verify_only else bootstrap(a.ip,images=[])
     try:
-        print(json.dumps(provision(client,a.models,enable_plane=a.plane=='on',enable_decoder=a.decoder=='on'),indent=2))
+        result=verify_resident(client,a.models) if a.verify_only else provision(
+            client,a.models,enable_plane=a.plane=='on',enable_decoder=a.decoder=='on')
+        print(json.dumps(result,indent=2))
     finally:
         client.close()
