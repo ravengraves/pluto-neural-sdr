@@ -26,24 +26,25 @@ the release's adjacent nn/host/sim paths):
 D=/home/omni/code/data
 C="$D/pluto_waterfall_abc8_live_20261208"
 P=/home/omni/venvs/kbnn/bin/python
+INITIAL=nn/models/bidirectional_waterfall
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 # Use fresh directories.
 RUN="$D/new_tune"
 ALT="$D/new_tune_identity64"
 # Train independent modulations on 4090 / 3090:
 for m in 0 1 2; do
-  "$P" nn/tune_waterfall_receiver.py train "$C" "$RUN" --mod "$m" \
+  "$P" nn/tune_waterfall_receiver.py train "$C" "$RUN" --mod "$m" --initial "$INITIAL" \
     --historical "$D/pluto_bidir_waterfall_20261205" \
     --simulation "$D/joint_mobility_v15_final/sim_budget"
 done
-"$P" nn/tune_waterfall_receiver.py train "$C" "$ALT" --mod 2 \
+"$P" nn/tune_waterfall_receiver.py train "$C" "$ALT" --mod 2 --initial "$INITIAL" \
   --identity-init --historical "$D/pluto_bidir_waterfall_20261205" \
   --simulation "$D/joint_mobility_v15_final/sim_budget"
-"$P" nn/tune_waterfall_receiver.py seal "$C" "$RUN" --alternate-mod2 "$ALT"
+"$P" nn/tune_waterfall_receiver.py seal "$C" "$RUN" --initial "$INITIAL" --alternate-mod2 "$ALT"
 (cd "$RUN/frozen" && sha256sum -c SHA256SUMS)
 # Only after all three candidates and SHA hashes are frozen:
 for m in 0 1 2; do
-  "$P" nn/tune_waterfall_receiver.py test "$C" "$RUN" --mod "$m"
+  "$P" nn/tune_waterfall_receiver.py test "$C" "$RUN" --mod "$m" --initial "$INITIAL"
 done
 ```
 
