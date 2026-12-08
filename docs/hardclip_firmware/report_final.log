@@ -1,0 +1,68 @@
+WARNING: Default location for XILINX_HLS not found
+
+****** Vivado v2025.2 (64-bit)
+  **** SW Build 6299465 on Fri Nov 14 12:34:56 MST 2025
+  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+  **** Start of session at: Tue Dec  8 08:35:21 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source build/report_final.tcl
+# set root /home/omni/code/pluto_hardclip_counter_20261208
+# set run "$root/third_party/adi-hdl/projects/pluto_kbnn_lean_full/pluto_kbnn_lean_full.runs/impl_1"
+# open_checkpoint "$run/system_top_routed.dcp"
+Command: open_checkpoint /home/omni/code/pluto_hardclip_counter_20261208/third_party/adi-hdl/projects/pluto_kbnn_lean_full/pluto_kbnn_lean_full.runs/impl_1/system_top_routed.dcp
+
+Starting open_checkpoint Task
+
+Time (s): cpu = 00:00:00.03 ; elapsed = 00:00:00.01 . Memory (MB): peak = 1559.316 ; gain = 0.000 ; free physical = 61243 ; free virtual = 387477
+INFO: [Device 21-403] Loading part xc7z010clg225-1
+Netlist sorting complete. Time (s): cpu = 00:00:00.09 ; elapsed = 00:00:00.09 . Memory (MB): peak = 1788.605 ; gain = 0.000 ; free physical = 61065 ; free virtual = 387300
+INFO: [Netlist 29-17] Analyzing 1660 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2025.2
+INFO: [Project 1-570] Preparing netlist for logic optimization
+Read ShapeDB Complete: Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.02 . Memory (MB): peak = 1896.449 ; gain = 5.250 ; free physical = 60952 ; free virtual = 387187
+INFO: [Timing 38-478] Restoring timing data from binary archive.
+INFO: [Timing 38-479] Binary timing data restore complete.
+INFO: [Project 1-856] Restoring constraints from binary archive.
+INFO: [Project 1-853] Binary constraint restore complete.
+INFO: [Designutils 20-5722] Start Reading Physical Databases.
+Reading placement.
+Read Netlist Cache: Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.02 . Memory (MB): peak = 2499.363 ; gain = 0.000 ; free physical = 60401 ; free virtual = 386636
+Reading placer database...
+Read Device Cache: Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00 . Memory (MB): peak = 2499.363 ; gain = 0.000 ; free physical = 60393 ; free virtual = 386628
+Read PlaceDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2499.363 ; gain = 0.000 ; free physical = 60393 ; free virtual = 386628
+Read placeStorage: Time (s): cpu = 00:00:00.27 ; elapsed = 00:00:00.28 . Memory (MB): peak = 2503.363 ; gain = 4.000 ; free physical = 60393 ; free virtual = 386628
+Read PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2503.363 ; gain = 0.000 ; free physical = 60393 ; free virtual = 386628
+Reading routing.
+Read RouteStorage: Time (s): cpu = 00:00:00.31 ; elapsed = 00:00:00.11 . Memory (MB): peak = 2523.199 ; gain = 19.836 ; free physical = 60377 ; free virtual = 386612
+Read Physdb Files: Time (s): cpu = 00:00:00.62 ; elapsed = 00:00:00.41 . Memory (MB): peak = 2523.199 ; gain = 23.836 ; free physical = 60377 ; free virtual = 386612
+Restored from archive | CPU: 0.650000 secs | Memory: 27.195686 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:00.63 ; elapsed = 00:00:00.43 . Memory (MB): peak = 2523.199 ; gain = 30.773 ; free physical = 60377 ; free virtual = 386612
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2527.598 ; gain = 0.000 ; free physical = 60369 ; free virtual = 386604
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 155 instances were transformed.
+  IOBUF => IOBUF (IBUF, OBUFT): 15 instances
+  RAM16X1D => RAM32X1D (RAMD32(x2)): 8 instances
+  RAM32M => RAM32M (RAMD32(x6), RAMS32(x2)): 29 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 14 instances
+  RAM32X1S => RAM32X1S (RAMS32): 83 instances
+  RAM64M => RAM64M (RAMD64E(x4)): 6 instances
+
+INFO: [Project 1-604] Checkpoint was created with Vivado v2025.2 (64-bit) build 6299465
+WARNING: [Vivado 12-23575] Critical violations of the methodology design rules detected. Critical violations may contribute to timing failures or cause functional issues in hardware. Run report_methodology for more information.
+open_checkpoint: Time (s): cpu = 00:00:10 ; elapsed = 00:00:07 . Memory (MB): peak = 2535.633 ; gain = 976.316 ; free physical = 60369 ; free virtual = 386604
+# report_utilization -file "$root/build/hardclip-utilization-routed.rpt"
+# report_utilization -hierarchical -hierarchical_depth 8 -file "$root/build/hardclip-hierarchy-routed.rpt"
+# set f [open "$root/build/hardclip-activation-cells.txt" w]
+# set cells [get_cells -quiet -hierarchical -filter {NAME =~ "*u_activation*"}]
+# set mem [get_cells -quiet -hierarchical -filter {NAME =~ "*u_activation*" && REF_NAME =~ "RAMB*"}]
+# set dsp [get_cells -quiet -hierarchical -filter {NAME =~ "*u_activation*" && REF_NAME =~ "DSP*"}]
+# puts $f "u_activation cells: [llength $cells]; RAMB cells: [llength $mem]; DSP cells: [llength $dsp]"
+# foreach c $cells {puts $f "[get_property NAME $c] [get_property REF_NAME $c]"}
+# close $f
+# close_design
+# exit
+INFO: [Common 17-206] Exiting Vivado at Tue Dec  8 08:35:29 2026...

@@ -1,0 +1,36 @@
+tanh_rom cells: 0
+u_activation cells: 34
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/GND
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/VCC
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/clipped.code_q0_carry
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/clipped.code_q0_carry_i_1
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/clipped.code_q0_carry_i_2
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/clipped.code_q0_carry_i_3
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/clipped.code_q0_carry_i_4
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/clipped.code_q0_carry_i_5
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/clipped.code_q0_carry_i_6
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/clipped.code_q0_inferred__0/i__carry
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/clipped.code_q[0]_i_1
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/clipped.code_q[1]_i_1
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/clipped.code_q[2]_i_1
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/clipped.code_q[3]_i_1
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/clipped.code_q[4]_i_1
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/clipped.code_q[5]_i_1
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/clipped.code_q[6]_i_1
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/clipped.code_q[7]_i_1
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/clipped.code_q_reg[0]
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/clipped.code_q_reg[1]
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/clipped.code_q_reg[2]
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/clipped.code_q_reg[3]
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/clipped.code_q_reg[4]
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/clipped.code_q_reg[5]
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/clipped.code_q_reg[6]
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/clipped.code_q_reg[7]
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/i__carry_i_1__13
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/i__carry_i_2__13
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/i__carry_i_3
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/i__carry_i_4
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/i__carry_i_5__3
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/i__carry_i_6__1
+i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_bnn/u_activation/i__carry_i_7__3

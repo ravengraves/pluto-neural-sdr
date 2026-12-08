@@ -1,0 +1,85 @@
+make: Entering directory '/home/omni/code/pluto_hardclip_counter_20261208/sim'
+mkdir -p build
+/home/omni/venvs/kbnn/bin/python golden/deframer_energy_vectors.py build/deframer_energy.hex
+/home/omni/code/pluto_hardclip_counter_20261208/sim/tools/vl_compile.sh -I../rtl/ofdm -o build/tb_deframer_energy.vvp ../rtl/crc/kbnn_crc.v ../rtl/ldpc/kbnn_ldpc_dec.v ../rtl/modem/kbnn_rx_deframer.v tb/tb_deframer_energy.v
+cd .. && /home/omni/code/pluto_hardclip_counter_20261208/sim/tools/vl_run.sh -N sim/build/tb_deframer_energy.vvp > sim/build/tb_deframer_energy.log
+grep '^PASS' build/tb_deframer_energy.log
+PASS deframer energy follows the decoded block through input bank reuse
+mkdir -p build
+/home/omni/code/pluto_hardclip_counter_20261208/sim/tools/vl_compile.sh -I../rtl/ofdm -o build/tb_live_profile.vvp ../rtl/axi/kbnn_axi_lite_regs.v ../rtl/common/kbnn_async_fifo.v ../rtl/common/kbnn_recip.v ../rtl/crc/kbnn_crc.v ../rtl/fft/kbnn_fft_mem.v ../rtl/fft/kbnn_fft_shared.v ../rtl/ldpc/kbnn_ldpc_dec.v ../rtl/ldpc/kbnn_ldpc_enc.v ../rtl/mod/kbnn_llr_demap.v ../rtl/mod/kbnn_neural_llr.v ../rtl/mod/kbnn_qam_map.v ../rtl/modem/kbnn_agc.v ../rtl/modem/kbnn_modem_core.v ../rtl/modem/kbnn_modem_top.v ../rtl/modem/kbnn_rx_deframer.v ../rtl/modem/kbnn_rx_top.v ../rtl/modem/kbnn_tdd_ctl.v ../rtl/modem/kbnn_tx_framer.v ../rtl/modem/kbnn_tx_grid.v ../rtl/modem/kbnn_tx_top.v ../rtl/ofdm/kbnn_chan_eq.v ../rtl/ofdm/kbnn_cp_insert.v ../rtl/ofdm/kbnn_cp_remove.v ../rtl/ofdm/kbnn_gold_seq.v ../rtl/ofdm/kbnn_re_mask.v ../rtl/sync/kbnn_cordic_atan.v ../rtl/sync/kbnn_nco_mixer.v ../rtl/sync/kbnn_sc_sync.v ../rtl/sync/kbnn_sincos.v ../rtl/xnor/kbnn_bnn_dec.v ../rtl/xnor/kbnn_bnn_dense.v ../rtl/xnor/kbnn_dense_dot.v ../rtl/xnor/kbnn_plane_activation.v ../rtl/xnor/kbnn_popcnt_pipe.v ../rtl/xnor/kbnn_thermo_enc.v tb/tb_live_profile.v
+cd .. && /home/omni/code/pluto_hardclip_counter_20261208/sim/tools/vl_run.sh -N sim/build/tb_live_profile.vvp > sim/build/tb_live_profile.log
+grep '^PASS' build/tb_live_profile.log
+PASS AXI RX counters survive acquisition, discard a pending CRC and clear on MODE 0
+PASS local AXI ownership staging, boundary commit, invalid/busy writes, UE zero TX and radio standby
+PASS live profile AXI submission, retries, boundary/geometry flush, NN enables
+mkdir -p build/plane_activation
+/home/omni/venvs/kbnn/bin/python golden/plane_activation_vectors.py build/plane_activation
+/home/omni/code/pluto_hardclip_counter_20261208/sim/tools/vl_compile.sh -o build/plane_activation/activation.vvp ../rtl/xnor/kbnn_plane_activation.v tb/tb_plane_activation.v
+cd build/plane_activation && /home/omni/code/pluto_hardclip_counter_20261208/sim/tools/vl_run.sh -N activation.vvp > parity.log
+grep '^PASS' build/plane_activation/parity.log
+PASS: 11264 activation outputs (8 configs + 3 modulation shifts x 1024 addresses)
+mkdir -p build vectors
+/home/omni/code/pluto_hardclip_counter_20261208/sim/tools/vl_compile.sh -o build/tb_bnn_dec.vvp ../rtl/xnor/kbnn_popcnt_pipe.v ../rtl/xnor/kbnn_dense_dot.v ../rtl/xnor/kbnn_thermo_enc.v ../rtl/xnor/kbnn_bnn_dense.v ../rtl/xnor/kbnn_plane_activation.v ../rtl/xnor/kbnn_bnn_dec.v tb/tb_bnn_dec.v
+cd .. && for mod in 0 1 2; do /home/omni/venvs/kbnn/bin/python sim/golden/bnn_dec_golden.py --image "nn/models/hardclip_multicast/joint_plane.kbd" --activation hardclip --modulation $mod --symbols 4 && /home/omni/code/pluto_hardclip_counter_20261208/sim/tools/vl_run.sh -N sim/build/tb_bnn_dec.vvp > sim/build/plane_wrapper_mod$mod.log && grep '^PASS' sim/build/plane_wrapper_mod$mod.log || exit 1; done
+image nn/models/hardclip_multicast/joint_plane.kbd: {'format_version': 1, 'feature_spec_version': 4, 'hw_version_min': 524288, 'vw': 256, 'levels': 4, 'wdepth': 1024, 'xdepth': 2048, 'n_features': 63, 'n_outputs': 128, 'model_kind': 1, 'mod': 255, 'n_records': 962, 'payload_bytes': 36200, 'sha1': '8ceff431c9c0ac68aae32d3228fb05cbb228b59d'}
+wrote 18106 ops (4 symbols, 2288 expected REs, image nn/models/hardclip_multicast/joint_plane.kbd) to /home/omni/code/pluto_hardclip_counter_20261208/sim/golden/../vectors/bnn_dec_prog.hex
+PASS tb_bnn_dec: 4820 checks, 4 symbols
+image nn/models/hardclip_multicast/joint_plane.kbd: {'format_version': 1, 'feature_spec_version': 4, 'hw_version_min': 524288, 'vw': 256, 'levels': 4, 'wdepth': 1024, 'xdepth': 2048, 'n_features': 63, 'n_outputs': 128, 'model_kind': 1, 'mod': 255, 'n_records': 962, 'payload_bytes': 36200, 'sha1': '8ceff431c9c0ac68aae32d3228fb05cbb228b59d'}
+wrote 18106 ops (4 symbols, 2288 expected REs, image nn/models/hardclip_multicast/joint_plane.kbd) to /home/omni/code/pluto_hardclip_counter_20261208/sim/golden/../vectors/bnn_dec_prog.hex
+PASS tb_bnn_dec: 4820 checks, 4 symbols
+image nn/models/hardclip_multicast/joint_plane.kbd: {'format_version': 1, 'feature_spec_version': 4, 'hw_version_min': 524288, 'vw': 256, 'levels': 4, 'wdepth': 1024, 'xdepth': 2048, 'n_features': 63, 'n_outputs': 128, 'model_kind': 1, 'mod': 255, 'n_records': 962, 'payload_bytes': 36200, 'sha1': '8ceff431c9c0ac68aae32d3228fb05cbb228b59d'}
+wrote 18106 ops (4 symbols, 2288 expected REs, image nn/models/hardclip_multicast/joint_plane.kbd) to /home/omni/code/pluto_hardclip_counter_20261208/sim/golden/../vectors/bnn_dec_prog.hex
+PASS tb_bnn_dec: 4820 checks, 4 symbols
+mkdir -p build
+/home/omni/code/pluto_hardclip_counter_20261208/sim/tools/vl_compile.sh -I../rtl/ofdm -o build/tb_bootstrap.vvp ../rtl/axi/kbnn_axi_lite_regs.v ../rtl/common/kbnn_async_fifo.v ../rtl/common/kbnn_recip.v ../rtl/crc/kbnn_crc.v ../rtl/fft/kbnn_fft_mem.v ../rtl/fft/kbnn_fft_shared.v ../rtl/ldpc/kbnn_ldpc_dec.v ../rtl/ldpc/kbnn_ldpc_enc.v ../rtl/mod/kbnn_llr_demap.v ../rtl/mod/kbnn_neural_llr.v ../rtl/mod/kbnn_qam_map.v ../rtl/modem/kbnn_agc.v ../rtl/modem/kbnn_modem_core.v ../rtl/modem/kbnn_modem_top.v ../rtl/modem/kbnn_rx_deframer.v ../rtl/modem/kbnn_rx_top.v ../rtl/modem/kbnn_tdd_ctl.v ../rtl/modem/kbnn_tx_framer.v ../rtl/modem/kbnn_tx_grid.v ../rtl/modem/kbnn_tx_top.v ../rtl/ofdm/kbnn_chan_eq.v ../rtl/ofdm/kbnn_cp_insert.v ../rtl/ofdm/kbnn_cp_remove.v ../rtl/ofdm/kbnn_gold_seq.v ../rtl/ofdm/kbnn_re_mask.v ../rtl/sync/kbnn_cordic_atan.v ../rtl/sync/kbnn_nco_mixer.v ../rtl/sync/kbnn_sc_sync.v ../rtl/sync/kbnn_sincos.v ../rtl/xnor/kbnn_bnn_dec.v ../rtl/xnor/kbnn_bnn_dense.v ../rtl/xnor/kbnn_dense_dot.v ../rtl/xnor/kbnn_plane_activation.v ../rtl/xnor/kbnn_popcnt_pipe.v ../rtl/xnor/kbnn_thermo_enc.v tb/tb_bootstrap.v
+cd .. && /home/omni/code/pluto_hardclip_counter_20261208/sim/tools/vl_run.sh -N sim/build/tb_bootstrap.vvp > sim/build/tb_bootstrap.log
+grep '^PASS' build/tb_bootstrap.log
+PASS bootstrap 27 headers accepted=14 rejected=8
+mkdir -p build
+/home/omni/code/pluto_hardclip_counter_20261208/sim/tools/vl_compile.sh -o build/tb_slot_guard.vvp ../rtl/modem/kbnn_tdd_ctl.v tb/tb_mask_guard.v
+/home/omni/code/pluto_hardclip_counter_20261208/sim/tools/vl_run.sh -N build/tb_slot_guard.vvp > build/tb_slot_guard.log
+grep '^PASS' build/tb_slot_guard.log
+PASS slot permissions drain armed frame (15344 samples) and release consecutive-slot TX bridge
+/home/omni/venvs/kbnn/bin/python tools/replay_neural_llr.py build/decoder
+make[1]: Entering directory '/home/omni/code/pluto_hardclip_counter_20261208/sim/build/decoder/obj_dir'
+make[1]: Nothing to be done for 'default'.
+make[1]: Leaving directory '/home/omni/code/pluto_hardclip_counter_20261208/sim/build/decoder/obj_dir'
+- V e r i l a t i o n   R e p o r t: Verilator 5.032 2025-01-01 rev (Debian 5.032-1+b2)
+- Verilator: Built from 0.000 MB sources in 0 modules, into 0.000 MB in 0 C++ files needing 0.000 MB
+- Verilator: Walltime 0.004 s (elab=0.000, cvt=0.000, bld=0.004); cpu 0.000 s on 1 threads; alloced 8.305 MB
+PASS neural_llr modulation=          0 resident=          0 tones=       3072
+- /home/omni/code/pluto_hardclip_counter_20261208/sim/tb/tb_neural_llr.v:97: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01
+- Verilator: $finish at 52us; walltime 0.011 s; speed 4.402 ms/s
+- Verilator: cpu 0.012 s on 1 threads; alloced 249 MB
+PASS neural_llr modulation=          1 resident=          0 tones=       3072
+- /home/omni/code/pluto_hardclip_counter_20261208/sim/tb/tb_neural_llr.v:97: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01
+- Verilator: $finish at 52us; walltime 0.009 s; speed 5.497 ms/s
+- Verilator: cpu 0.009 s on 1 threads; alloced 249 MB
+PASS neural_llr modulation=          2 resident=          0 tones=       3072
+- /home/omni/code/pluto_hardclip_counter_20261208/sim/tb/tb_neural_llr.v:97: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01
+- Verilator: $finish at 52us; walltime 0.011 s; speed 4.553 ms/s
+- Verilator: cpu 0.011 s on 1 threads; alloced 249 MB
+PASS neural_llr modulation=          0 resident=          1 tones=       4096
+- /home/omni/code/pluto_hardclip_counter_20261208/sim/tb/tb_neural_llr.v:97: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01
+- Verilator: $finish at 167us; walltime 0.013 s; speed 11.831 ms/s
+- Verilator: cpu 0.014 s on 1 threads; alloced 249 MB
+mkdir -p build
+iverilog -g2012 -s tb_cell_align -o build/tb_cell_align.vvp ../rtl/modem/kbnn_tx_top.v tb/tb_cell_align.v
+vvp -N build/tb_cell_align.vvp
+PASS tb_cell_align: 315 bytes, KUD1/KUD2, reset, stalls and raw bypass
+tb/tb_cell_align.v:60: $finish called at 9870000 (1ps)
+mkdir -p build
+/home/omni/code/pluto_hardclip_counter_20261208/sim/tools/vl_compile.sh -I../rtl/ofdm -DTDD_PFX='"sim/build/tdd_multicast"' -P tb_tdd.MULTICAST=1 -P tb_tdd.FRAME_PROFILE=1 -P tb_tdd.PSLOTS=3 -P tb_tdd.M1=2 -P tb_tdd.M2=4 -P tb_tdd.DMOD=0 -P tb_tdd.BAND=24 -P tb_tdd.RUN_US=160000 -P tb_tdd.D01=46 -P tb_tdd.D02=72 -P tb_tdd.D12=31 -o build/tb_multicast.vvp ../rtl/axi/kbnn_axi_lite_regs.v ../rtl/common/kbnn_async_fifo.v ../rtl/common/kbnn_recip.v ../rtl/crc/kbnn_crc.v ../rtl/fft/kbnn_fft_mem.v ../rtl/fft/kbnn_fft_shared.v ../rtl/ldpc/kbnn_ldpc_dec.v ../rtl/ldpc/kbnn_ldpc_enc.v ../rtl/mod/kbnn_llr_demap.v ../rtl/mod/kbnn_neural_llr.v ../rtl/mod/kbnn_qam_map.v ../rtl/modem/kbnn_agc.v ../rtl/modem/kbnn_modem_core.v ../rtl/modem/kbnn_modem_top.v ../rtl/modem/kbnn_rx_deframer.v ../rtl/modem/kbnn_rx_top.v ../rtl/modem/kbnn_tdd_ctl.v ../rtl/modem/kbnn_tx_framer.v ../rtl/modem/kbnn_tx_grid.v ../rtl/modem/kbnn_tx_top.v ../rtl/ofdm/kbnn_chan_eq.v ../rtl/ofdm/kbnn_cp_insert.v ../rtl/ofdm/kbnn_cp_remove.v ../rtl/ofdm/kbnn_gold_seq.v ../rtl/ofdm/kbnn_re_mask.v ../rtl/sync/kbnn_cordic_atan.v ../rtl/sync/kbnn_nco_mixer.v ../rtl/sync/kbnn_sc_sync.v ../rtl/sync/kbnn_sincos.v ../rtl/xnor/kbnn_bnn_dec.v ../rtl/xnor/kbnn_bnn_dense.v ../rtl/xnor/kbnn_dense_dot.v ../rtl/xnor/kbnn_plane_activation.v ../rtl/xnor/kbnn_popcnt_pipe.v ../rtl/xnor/kbnn_thermo_enc.v tb/tb_tdd.v
+cd .. && /home/omni/code/pluto_hardclip_counter_20261208/sim/tools/vl_run.sh -N sim/build/tb_multicast.vvp > sim/build/tb_multicast.log
+grep '^PASS' build/tb_multicast.log
+PASS tb_tdd
+cd .. && /home/omni/venvs/kbnn/bin/python sim/golden/tdd_check.py --prefix sim/build/tdd_multicast --multicast --min 2
+nr decoded 4524 bytes; 78-byte segments matching each peer's payload: ue1 29, ue2 29
+ue1 decoded 7800 bytes; 78-byte segments matching each peer's payload: nr 71, ue2 29
+ue2 decoded 7800 bytes; 78-byte segments matching each peer's payload: nr 71, ue1 29
+PASS tdd_check
+make: Leaving directory '/home/omni/code/pluto_hardclip_counter_20261208/sim'

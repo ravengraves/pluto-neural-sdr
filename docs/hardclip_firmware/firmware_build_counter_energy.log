@@ -1,0 +1,12 @@
+generated /home/omni/code/pluto_hardclip_counter_20261208/third_party/adi-hdl/projects/pluto_kbnn_lean_full
+build: cd /home/omni/code/pluto_hardclip_counter_20261208/third_party/adi-hdl/projects/pluto_kbnn_lean_full && PATH=/opt/Xilinx/2025.2/Vivado/bin:$PATH ADI_IGNORE_VERSION_CHECK=1 make
+after the build: grep -l 'Synth 8-4445' /home/omni/code/pluto_hardclip_counter_20261208/third_party/adi-hdl/projects/pluto_kbnn_lean_full/*.runs/*/runme.log  # must print nothing (ROM files found)
+Building pluto_kbnn_lean_full project [/home/omni/code/pluto_hardclip_counter_20261208/third_party/adi-hdl/projects/pluto_kbnn_lean_full/pluto_kbnn_lean_full_vivado.log] ... OK
+pluto_tdd_frame_profile.frm: OK
+pluto_tdd_neural_llr.frm: OK
+base/stock_v0.39.frm: OK
+base/revc_lean.dtb: OK
+pluto_tdd_multicast.frm: OK
+pluto_tdd_hardclip_multicast.frm: OK
+bitstream third_party/adi-hdl/projects/pluto_kbnn_lean_full/pluto_kbnn_lean_full.runs/impl_1/system_top.bit: Vivado .bit with header, 1163716 bytes
+wrote build/pluto.frm: FIT 12528363 bytes, md5 5a2812202c81d676bf69b1c027840ea1

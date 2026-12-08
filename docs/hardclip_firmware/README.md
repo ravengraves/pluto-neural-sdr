@@ -10,16 +10,16 @@ host bridge settings.
 ## Exact firmware and trained model
 
 - Complete Rev.C image: `firmware/pluto_tdd_hardclip_multicast.frm`,
-  12,484,240 bytes.
+  12,528,396 bytes.
 - SHA-256:
-  `8ae4eb37114f94727714b9b2446cb646c370f78b0f24feca5ecc941c547fc2ca`.
+  `cb65b613254eb84fd7f1d3c564a6ffc1c6d154457db9101772bc5d7a71c98b87`.
 - `VERSION = 0x0008ffff` (major8, full modem); RO register
   `PLANE_ACTIVATION` (61) reports `0x48430421`, positive signature for
   hardclip, output shift 4, modulation input shifts [1,2,0].
 - Multicast `NODE_ADDRESS` register 60 retains 0x4d43 high half; the
   alignment-capability read-only bit 13 in LINK_CTRL_STATUS remains set.
   Source 0 selects ordinary KUD1; nonzero sources select KUD2.
-  The bridge enables TX cell alignment via register60 write bit8.
+  The bridge enables TX cell alignment via register60 write bit8. LINK_CTRL_STATUS bit14 positively identifies the session-stable RX telemetry fix.
 - Default matching directory: `nn/models/hardclip_multicast`.
   Its KBD header requires major8 with feature specification 4.
   The three soft program JSON files include the corresponding activation
@@ -90,6 +90,10 @@ and verifies all 1024 soft rows per modulation, then leaves BNN_CTRL at
 0xf00 by default (both stages disabled, resident multi-head tag). Explicit
 `--plane on` and/or `--decoder on` activate the corresponding verified
 program while still idle, for a bridge configured to start enabled.
+The provisioner separately compares exact canonical A_BASE/W_BASE selector
+words. After a live plane-enabled run, reload the canonical bundle before
+read-only verification because those selectors are intentionally rewritten
+by the sequencer; `--verify-only` does not mutate the board.
 `--models path/to/legacy_tanh_bundle` is the explicit older major7
 option when running the matching firmware. Do not use a legacy bundle
 or an unmarked experimental model on a major8 board.
@@ -98,6 +102,10 @@ The active UE launcher, BLER sweep, benchmark, capture database, trainers
 and RTL replay default to the hardclip directory. The training/golden
 forward explicitly selects activation from the input KBD header.
 Historical low-level Network API and old image artifacts remain;
+the new header-aware tuner reproduced prior QPSK incumbent-start and
+64-QAM identity-start curves, selections, exported KBD/program and logs
+byte-for-byte with the explicit archival `--initial` path in a fresh
+teto validation-only run. No previously held-out test data reopened.
 reproduce archived experiments by explicitly selecting their exact old
 input bundle, script and release snapshot, not by relabeling their
 results.
@@ -107,32 +115,31 @@ results.
 Vivado 2025.2, XC7Z010CLG225-1, complete vendor project including stock
 Pluto dependencies, native implementation and complete stock FIT repack.
 The hardclip image met all user timing constraints on its native route,
-with setup WNS +0.225 ns and hold WHS +0.011 ns, TNS/THS zero, zero
+with setup WNS +0.275 ns and hold WHS +0.014 ns, TNS/THS zero, zero
 failing endpoints and pulse width slack +0.264 ns. Routed DRC summary
 lists warnings but **no errors**; bit generation completed successfully.
 
 Comparison below reads both routed checkpoints, including the **aligned
 multicast tanh** comparison (its explicit fallback timing-closure
 checkpoint). The two images have identical TX alignment and multicast
-protocol semantics; differences include new hardclip capability/ABI
-logic and normal synthesis/implementation variation. See complete reports.
+protocol semantics; differences include the new hardclip capability/ABI, corrected counter and energy-classification logic and normal synthesis/implementation variation. See complete reports.
 
 | Metric | Aligned tanh | Aligned hardclip | Difference |
 |---|---:|---:|---:|
-| Slice LUTs | 14,687 | 14,688 | +1 |
-| Slice registers | 16,551 | 16,526 | −25 |
-| Occupied slices (of 4400) | 4,393 | 4,396 | +3 |
+| Slice LUTs | 14,687 | 14,708 | +21 |
+| Slice registers | 16,551 | 16,527 | −24 |
+| Occupied slices (of 4400) | 4,393 | 4,390 | −3 |
 | RAMB36 | 40 | 40 | 0 |
 | RAMB18 | 28 | 27 | −1 |
 | BRAM tiles (of 60) | 54.0 | 53.5 | −0.5 |
 | DSP48 (of 80) | 59 | 59 | 0 |
-| Setup WNS (ns) | +0.022 | +0.225 | +0.203 |
-| Hold WHS (ns) | +0.050 | +0.011 | −0.039 |
+| Setup WNS (ns) | +0.022 | +0.275 | +0.253 |
+| Hold WHS (ns) | +0.050 | +0.014 | −0.036 |
 | Setup/hold failing endpoints | 0/0 | 0/0 | 0 |
 
-The correction wrapper hierarchy itself uses 1830 LUT vs 1808 before,
+The correction wrapper hierarchy itself uses 1832 LUT vs 1808 before,
 2346 registers both, 9 RAMB36 both, 4 vs 5 RAMB18, and one DSP both.
-One 18-kbit activation ROM is released. Slices remain nearly full,
+The routed activation hierarchy itself has 34 cells, **0 RAMB, 0 DSP** (see the cell report). One 18-kbit activation ROM is released. Slices remain nearly full,
 so the one-BRAM saving does not imply ample additional logic capacity.
 No claim of higher clock speed or energy savings without measurement.
 
@@ -142,6 +149,41 @@ old tanh LUT14650, FF16511, BRAM54, DSP59, WNS+.056/WHS+.008;
 pre-alignment hardclip LUT14682, FF16511, BRAM53.5, DSP59,
 WNS+.087/WHS+.015. The final default incorporates the additional
 cell-framing alignment fix.
+
+The earlier aligned hardclip build (pre counter/energy fixes) was qualified
+and provisioned idle on A; retained rollback
+`firmware/pluto_tdd_hardclip_multicast_pre_counter_fix.frm` SHA-256
+`8ae4eb37114f94727714b9b2446cb646c370f78b0f24feca5ecc941c547fc2ca`,
+WNS +.225/WHS +.011, LUT14688, FF16526, slices4396, BRAM53.5,
+DSP59. Its matched comparison with aligned tanh isolates the activation
+change before the receiver audit. Intermediate counter-only image
+SHA `d72a94b4b38fa833abd89e96c0d84d9cd54788416cae07c0899ebb0e9cd3e51c`
+was timing-qualified (+.108/+.020) but retains the energy classification
+defect; archived on teto in pre_energy, **not a release default**.
+
+## Receiver telemetry and energy-classification correction
+
+Older firmware reset RX_OK, RX_BAD and RX_IDLE when the bootstrap receiver
+reattached to a changed profile. A window crossing that event could show a
+backwards step, which looks like a huge uint32 wrap when naively subtracted.
+The new deframer splits session reset from profile flush: both still discard
+partial decoder work, but only session reset (MODE=0 or hard receiver reset)
+clears the three completed-block counters. LINK_CTRL_STATUS bit14 advertises
+this behavior.
+
+The independent firmware audit also found that the decoder's input-buffer
+energy flag could be overwritten when that buffer was reused before CRC
+classification. A one-bit register now retains the loaded block's own energy
+flag until CRC compare. An actual-LDPC regression with two perfect blocks
+followed by one zero-energy block failed prior RTL (1 good, 2 bad, 78 emitted
+bytes) and passes corrected RTL (2 good, 1 bad, 156 ordered bytes). The AXI
+regression seeds three nonzero uint32 counters, forces profile
+reacquisition with a pending CRC, verifies counters preserved and pending
+work discarded, verifies increment on the next completed bad block, then
+checks they clear on MODE=0. Neither fix changes the trained model or
+activation arithmetic. Old physical BLER windows remain historical; discard
+invalid reset-looking deltas rather than wrapping them into errors.
+The benchmark and capture helpers now reject such backwards deltas.
 
 ## Verification and reproducibility
 
@@ -158,6 +200,7 @@ Tests executed on teto-00 inside Omni (training Python absolute path):
 - Compiled signed6 demapper RTL: 3,072 tones per modulation (neural,
   bypass, mismatched modulation paths) and 4,096 interleaved resident
   tones PASS.
+- Actual LDPC energy regression: two perfect + one zero-energy input -> 2 good / 1 bad and 156 ordered bytes; session counter red/green test passed.
 - Actual AXI emulation: major8 and hardclip signature readback,
   signature read-only; profile and independent neural transitions PASS.
 - Bootstrap: 27 headers, 14 accepted, 8 rejected; slot permissions PASS.
@@ -165,11 +208,11 @@ Tests executed on teto-00 inside Omni (training Python absolute path):
   with distinct initial DMA offsets and valid KUD2 cell CRCs; NR receives
   29 and 29 segments, UEs each receive 71 NR and 29 peer segments.
   Per-cell source/CRC/content checks report no spliced payloads.
-- Release host pytest: 19 passed; C11 bridge addressed-wire/framing and
+- Release host pytest: 20 passed; C11 bridge addressed-wire/framing and
   radio-quality unit tests all passed. ARM helper compiled; native model
   loader simulator full image readback zero mismatches for matching
   legacy and hardclip, both cross-ABI combinations refused.
-- Base repository host tests: 11 focused passed; legacy register daemon
+- Base repository host tests: 12 focused passed; legacy register daemon
   regression, including dual enable atomic update, passed.
 
 Rebuild in a fresh isolated checkout on teto-00 (do not reuse a project
@@ -180,15 +223,16 @@ export LC_ALL=C LANG=C LD_LIBRARY_PATH=/home/omni/code/vivado-compat
 source /home/omni/code/vivado-2025.2-portable/setup.sh
 bash scripts/build_firmware.sh
 P=/home/omni/venvs/kbnn/bin/python
-make -C sim PY="$P" plane_activation plane_wrapper bootstrap_header live_profile slot_guard decoder tdd_multicast
+make -C sim PY="$P" deframer_energy plane_activation plane_wrapper bootstrap_header live_profile slot_guard decoder cell_align tdd_multicast
 for m in 0 1 2; do make -C sim PY="$P" MOD="$m" neural; done
 (cd build && sha256sum -c pluto.frm.sha256)
 ```
 
 The final build was performed in
-`/home/omni/code/pluto_hardclip_multicast_20261208`. The source corresponds
-to addressed multicast feature commit 6af41d2 plus the final alignment
-RTL patch and hardclip/version/RO capability changes. The exact build
+`/home/omni/code/pluto_hardclip_counter_20261208`. The source corresponds
+to frozen audited RTL commit `71c4f8a795b42e17fedb65569becd58600069bdc`,
+on the aligned multicast branch. The original hardclip activation and
+the session-counter and retained-energy fixes are all included. The exact build
 input hashes are in `rtl-source.sha256`. Repacking uses the stock
 v0.39 FIT and lean Rev.C DTB from the release, with SHA validation before
 repack; no kernel or root filesystem reset/change beyond the normal

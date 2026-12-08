@@ -1,0 +1,19 @@
+generated /home/omni/code/pluto_hardclip_counter_20261208/third_party/adi-hdl/projects/pluto_kbnn_lean_full
+build: cd /home/omni/code/pluto_hardclip_counter_20261208/third_party/adi-hdl/projects/pluto_kbnn_lean_full && PATH=/opt/Xilinx/2025.2/Vivado/bin:$PATH ADI_IGNORE_VERSION_CHECK=1 make
+after the build: grep -l 'Synth 8-4445' /home/omni/code/pluto_hardclip_counter_20261208/third_party/adi-hdl/projects/pluto_kbnn_lean_full/*.runs/*/runme.log  # must print nothing (ROM files found)
+Building axi_ad9361 library [/home/omni/code/pluto_hardclip_counter_20261208/third_party/adi-hdl/library/axi_ad9361/axi_ad9361_ip.log] ... OK
+Building util_cdc library [/home/omni/code/pluto_hardclip_counter_20261208/third_party/adi-hdl/library/util_cdc/util_cdc_ip.log] ... OK
+Building util_axis_fifo library [/home/omni/code/pluto_hardclip_counter_20261208/third_party/adi-hdl/library/util_axis_fifo/util_axis_fifo_ip.log] ... OK
+Building axi_dmac library [/home/omni/code/pluto_hardclip_counter_20261208/third_party/adi-hdl/library/axi_dmac/axi_dmac_ip.log] ... OK
+Building axi_tdd library [/home/omni/code/pluto_hardclip_counter_20261208/third_party/adi-hdl/library/axi_tdd/axi_tdd_ip.log] ... OK
+Building util_cpack2 library [/home/omni/code/pluto_hardclip_counter_20261208/third_party/adi-hdl/library/util_pack/util_cpack2/util_cpack2_ip.log] ... OK
+Building util_upack2 library [/home/omni/code/pluto_hardclip_counter_20261208/third_party/adi-hdl/library/util_pack/util_upack2/util_upack2_ip.log] ... OK
+Building pluto_kbnn_lean_full project [/home/omni/code/pluto_hardclip_counter_20261208/third_party/adi-hdl/projects/pluto_kbnn_lean_full/pluto_kbnn_lean_full_vivado.log] ... OK
+pluto_tdd_frame_profile.frm: OK
+pluto_tdd_neural_llr.frm: OK
+base/stock_v0.39.frm: OK
+base/revc_lean.dtb: OK
+pluto_tdd_multicast.frm: OK
+pluto_tdd_hardclip_multicast.frm: OK
+bitstream third_party/adi-hdl/projects/pluto_kbnn_lean_full/pluto_kbnn_lean_full.runs/impl_1/system_top.bit: Vivado .bit with header, 1074632 bytes
+wrote build/pluto.frm: FIT 12439279 bytes, md5 1e46f53402d4b7c439c27631a9fceba5

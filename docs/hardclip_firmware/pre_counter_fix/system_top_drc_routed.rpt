@@ -1,0 +1,840 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.2 (lin64) Build 6299465 Fri Nov 14 12:34:56 MST 2025
+| Date         : Tue Dec  8 08:05:29 2026
+| Host         : omni-env running 64-bit unknown
+| Command      : report_drc -file system_top_drc_routed.rpt -pb system_top_drc_routed.pb -rpx system_top_drc_routed.rpx
+| Design       : system_top
+| Device       : xc7z010clg225-1
+| Speed File   : -1
+| Design State : Fully Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Report DRC
+
+Table of Contents
+-----------------
+1. REPORT SUMMARY
+2. REPORT DETAILS
+
+1. REPORT SUMMARY
+-----------------
+            Netlist: netlist
+          Floorplan: checkpoint_system_top
+      Design limits: <entire design considered>
+           Ruledeck: default
+             Max checks: <unlimited>
+             Checks found: 156
++-----------+----------+------------------------------------------------+--------+
+| Rule      | Severity | Description                                    | Checks |
++-----------+----------+------------------------------------------------+--------+
+| CHECK-3   | Warning  | Report rule limit reached                      | 2      |
+| DPIP-1    | Warning  | Input pipelining                               | 60     |
+| DPOP-1    | Warning  | PREG Output pipelining                         | 11     |
+| DPOP-2    | Warning  | MREG Output pipelining                         | 38     |
+| DPREG-4   | Warning  | DSP48E1_PregDynOpmodeZmuxP:                    | 2      |
+| PLIO-6    | Warning  | Placement Constraints Check for IO constraints | 1      |
+| REQP-1617 | Warning  | use_IOB_register                               | 1      |
+| REQP-1839 | Warning  | RAMB36 async control check                     | 20     |
+| REQP-1840 | Warning  | RAMB18 async control check                     | 20     |
+| RTSTAT-10 | Warning  | No routable loads                              | 1      |
++-----------+----------+------------------------------------------------+--------+
+
+2. REPORT DETAILS
+-----------------
+CHECK-3#1 Warning
+Report rule limit reached  
+REQP-1839 rule limit reached: 20 violations have been found.
+Related violations: <none>
+
+CHECK-3#2 Warning
+Report rule limit reached  
+REQP-1840 rule limit reached: 20 violations have been found.
+Related violations: <none>
+
+DPIP-1#1 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/agc_sq_product input i_system_wrapper/system_i/kbnn_modem/inst/agc_sq_product/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#2 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_fft/u_fft/mi4_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_fft/u_fft/mi4_reg/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#3 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_fft/u_fft/mr4_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_fft/u_fft/mr4_reg/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#4 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_fft/u_fft/p1_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_fft/u_fft/p1_reg/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#5 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_fft/u_fft/p1_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_fft/u_fft/p1_reg/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#6 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_fft/u_fft/p3_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_fft/u_fft/p3_reg/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#7 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_fft/u_fft/p3_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_fft/u_fft/p3_reg/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#8 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/cmb_im_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/cmb_im_reg/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#9 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/cmb_im_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/cmb_im_reg/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#10 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/cmb_re_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/cmb_re_reg/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#11 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/cmb_re_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/cmb_re_reg/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#12 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/h_den_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/h_den_reg/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#13 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/h_den_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/h_den_reg/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#14 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/mb_p1_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/mb_p1_reg/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#15 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/mb_p1_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/mb_p1_reg/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#16 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/mb_p3_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/mb_p3_reg/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#17 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/mb_p3_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/mb_p3_reg/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#18 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/q_wp_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/q_wp_reg/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#19 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/u_atan/px input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/u_atan/px/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#20 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/u_atan/px input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/u_atan/px/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#21 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/u_atan/py input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/u_atan/py/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#22 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/u_atan/py input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/u_atan/py/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#23 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/u_atan/py input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/u_atan/py/C[47:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#24 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l0_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l0_reg/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#25 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l0_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l0_reg/C[47:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#26 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l1_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l1_reg/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#27 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l1_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l1_reg/C[47:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#28 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l2_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l2_reg/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#29 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l2_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l2_reg/C[47:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#30 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l3_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l3_reg/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#31 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l3_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l3_reg/C[47:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#32 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l4_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l4_reg/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#33 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l4_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l4_reg/C[47:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#34 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l5_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l5_reg/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#35 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l5_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l5_reg/C[47:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#36 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.p0q_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.p0q_reg/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#37 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.p1q_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.p1q_reg/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#38 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.p2q_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.p2q_reg/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#39 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.p3q_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.p3q_reg/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#40 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.p4q_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.p4q_reg/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#41 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.p5q_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.p5q_reg/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#42 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/pi_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/pi_reg/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#43 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/pi_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/pi_reg/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#44 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/pr_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/pr_reg/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#45 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/pr_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/pr_reg/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#46 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pmag21 input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pmag21/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#47 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pmag21 input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pmag21/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#48 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pmag2_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pmag2_reg/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#49 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pmag2_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pmag2_reg/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#50 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/r2 input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/r2/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#51 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/r2 input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/r2/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#52 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/r2 input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/r2/C[47:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#53 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/rthr_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/rthr_reg/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#54 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/rthr_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/rthr_reg/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#55 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/rthr_reg input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/rthr_reg/C[47:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#56 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/u_atan/px input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/u_atan/px/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#57 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/u_atan/px input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/u_atan/px/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#58 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/u_atan/py input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/u_atan/py/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#59 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/u_atan/py input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/u_atan/py/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#60 Warning
+Input pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/u_atan/py input i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/u_atan/py/C[47:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPOP-1#1 Warning
+PREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/magsum output i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/magsum/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
+Related violations: <none>
+
+DPOP-1#2 Warning
+PREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/p_1_out output i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/p_1_out/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
+Related violations: <none>
+
+DPOP-1#3 Warning
+PREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/p_1_out__0 output i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/p_1_out__0/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
+Related violations: <none>
+
+DPOP-1#4 Warning
+PREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/u_atan/px output i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/u_atan/px/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
+Related violations: <none>
+
+DPOP-1#5 Warning
+PREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/u_atan/py output i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/u_atan/py/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
+Related violations: <none>
+
+DPOP-1#6 Warning
+PREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_mix/pr0 output i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_mix/pr0/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
+Related violations: <none>
+
+DPOP-1#7 Warning
+PREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/r2 output i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/r2/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
+Related violations: <none>
+
+DPOP-1#8 Warning
+PREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/u_atan/px output i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/u_atan/px/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
+Related violations: <none>
+
+DPOP-1#9 Warning
+PREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/u_atan/py output i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/u_atan/py/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
+Related violations: <none>
+
+DPOP-1#10 Warning
+PREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/gain_sat_return3 output i_system_wrapper/system_i/kbnn_modem/inst/gain_sat_return3/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
+Related violations: <none>
+
+DPOP-1#11 Warning
+PREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/gain_sat_return3__0 output i_system_wrapper/system_i/kbnn_modem/inst/gain_sat_return3__0/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
+Related violations: <none>
+
+DPOP-2#1 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/agc_sq_product multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/agc_sq_product/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#2 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/interp_rnd_return1 multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/interp_rnd_return1/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#3 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/interp_rnd_return1__0 multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/interp_rnd_return1__0/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#4 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/magsum multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/magsum/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#5 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/nz_km_reg multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/nz_km_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#6 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/p_1_out multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/p_1_out/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#7 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/p_1_out__0 multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/p_1_out__0/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#8 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/q_wp_reg multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/q_wp_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#9 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/u_atan/px multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/u_atan/px/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#10 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/u_atan/py multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/u_atan/py/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#11 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/u_rc/p5_reg multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/u_rc/p5_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#12 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l0_reg multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l0_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#13 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l1_reg multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l1_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#14 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l2_reg multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l2_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#15 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l3_reg multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l3_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#16 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l4_reg multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l4_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#17 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l5_reg multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.l5_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#18 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.p0q_reg multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.p0q_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#19 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.p1q_reg multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.p1q_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#20 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.p2q_reg multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.p2q_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#21 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.p3q_reg multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.p3q_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#22 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.p4q_reg multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.p4q_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#23 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.p5q_reg multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/g_dsp2.p5q_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#24 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/pi_reg multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/pi_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#25 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/pr_reg multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_llr/pr_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#26 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_mix/pi_reg multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_mix/pi_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#27 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_mix/pr0 multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_mix/pr0/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#28 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/e_new_reg multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/e_new_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#29 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/p_im_reg multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/p_im_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#30 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/p_re_reg multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/p_re_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#31 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pmag2_reg multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pmag2_reg/PATTERNDETECT is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#32 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pmag2_reg multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pmag2_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#33 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/r2 multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/r2/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#34 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/rthr_reg multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/rthr_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#35 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/u_atan/px multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/u_atan/px/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#36 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/u_atan/py multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/u_atan/py/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#37 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/gain_sat_return3 multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/gain_sat_return3/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPOP-2#38 Warning
+MREG Output pipelining  
+DSP i_system_wrapper/system_i/kbnn_modem/inst/gain_sat_return3__0 multiplier stage i_system_wrapper/system_i/kbnn_modem/inst/gain_sat_return3__0/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+Related violations: <none>
+
+DPREG-4#1 Warning
+DSP48E1_PregDynOpmodeZmuxP:  
+The DSP48E1 cell i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/p_1_out with the given dynamic OPMODE[6:0] connections may lead to an unregistered asynchronous feedback path without the PREG attribute enabled. Please refer to the user guide and if one of the internal P feedback opmodes is possible for this design the PREG attribute must be set to 1, currently set to 0
+Related violations: <none>
+
+DPREG-4#2 Warning
+DSP48E1_PregDynOpmodeZmuxP:  
+The DSP48E1 cell i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_ce/p_1_out__0 with the given dynamic OPMODE[6:0] connections may lead to an unregistered asynchronous feedback path without the PREG attribute enabled. Please refer to the user guide and if one of the internal P feedback opmodes is possible for this design the PREG attribute must be set to 1, currently set to 0
+Related violations: <none>
+
+PLIO-6#1 Warning
+Placement Constraints Check for IO constraints  
+Invalid constraint on register i_system_wrapper/system_i/axi_spi/U0/NO_DUAL_QUAD_MODE.QSPI_NORMAL/IO1_I_REG. It has the property IOB=TRUE, but it is not driving or driven by any IO element.
+Related violations: <none>
+
+REQP-1617#1 Warning
+use_IOB_register  
+The FDRE cell i_system_wrapper/system_i/axi_spi/U0/NO_DUAL_QUAD_MODE.QSPI_NORMAL/IO1_I_REG has IOB set to TRUE, but does not connect directly to an IO cell. Remove the constraint or ensure the FDRE is properly connected to an IO.
+Related violations: <none>
+
+REQP-1839#1 Warning
+RAMB36 async control check  
+The RAMB36E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pdl_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pdl_reg/ENARDEN (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/v1_reg_0) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1839#2 Warning
+RAMB36 async control check  
+The RAMB36E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pdl_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pdl_reg/WEBWE[0] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/WEBWE[0]) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1839#3 Warning
+RAMB36 async control check  
+The RAMB36E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pdl_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pdl_reg/WEBWE[1] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/WEBWE[0]) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1839#4 Warning
+RAMB36 async control check  
+The RAMB36E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pdl_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pdl_reg/WEBWE[2] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/WEBWE[0]) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1839#5 Warning
+RAMB36 async control check  
+The RAMB36E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pdl_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pdl_reg/WEBWE[3] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/WEBWE[0]) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1839#6 Warning
+RAMB36 async control check  
+The RAMB36E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pdl_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pdl_reg/WEBWE[4] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/WEBWE[0]) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1839#7 Warning
+RAMB36 async control check  
+The RAMB36E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pdl_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pdl_reg/WEBWE[5] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/WEBWE[0]) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1839#8 Warning
+RAMB36 async control check  
+The RAMB36E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pdl_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pdl_reg/WEBWE[6] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/WEBWE[0]) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1839#9 Warning
+RAMB36 async control check  
+The RAMB36E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pdl_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/pdl_reg/WEBWE[7] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/WEBWE[0]) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1839#10 Warning
+RAMB36 async control check  
+The RAMB36E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/cb_mem_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/cb_mem_reg/WEBWE[0] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/E[0]) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1839#11 Warning
+RAMB36 async control check  
+The RAMB36E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/cb_mem_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/cb_mem_reg/WEBWE[1] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/E[0]) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1839#12 Warning
+RAMB36 async control check  
+The RAMB36E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/cb_mem_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/cb_mem_reg/WEBWE[2] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/E[0]) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1839#13 Warning
+RAMB36 async control check  
+The RAMB36E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/cb_mem_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/cb_mem_reg/WEBWE[3] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/E[0]) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1839#14 Warning
+RAMB36 async control check  
+The RAMB36E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/cb_mem_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/cb_mem_reg/WEBWE[4] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/E[0]) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1839#15 Warning
+RAMB36 async control check  
+The RAMB36E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/cb_mem_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/cb_mem_reg/WEBWE[5] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/E[0]) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1839#16 Warning
+RAMB36 async control check  
+The RAMB36E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/cb_mem_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/cb_mem_reg/WEBWE[6] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/E[0]) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1839#17 Warning
+RAMB36 async control check  
+The RAMB36E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/cb_mem_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/cb_mem_reg/WEBWE[7] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/E[0]) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1839#18 Warning
+RAMB36 async control check  
+The RAMB36E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/rp_mem_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/rp_mem_reg/WEBWE[5] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/E[0]) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1839#19 Warning
+RAMB36 async control check  
+The RAMB36E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/rp_mem_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/rp_mem_reg/WEBWE[6] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/E[0]) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1839#20 Warning
+RAMB36 async control check  
+The RAMB36E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/rp_mem_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/rp_mem_reg/WEBWE[7] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/E[0]) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1840#1 Warning
+RAMB18 async control check  
+The RAMB18E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_fifo/mem_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_fifo/mem_reg/ENARDEN (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_fifo/mem_reg_i_1_n_0) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1840#2 Warning
+RAMB18 async control check  
+The RAMB18E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/edl_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/edl_reg/ENARDEN (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/v30) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1840#3 Warning
+RAMB18 async control check  
+The RAMB18E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/edl_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/edl_reg/WEBWE[0] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/WEBWE[0]) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1840#4 Warning
+RAMB18 async control check  
+The RAMB18E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/edl_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/edl_reg/WEBWE[1] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/WEBWE[0]) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1840#5 Warning
+RAMB18 async control check  
+The RAMB18E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/edl_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/edl_reg/WEBWE[2] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/WEBWE[0]) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1840#6 Warning
+RAMB18 async control check  
+The RAMB18E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/edl_reg has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/edl_reg/WEBWE[3] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_rx/u_sync/WEBWE[0]) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1840#7 Warning
+RAMB18 async control check  
+The RAMB18E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep/ADDRARDADDR[10] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep_i_4_n_0) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1840#8 Warning
+RAMB18 async control check  
+The RAMB18E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep/ADDRARDADDR[11] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep_i_3_n_0) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1840#9 Warning
+RAMB18 async control check  
+The RAMB18E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep/ADDRARDADDR[4] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep_i_10_n_0) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1840#10 Warning
+RAMB18 async control check  
+The RAMB18E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep/ADDRARDADDR[5] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep_i_9_n_0) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1840#11 Warning
+RAMB18 async control check  
+The RAMB18E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep/ADDRARDADDR[6] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep_i_8_n_0) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1840#12 Warning
+RAMB18 async control check  
+The RAMB18E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep/ADDRARDADDR[7] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep_i_7_n_0) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1840#13 Warning
+RAMB18 async control check  
+The RAMB18E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep/ADDRARDADDR[8] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep_i_6_n_0) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1840#14 Warning
+RAMB18 async control check  
+The RAMB18E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep/ADDRARDADDR[9] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep_i_5_n_0) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1840#15 Warning
+RAMB18 async control check  
+The RAMB18E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep/ADDRBWRADDR[10] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep_i_4_n_0) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1840#16 Warning
+RAMB18 async control check  
+The RAMB18E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep/ADDRBWRADDR[11] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep_i_3_n_0) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1840#17 Warning
+RAMB18 async control check  
+The RAMB18E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep/ADDRBWRADDR[6] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep_i_8_n_0) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1840#18 Warning
+RAMB18 async control check  
+The RAMB18E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep/ADDRBWRADDR[7] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep_i_7_n_0) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1840#19 Warning
+RAMB18 async control check  
+The RAMB18E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep/ADDRBWRADDR[8] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep_i_6_n_0) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+REQP-1840#20 Warning
+RAMB18 async control check  
+The RAMB18E1 i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep has an input control pin i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep/ADDRBWRADDR[9] (net: i_system_wrapper/system_i/kbnn_modem/inst/g_modem.u_core/u_tx/u_fr/u_enc/pc_reg_rep_i_5_n_0) which is driven by a register (i_system_wrapper/system_i/axi_ad9361/inst/i_rx/i_up_adc_common/i_xfer_cntrl/d_data_cntrl_int_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+Related violations: <none>
+
+RTSTAT-10#1 Warning
+No routable loads  
+25 net(s) have no routable loads. The problem bus(es) and/or net(s) are i_system_wrapper/system_i/axi_gp0_interconnect/xbar/inst/gen_sasd.crossbar_sasd_0/addr_arbiter_inst/gen_no_arbiter.m_amesg_i_reg[48]_0[0],
+i_system_wrapper/system_i/axi_gp0_interconnect/xbar/inst/gen_sasd.crossbar_sasd_0/addr_arbiter_inst/gen_no_arbiter.m_amesg_i_reg[48]_0[1],
+i_system_wrapper/system_i/axi_spi/U0/NO_DUAL_QUAD_MODE.QSPI_NORMAL/QSPI_LEGACY_MD_GEN.QSPI_CORE_INTERFACE_I/FIFO_EXISTS.RX_FIFO_II/gnuram_async_fifo.xpm_fifo_base_inst/data_valid,
+i_system_wrapper/system_i/axi_spi/U0/NO_DUAL_QUAD_MODE.QSPI_NORMAL/QSPI_LEGACY_MD_GEN.QSPI_CORE_INTERFACE_I/FIFO_EXISTS.RX_FIFO_II/gnuram_async_fifo.xpm_fifo_base_inst/overflow,
+i_system_wrapper/system_i/axi_spi/U0/NO_DUAL_QUAD_MODE.QSPI_NORMAL/QSPI_LEGACY_MD_GEN.QSPI_CORE_INTERFACE_I/FIFO_EXISTS.RX_FIFO_II/gnuram_async_fifo.xpm_fifo_base_inst/underflow,
+i_system_wrapper/system_i/axi_spi/U0/NO_DUAL_QUAD_MODE.QSPI_NORMAL/QSPI_LEGACY_MD_GEN.QSPI_CORE_INTERFACE_I/FIFO_EXISTS.RX_FIFO_II/gnuram_async_fifo.xpm_fifo_base_inst/wr_ack,
+i_system_wrapper/system_i/axi_spi/U0/NO_DUAL_QUAD_MODE.QSPI_NORMAL/QSPI_LEGACY_MD_GEN.QSPI_CORE_INTERFACE_I/FIFO_EXISTS.RX_FIFO_II/gnuram_async_fifo.xpm_fifo_base_inst/wr_data_count[4:0],
+i_system_wrapper/system_i/axi_spi/U0/NO_DUAL_QUAD_MODE.QSPI_NORMAL/QSPI_LEGACY_MD_GEN.QSPI_CORE_INTERFACE_I/FIFO_EXISTS.TX_FIFO_II/gnuram_async_fifo.xpm_fifo_base_inst/data_valid,
+i_system_wrapper/system_i/axi_spi/U0/NO_DUAL_QUAD_MODE.QSPI_NORMAL/QSPI_LEGACY_MD_GEN.QSPI_CORE_INTERFACE_I/FIFO_EXISTS.TX_FIFO_II/gnuram_async_fifo.xpm_fifo_base_inst/overflow,
+i_system_wrapper/system_i/axi_spi/U0/NO_DUAL_QUAD_MODE.QSPI_NORMAL/QSPI_LEGACY_MD_GEN.QSPI_CORE_INTERFACE_I/FIFO_EXISTS.TX_FIFO_II/gnuram_async_fifo.xpm_fifo_base_inst/rd_data_count[4:0],
+i_system_wrapper/system_i/axi_spi/U0/NO_DUAL_QUAD_MODE.QSPI_NORMAL/QSPI_LEGACY_MD_GEN.QSPI_CORE_INTERFACE_I/FIFO_EXISTS.TX_FIFO_II/gnuram_async_fifo.xpm_fifo_base_inst/underflow,
+i_system_wrapper/system_i/axi_spi/U0/NO_DUAL_QUAD_MODE.QSPI_NORMAL/QSPI_LEGACY_MD_GEN.QSPI_CORE_INTERFACE_I/FIFO_EXISTS.TX_FIFO_II/gnuram_async_fifo.xpm_fifo_base_inst/wr_ack,
+i_system_wrapper/system_i/axi_spi/U0/NO_DUAL_QUAD_MODE.QSPI_NORMAL/QSPI_LEGACY_MD_GEN.QSPI_CORE_INTERFACE_I/LOGIC_FOR_MD_0_GEN.SPI_MODULE_I/io1_t,
+i_system_wrapper/system_i/axi_spi/U0/NO_DUAL_QUAD_MODE.QSPI_NORMAL/QSPI_LEGACY_MD_GEN.QSPI_CORE_INTERFACE_I/LOGIC_FOR_MD_0_GEN.SPI_MODULE_I/sck_t,
+i_system_wrapper/system_i/axi_spi/U0/NO_DUAL_QUAD_MODE.QSPI_NORMAL/QSPI_LEGACY_MD_GEN.QSPI_CORE_INTERFACE_I/LOGIC_FOR_MD_0_GEN.SPI_MODULE_I/ss_o[0]
+ (the first 15 of 17 listed).
+Related violations: <none>
+
+

@@ -24,7 +24,7 @@ image.
 
 The current full hardclip multicast firmware is
 `firmware/pluto_tdd_hardclip_multicast.frm` (VERSION `0x0008ffff`,
-read-only PLANE_ACTIVATION `0x48430421`). It replaces the correction
+read-only PLANE_ACTIVATION `0x48430421`, LINK_CTRL_STATUS bit14 session counters). It replaces the correction
 activation's tanh ROM with signed8 saturation and fixed shifts while
 retaining aligned addressed multicast. The matching default model
 bundle is `nn/models/hardclip_multicast`. The old major7 tanh
@@ -85,7 +85,7 @@ dashed boxes are clock regions.
 
 Historical frame-profile post-route utilization, covering the whole design
 including the Analog Devices (ADI) shell. Slices, not LUTs, are the binding
-resource: one slice on the die was free. The current aligned hardclip full design uses 4,396 slices, 14,688 LUTs, 16,526 registers, 53.5 BRAM tiles and 59 DSPs. Routed WNS +0.225 ns, WHS +0.011 ns; zero failing endpoints. [Matched tanh comparison](docs/hardclip_firmware/README.md#full-fpga-timing-and-resources).
+resource: one slice on the die was free. The current aligned hardclip full design uses 4,390 slices, 14,708 LUTs, 16,527 registers, 53.5 BRAM tiles and 59 DSPs. Routed WNS +0.275 ns, WHS +0.014 ns; zero failing endpoints. The receiver audit also corrected profile-flush counter resets and retained each decoder block’s own energy flag until CRC comparison. [Matched tanh comparison](docs/hardclip_firmware/README.md#full-fpga-timing-and-resources).
 
 See also: [Detail floorplan and per-block cell counts](docs/FLOORPLAN.md)
 
@@ -404,7 +404,7 @@ With the receiving modem idle, provision matching version8 hardclip models:
 .venv/bin/python host/provision_neural.py --ip "$RX_IP"
 .venv/bin/python host/pluto_ctl.py get VERSION --ip "$RX_IP"
 .venv/bin/python host/pluto_ctl.py get PLANE_ACTIVATION --ip "$RX_IP"
-# Expected 0x0008ffff and 0x48430421. BNN_CTRL initially 0xf00.
+# Expected 0x0008ffff and 0x48430421, LINK_CTRL_STATUS bit14 set. BNN_CTRL initially 0xf00.
 ```
 
 For an explicitly both-on receiver, provision with `--plane on --decoder on`
