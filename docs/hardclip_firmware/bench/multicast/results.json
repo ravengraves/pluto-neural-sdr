@@ -1,0 +1,867 @@
+{
+  "ips": [
+    "192.168.3.1",
+    "192.168.4.1",
+    "192.168.2.1"
+  ],
+  "addresses": [
+    17,
+    43,
+    201
+  ],
+  "groups": [
+    0,
+    7,
+    9
+  ],
+  "offered_per_sender": 20,
+  "payload_bytes": 128,
+  "tx_gains_db": [
+    -18.0,
+    -18.0,
+    -18.0
+  ],
+  "frequency_hz": 906000000,
+  "profile": {
+    "modulation": 0,
+    "e_blocks": 20,
+    "iterations": 6,
+    "repetitions": 1,
+    "band": 24,
+    "pilot_pattern": 0,
+    "guard_symbols": 1,
+    "slots": 3
+  },
+  "commands": [
+    [
+      "/tmp/pluto-release-hardclip-counter/host/udp/build/kbnn_udp",
+      "--role",
+      "rover",
+      "--frame-profile",
+      "auto",
+      "--ip",
+      "192.168.4.1",
+      "--band",
+      "0x18",
+      "--listen",
+      "127.0.0.1:6100",
+      "--forward",
+      "127.0.0.1:6101",
+      "--tx-gain",
+      "-18.0",
+      "--tx-mask",
+      "2",
+      "--rx-mask",
+      "5",
+      "--rx-format",
+      "tagged",
+      "--node-address",
+      "43",
+      "--tx-group",
+      "7"
+    ],
+    [
+      "/tmp/pluto-release-hardclip-counter/host/udp/build/kbnn_udp",
+      "--role",
+      "rover",
+      "--frame-profile",
+      "auto",
+      "--ip",
+      "192.168.2.1",
+      "--band",
+      "0x18",
+      "--listen",
+      "127.0.0.1:7100",
+      "--forward",
+      "127.0.0.1:7101",
+      "--tx-gain",
+      "-18.0",
+      "--tx-mask",
+      "4",
+      "--rx-mask",
+      "3",
+      "--rx-format",
+      "tagged",
+      "--node-address",
+      "201",
+      "--tx-group",
+      "9"
+    ],
+    [
+      "/tmp/pluto-release-hardclip-counter/host/udp/build/kbnn_udp",
+      "--role",
+      "hub",
+      "--frame-profile",
+      "auto",
+      "--ip",
+      "192.168.3.1",
+      "--band",
+      "0x18",
+      "--listen",
+      "127.0.0.1:5100",
+      "--forward",
+      "127.0.0.1:5101",
+      "--tx-gain",
+      "-18.0",
+      "--tx-mask",
+      "1",
+      "--rx-mask",
+      "6",
+      "--rx-format",
+      "tagged",
+      "--node-address",
+      "17",
+      "--tx-group",
+      "0",
+      "--slots",
+      "3",
+      "--mod",
+      "0",
+      "--eblk",
+      "20",
+      "--iters",
+      "6",
+      "--repeat",
+      "1"
+    ],
+    [
+      "/tmp/pluto-release-hardclip-counter/host/udp/build/kbnn_udp",
+      "--role",
+      "rover",
+      "--frame-profile",
+      "auto",
+      "--ip",
+      "192.168.4.1",
+      "--band",
+      "0x18",
+      "--listen",
+      "127.0.0.1:6100",
+      "--forward",
+      "127.0.0.1:6101",
+      "--tx-gain",
+      "-18.0",
+      "--tx-mask",
+      "2",
+      "--rx-mask",
+      "5",
+      "--rx-format",
+      "tagged",
+      "--node-address",
+      "43",
+      "--tx-group",
+      "7",
+      "--join-group",
+      "0"
+    ],
+    [
+      "/tmp/pluto-release-hardclip-counter/host/udp/build/kbnn_udp",
+      "--role",
+      "rover",
+      "--frame-profile",
+      "auto",
+      "--ip",
+      "192.168.4.1",
+      "--band",
+      "0x18",
+      "--listen",
+      "127.0.0.1:6100",
+      "--forward",
+      "127.0.0.1:6101",
+      "--tx-gain",
+      "-18.0",
+      "--tx-mask",
+      "2",
+      "--rx-mask",
+      "1"
+    ],
+    [
+      "/tmp/pluto-release-hardclip-counter/host/udp/build/kbnn_udp",
+      "--role",
+      "rover",
+      "--frame-profile",
+      "auto",
+      "--ip",
+      "192.168.2.1",
+      "--band",
+      "0x18",
+      "--listen",
+      "127.0.0.1:7100",
+      "--forward",
+      "127.0.0.1:7101",
+      "--tx-gain",
+      "-18.0",
+      "--tx-mask",
+      "4",
+      "--rx-mask",
+      "1"
+    ],
+    [
+      "/tmp/pluto-release-hardclip-counter/host/udp/build/kbnn_udp",
+      "--role",
+      "hub",
+      "--frame-profile",
+      "auto",
+      "--ip",
+      "192.168.3.1",
+      "--band",
+      "0x18",
+      "--listen",
+      "127.0.0.1:5100",
+      "--forward",
+      "127.0.0.1:5101",
+      "--tx-gain",
+      "-18.0",
+      "--tx-mask",
+      "1",
+      "--rx-mask",
+      "6",
+      "--slots",
+      "3",
+      "--mod",
+      "0",
+      "--eblk",
+      "20",
+      "--iters",
+      "6",
+      "--repeat",
+      "1"
+    ]
+  ],
+  "phases": [
+    {
+      "phase": "all_slots",
+      "received_by_receiver_sender": [
+        [
+          0,
+          20,
+          20
+        ],
+        [
+          18,
+          0,
+          20
+        ],
+        [
+          20,
+          20,
+          0
+        ]
+      ],
+      "ue1_group_filtered_cells": null,
+      "duplicates": 0,
+      "window_seconds": 4.211075567058288,
+      "payload_bits_per_second": [
+        [
+          0.0,
+          4863.4,
+          4863.4
+        ],
+        [
+          4377.0,
+          0.0,
+          4863.4
+        ],
+        [
+          4863.4,
+          4863.4,
+          0.0
+        ]
+      ],
+      "before": [
+        {
+          "NODE_ADDRESS": 1296247569,
+          "ACTIVE_TX_MASK": 1,
+          "ACTIVE_RX_MASK": 6,
+          "TDD_STAT": 2147549308,
+          "RX_OK": 475,
+          "RX_BAD": 1,
+          "AGC_STAT": 586580280,
+          "RX_NOISE": 19073,
+          "RX_SIG": 929200,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        },
+        {
+          "NODE_ADDRESS": 1296288043,
+          "ACTIVE_TX_MASK": 2,
+          "ACTIVE_RX_MASK": 5,
+          "TDD_STAT": 2147483874,
+          "RX_OK": 651,
+          "RX_BAD": 7,
+          "AGC_STAT": 900137016,
+          "RX_NOISE": 2278,
+          "RX_SIG": 162103,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        },
+        {
+          "NODE_ADDRESS": 1296247753,
+          "ACTIVE_TX_MASK": 4,
+          "ACTIVE_RX_MASK": 3,
+          "TDD_STAT": 2147483867,
+          "RX_OK": 717,
+          "RX_BAD": 1,
+          "AGC_STAT": 1166458926,
+          "RX_NOISE": 3339,
+          "RX_SIG": 147241,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        }
+      ],
+      "after": [
+        {
+          "NODE_ADDRESS": 1296288017,
+          "ACTIVE_TX_MASK": 1,
+          "ACTIVE_RX_MASK": 6,
+          "TDD_STAT": 2147549809,
+          "RX_OK": 2477,
+          "RX_BAD": 1,
+          "AGC_STAT": 2683765304,
+          "RX_NOISE": 16926,
+          "RX_SIG": 830767,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        },
+        {
+          "NODE_ADDRESS": 1296240939,
+          "ACTIVE_TX_MASK": 2,
+          "ACTIVE_RX_MASK": 5,
+          "TDD_STAT": 2147484792,
+          "RX_OK": 3617,
+          "RX_BAD": 7,
+          "AGC_STAT": 3973455922,
+          "RX_NOISE": 6105,
+          "RX_SIG": 277796,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        },
+        {
+          "NODE_ADDRESS": 1296241097,
+          "ACTIVE_TX_MASK": 4,
+          "ACTIVE_RX_MASK": 3,
+          "TDD_STAT": 2147484789,
+          "RX_OK": 3715,
+          "RX_BAD": 1,
+          "AGC_STAT": 837132342,
+          "RX_NOISE": 114903,
+          "RX_SIG": 8225125,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        }
+      ],
+      "pids": [
+        276023,
+        276017,
+        276020
+      ]
+    },
+    {
+      "phase": "swapped_slots",
+      "received_by_receiver_sender": [
+        [
+          0,
+          20,
+          20
+        ],
+        [
+          19,
+          0,
+          20
+        ],
+        [
+          19,
+          20,
+          0
+        ]
+      ],
+      "ue1_group_filtered_cells": null,
+      "duplicates": 0,
+      "window_seconds": 4.204622438992374,
+      "payload_bits_per_second": [
+        [
+          0.0,
+          4870.8,
+          4870.8
+        ],
+        [
+          4627.3,
+          0.0,
+          4870.8
+        ],
+        [
+          4627.3,
+          4870.8,
+          0.0
+        ]
+      ],
+      "before": [
+        {
+          "NODE_ADDRESS": 1296288017,
+          "ACTIVE_TX_MASK": 1,
+          "ACTIVE_RX_MASK": 6,
+          "TDD_STAT": 2147549930,
+          "RX_OK": 2867,
+          "RX_BAD": 23,
+          "AGC_STAT": 3189178676,
+          "RX_NOISE": 15225,
+          "RX_SIG": 849980,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        },
+        {
+          "NODE_ADDRESS": 1296288043,
+          "ACTIVE_TX_MASK": 4,
+          "ACTIVE_RX_MASK": 3,
+          "TDD_STAT": 2147485021,
+          "RX_OK": 4335,
+          "RX_BAD": 7,
+          "AGC_STAT": 386277432,
+          "RX_NOISE": 108759,
+          "RX_SIG": 5495414,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        },
+        {
+          "NODE_ADDRESS": 1296247753,
+          "ACTIVE_TX_MASK": 2,
+          "ACTIVE_RX_MASK": 5,
+          "TDD_STAT": 2147485015,
+          "RX_OK": 4440,
+          "RX_BAD": 1,
+          "AGC_STAT": 1772462126,
+          "RX_NOISE": 1584,
+          "RX_SIG": 141116,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        }
+      ],
+      "after": [
+        {
+          "NODE_ADDRESS": 1296247569,
+          "ACTIVE_TX_MASK": 1,
+          "ACTIVE_RX_MASK": 6,
+          "TDD_STAT": 2147550430,
+          "RX_OK": 4865,
+          "RX_BAD": 23,
+          "AGC_STAT": 987136564,
+          "RX_NOISE": 10708,
+          "RX_SIG": 905799,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        },
+        {
+          "NODE_ADDRESS": 1296240939,
+          "ACTIVE_TX_MASK": 4,
+          "ACTIVE_RX_MASK": 3,
+          "TDD_STAT": 2147485958,
+          "RX_OK": 7303,
+          "RX_BAD": 7,
+          "AGC_STAT": 3489062962,
+          "RX_NOISE": 7772,
+          "RX_SIG": 283732,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        },
+        {
+          "NODE_ADDRESS": 1296241097,
+          "ACTIVE_TX_MASK": 2,
+          "ACTIVE_RX_MASK": 5,
+          "TDD_STAT": 2147485947,
+          "RX_OK": 7434,
+          "RX_BAD": 1,
+          "AGC_STAT": 1485152310,
+          "RX_NOISE": 100793,
+          "RX_SIG": 7886363,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        }
+      ],
+      "pids": [
+        276023,
+        276017,
+        276020
+      ]
+    },
+    {
+      "phase": "ue1_lead_only",
+      "received_by_receiver_sender": [
+        [
+          0,
+          20,
+          20
+        ],
+        [
+          20,
+          0,
+          0
+        ],
+        [
+          20,
+          20,
+          0
+        ]
+      ],
+      "ue1_group_filtered_cells": null,
+      "duplicates": 0,
+      "window_seconds": 4.214441449032165,
+      "payload_bits_per_second": [
+        [
+          0.0,
+          4859.5,
+          4859.5
+        ],
+        [
+          4859.5,
+          0.0,
+          0.0
+        ],
+        [
+          4859.5,
+          4859.5,
+          0.0
+        ]
+      ],
+      "before": [
+        {
+          "NODE_ADDRESS": 1296288017,
+          "ACTIVE_TX_MASK": 1,
+          "ACTIVE_RX_MASK": 6,
+          "TDD_STAT": 2147550551,
+          "RX_OK": 5253,
+          "RX_BAD": 48,
+          "AGC_STAT": 1496744248,
+          "RX_NOISE": 7211,
+          "RX_SIG": 828620,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        },
+        {
+          "NODE_ADDRESS": 1296240939,
+          "ACTIVE_TX_MASK": 2,
+          "ACTIVE_RX_MASK": 1,
+          "TDD_STAT": 2147486191,
+          "RX_OK": 7787,
+          "RX_BAD": 7,
+          "AGC_STAT": 3498508344,
+          "RX_NOISE": 18681,
+          "RX_SIG": 1056081,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        },
+        {
+          "NODE_ADDRESS": 1296247753,
+          "ACTIVE_TX_MASK": 4,
+          "ACTIVE_RX_MASK": 3,
+          "TDD_STAT": 2147486170,
+          "RX_OK": 8156,
+          "RX_BAD": 2,
+          "AGC_STAT": 2374418486,
+          "RX_NOISE": 1964,
+          "RX_SIG": 142665,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        }
+      ],
+      "after": [
+        {
+          "NODE_ADDRESS": 1296247569,
+          "ACTIVE_TX_MASK": 1,
+          "ACTIVE_RX_MASK": 6,
+          "TDD_STAT": 2147551052,
+          "RX_OK": 7254,
+          "RX_BAD": 48,
+          "AGC_STAT": 3596026420,
+          "RX_NOISE": 10113,
+          "RX_SIG": 837402,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        },
+        {
+          "NODE_ADDRESS": 1296240939,
+          "ACTIVE_TX_MASK": 2,
+          "ACTIVE_RX_MASK": 1,
+          "TDD_STAT": 2147487152,
+          "RX_OK": 9779,
+          "RX_BAD": 7,
+          "AGC_STAT": 3498508344,
+          "RX_NOISE": 36569,
+          "RX_SIG": 1094319,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        },
+        {
+          "NODE_ADDRESS": 1296247753,
+          "ACTIVE_TX_MASK": 4,
+          "ACTIVE_RX_MASK": 3,
+          "TDD_STAT": 2147487090,
+          "RX_OK": 11156,
+          "RX_BAD": 2,
+          "AGC_STAT": 1923457070,
+          "RX_NOISE": 3204,
+          "RX_SIG": 142050,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        }
+      ],
+      "pids": [
+        276023,
+        276017,
+        276020
+      ]
+    },
+    {
+      "phase": "ue1_broadcast_only",
+      "received_by_receiver_sender": [
+        [
+          0,
+          20,
+          20
+        ],
+        [
+          20,
+          0,
+          0
+        ],
+        [
+          20,
+          20,
+          0
+        ]
+      ],
+      "ue1_group_filtered_cells": 1180,
+      "duplicates": 0,
+      "window_seconds": 4.214087639003992,
+      "payload_bits_per_second": [
+        [
+          0.0,
+          4859.9,
+          4859.9
+        ],
+        [
+          4859.9,
+          0.0,
+          0.0
+        ],
+        [
+          4859.9,
+          4859.9,
+          0.0
+        ]
+      ],
+      "before": [
+        {
+          "NODE_ADDRESS": 1296288017,
+          "ACTIVE_TX_MASK": 1,
+          "ACTIVE_RX_MASK": 6,
+          "TDD_STAT": 2147551190,
+          "RX_OK": 7709,
+          "RX_BAD": 54,
+          "AGC_STAT": 104268344,
+          "RX_NOISE": 13793,
+          "RX_SIG": 837824,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        },
+        {
+          "NODE_ADDRESS": 1296288043,
+          "ACTIVE_TX_MASK": 2,
+          "ACTIVE_RX_MASK": 5,
+          "TDD_STAT": 2415919302,
+          "RX_OK": 674,
+          "RX_BAD": 0,
+          "AGC_STAT": 4205191218,
+          "RX_NOISE": 99343,
+          "RX_SIG": 5517134,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        },
+        {
+          "NODE_ADDRESS": 1296247753,
+          "ACTIVE_TX_MASK": 4,
+          "ACTIVE_RX_MASK": 3,
+          "TDD_STAT": 2147483878,
+          "RX_OK": 11896,
+          "RX_BAD": 3,
+          "AGC_STAT": 2765529140,
+          "RX_NOISE": 1164,
+          "RX_SIG": 92934,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        }
+      ],
+      "after": [
+        {
+          "NODE_ADDRESS": 1296247569,
+          "ACTIVE_TX_MASK": 1,
+          "ACTIVE_RX_MASK": 6,
+          "TDD_STAT": 2147551691,
+          "RX_OK": 9709,
+          "RX_BAD": 54,
+          "AGC_STAT": 2203517492,
+          "RX_NOISE": 12488,
+          "RX_SIG": 850570,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        },
+        {
+          "NODE_ADDRESS": 1296240939,
+          "ACTIVE_TX_MASK": 2,
+          "ACTIVE_RX_MASK": 5,
+          "TDD_STAT": 2147484787,
+          "RX_OK": 3668,
+          "RX_BAD": 0,
+          "AGC_STAT": 2953240626,
+          "RX_NOISE": 8920,
+          "RX_SIG": 267539,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        },
+        {
+          "NODE_ADDRESS": 1296247753,
+          "ACTIVE_TX_MASK": 4,
+          "ACTIVE_RX_MASK": 3,
+          "TDD_STAT": 2147484810,
+          "RX_OK": 14890,
+          "RX_BAD": 3,
+          "AGC_STAT": 2355544110,
+          "RX_NOISE": 2417,
+          "RX_SIG": 137254,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        }
+      ],
+      "pids": [
+        276023,
+        276059,
+        276020
+      ]
+    },
+    {
+      "phase": "legacy",
+      "received_by_receiver_sender": [
+        [
+          0,
+          20,
+          20
+        ],
+        [
+          20,
+          0,
+          0
+        ],
+        [
+          20,
+          0,
+          0
+        ]
+      ],
+      "ue1_group_filtered_cells": null,
+      "duplicates": null,
+      "window_seconds": 4.206691549974494,
+      "payload_bits_per_second": [
+        [
+          0.0,
+          4868.4,
+          4868.4
+        ],
+        [
+          4868.4,
+          0.0,
+          0.0
+        ],
+        [
+          4868.4,
+          0.0,
+          0.0
+        ]
+      ],
+      "before": [
+        {
+          "NODE_ADDRESS": 1296236544,
+          "ACTIVE_TX_MASK": 1,
+          "ACTIVE_RX_MASK": 6,
+          "TDD_STAT": 2147549306,
+          "RX_OK": 424,
+          "RX_BAD": 1,
+          "AGC_STAT": 3274080568,
+          "RX_NOISE": 24051,
+          "RX_SIG": 931986,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        },
+        {
+          "NODE_ADDRESS": 1296236544,
+          "ACTIVE_TX_MASK": 2,
+          "ACTIVE_RX_MASK": 1,
+          "TDD_STAT": 2147483871,
+          "RX_OK": 452,
+          "RX_BAD": 0,
+          "AGC_STAT": 3144089656,
+          "RX_NOISE": 17725,
+          "RX_SIG": 1113180,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        },
+        {
+          "NODE_ADDRESS": 1296236544,
+          "ACTIVE_TX_MASK": 4,
+          "ACTIVE_RX_MASK": 1,
+          "TDD_STAT": 2147483833,
+          "RX_OK": 403,
+          "RX_BAD": 9,
+          "AGC_STAT": 2575679534,
+          "RX_NOISE": 18827,
+          "RX_SIG": 1373257,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        }
+      ],
+      "after": [
+        {
+          "NODE_ADDRESS": 1296236544,
+          "ACTIVE_TX_MASK": 1,
+          "ACTIVE_RX_MASK": 6,
+          "TDD_STAT": 2147549806,
+          "RX_OK": 2422,
+          "RX_BAD": 1,
+          "AGC_STAT": 1074201140,
+          "RX_NOISE": 18983,
+          "RX_SIG": 804250,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        },
+        {
+          "NODE_ADDRESS": 1296236544,
+          "ACTIVE_TX_MASK": 2,
+          "ACTIVE_RX_MASK": 1,
+          "TDD_STAT": 2147484846,
+          "RX_OK": 2438,
+          "RX_BAD": 0,
+          "AGC_STAT": 3144089656,
+          "RX_NOISE": 17823,
+          "RX_SIG": 1073947,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        },
+        {
+          "NODE_ADDRESS": 1296236544,
+          "ACTIVE_TX_MASK": 4,
+          "ACTIVE_RX_MASK": 1,
+          "TDD_STAT": 2147484800,
+          "RX_OK": 2395,
+          "RX_BAD": 9,
+          "AGC_STAT": 2575679534,
+          "RX_NOISE": 22845,
+          "RX_SIG": 1391608,
+          "RX_OVERRUNS": 0,
+          "TX_UNDERRUNS": 0
+        }
+      ],
+      "pids": [
+        276076,
+        276070,
+        276073
+      ]
+    }
+  ]
+}

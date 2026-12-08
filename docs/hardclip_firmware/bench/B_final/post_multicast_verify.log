@@ -1,0 +1,20 @@
+{
+  "version": "0x0008ffff",
+  "plane_activation": "0x48430421",
+  "model_sha256": {
+    "joint_plane.kbd": "fcc7947db9bb5f6f2d17a8f05f4e66c69f2279275a0c4287e36e6743baee9680",
+    "mod0.json": "1ab6a28f31104a1b647023f6b432e65709e0d1a0d145813044940da8ab1fabce",
+    "mod1.json": "2ee450aba056938c1b6e792a614824adfdc155d363173c95b44051580a333b5d",
+    "mod2.json": "67ca8a810f786fccb1f4b6314bf43b16c0e593705c950182214c21f63c4ebfbd"
+  },
+  "session_counters": true,
+  "plane_readback": {
+    "mismatches": 0,
+    "words": 8984,
+    "elapsed_us": 7648
+  },
+  "canonical_selector_words_verified": true,
+  "decoder_rows_verified": 3072,
+  "ctrl": "0x00000f00",
+  "status": "0x0000f000"
+}

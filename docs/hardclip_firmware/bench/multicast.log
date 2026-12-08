@@ -1,0 +1,6 @@
+all_slots [[0, 20, 20], [18, 0, 20], [20, 20, 0]]
+swapped_slots [[0, 20, 20], [19, 0, 20], [19, 20, 0]]
+ue1_lead_only [[0, 20, 20], [20, 0, 0], [20, 20, 0]]
+ue1_broadcast_only [[0, 20, 20], [20, 0, 0], [20, 20, 0]]
+legacy [[0, 20, 20], [20, 0, 0], [20, 0, 0]]
+PASS direct addressed multicast, live mask, source and group filtering

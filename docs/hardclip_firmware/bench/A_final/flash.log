@@ -1,0 +1,11 @@
+board: fw_version: v0.39
+copied 12528396 bytes in 3.1 s, md5 1f514c4c8716c6e9f30c0b9c478e49b6
+update_frm.sh (44 s): 191+1 records in
+191+1 records out
+Done
+rc=0
+fit_size=BF2AEB (expected BF2AEB)
+rebooting ...
+board still answers pings after 90 s; assuming it already rebooted
+fw: fw_version: v0.39
+ID 0x4b424e4e VERSION 0x0008ffff

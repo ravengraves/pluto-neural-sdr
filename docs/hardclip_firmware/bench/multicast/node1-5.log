@@ -1,0 +1,10 @@
+READY role=rover ip=192.168.4.1 uri=ip:192.168.4.1 LO=906.000MHz RXbw=6.144MHz txmask=0x00000002 rxmask=0x00000001 plane=0 decoder=0
+FRAME_PROFILE awaiting NR header
+DMA tx_batch_cells=64 rx_batch_cells=16 kernel_buffers=4
+NR_PROFILE mod=0 e=20 iters=6 repeat=1 band=0x18 rs=0 guard=1 slots=3
+STAT udp_in=0 udp_out=0 drop=0 nodest=0 queue_cells=0 bad_cell=0 bad_packet=0 dup=0 expired=0 hw_ok=294 hw_bad=0 rx_overrun=0 tx_underrun=0 referenced=1 age=0 gain_index=56 sigma2=0.00000 wscale=400 uloff=0 tx_wait=0 rx_wait=0 rx_bytes=27456 tx_bytes=24960 wire_cells=288 idle_cells=288 idle_missing=26 idle_dup=0 filtered_cells=0 rephases=0 nn=off nominal=400
+STAT udp_in=12 udp_out=11 drop=0 nodest=0 queue_cells=6 bad_cell=0 bad_packet=0 dup=0 expired=0 hw_ok=768 hw_bad=0 rx_overrun=0 tx_underrun=0 referenced=1 age=0 gain_index=56 sigma2=0.01527 wscale=262 uloff=0 tx_wait=0 rx_wait=0 rx_bytes=64896 tx_bytes=44928 wire_cells=768 idle_cells=735 idle_missing=28 idle_dup=0 filtered_cells=0 rephases=0 nn=off nominal=262
+STAT udp_in=20 udp_out=20 drop=0 nodest=0 queue_cells=0 bad_cell=0 bad_packet=0 dup=0 expired=0 hw_ok=1242 hw_bad=0 rx_overrun=0 tx_underrun=0 referenced=1 age=0 gain_index=56 sigma2=0.01570 wscale=255 uloff=0 tx_wait=0 rx_wait=0 rx_bytes=101088 tx_bytes=59904 wire_cells=1232 idle_cells=1172 idle_missing=30 idle_dup=0 filtered_cells=0 rephases=0 nn=off nominal=255
+STAT udp_in=20 udp_out=20 drop=0 nodest=0 queue_cells=0 bad_cell=0 bad_packet=0 dup=0 expired=0 hw_ok=1722 hw_bad=0 rx_overrun=0 tx_underrun=0 referenced=1 age=0 gain_index=56 sigma2=0.01455 wscale=275 uloff=0 tx_wait=0 rx_wait=0 rx_bytes=138528 tx_bytes=79872 wire_cells=1712 idle_cells=1652 idle_missing=34 idle_dup=0 filtered_cells=0 rephases=0 nn=off nominal=275
+STAT udp_in=20 udp_out=20 drop=0 nodest=0 queue_cells=0 bad_cell=0 bad_packet=0 dup=0 expired=0 hw_ok=2198 hw_bad=0 rx_overrun=0 tx_underrun=0 referenced=1 age=0 gain_index=56 sigma2=0.01433 wscale=279 uloff=0 tx_wait=0 rx_wait=0 rx_bytes=175968 tx_bytes=99840 wire_cells=2192 idle_cells=2132 idle_missing=38 idle_dup=0 filtered_cells=0 rephases=0 nn=off nominal=279
+STOP: returning modem to MODE0

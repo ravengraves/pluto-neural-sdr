@@ -238,3 +238,39 @@ v0.39 FIT and lean Rev.C DTB from the release, with SHA validation before
 repack; no kernel or root filesystem reset/change beyond the normal
 firmware image. Subsequent hardware results must use the exact firmware
 and paired model hashes given above.
+
+## Physical boot, provisioning and three-radio multicast regression
+
+On 8 December 2026, the final `cb65b613…` image was uploaded with a
+matching local/remote MD5 and flashed on A (192.168.2.1), B (192.168.3.1)
+and C (192.168.4.1). All three returned major8, the exact hardclip signature,
+KUD2 capability and the session-counter capability. The checked bundle
+provisioned with no word mismatches; a separate idle read-only verification
+confirmed all 8,984 plane words, the two canonical runtime selector words and
+all 3,072 soft-demapper rows for each radio. The flash, provisioning and
+readback logs are retained in [bench/](bench/).
+
+The five-phase direct multicast regression used B as lead, C as UE1 and A
+as UE2, with both neural stages disabled. Every radio offered 20 independent
+128-byte UDP datagrams per phase at 60 ms intervals, followed by a 3-second
+drain. RF/coding: 906 MHz, QPSK e20, band 0x18, six LDPC iterations, R1,
+−18 dB TX settings at all devices. Each measurement lasted about 4.21 s.
+
+| Phase | Lead → UE1 | Lead → UE2 | UE1 → lead | UE2 → lead | UE1 → UE2 | UE2 → UE1 |
+|---|---:|---:|---:|---:|---:|---:|
+| All slots | 18/20 | 20/20 | 20/20 | 20/20 | 20/20 | 20/20 |
+| Swapped slots | 19/20 | 19/20 | 20/20 | 20/20 | 20/20 | 20/20 |
+| UE1 lead-only mask | 20/20 | 20/20 | 20/20 | 20/20 | 20/20 | 0 (blocked) |
+| UE1 broadcast-only filter | 20/20 | 20/20 | 20/20 | 20/20 | 20/20 | 0 (blocked) |
+| Legacy KUD1 | 20/20 | 20/20 | 20/20 | 20/20 | 0 (blocked) | 0 (blocked) |
+
+All five phases passed, 516/520 allowed path deliveries, zero forbidden
+path deliveries, zero duplicate tagged datagrams. UE1 reported 1,180
+CRC-valid filtered KUD2 cells (including idle cells). The exact
+[results](bench/multicast/results.json) include per-window physical counter
+snapshots, logs, mask readbacks and commands; [CSV](bench/multicast.csv)
+contains directed-link counts. This is a networking regression, not a
+hardclip-on neural BLER comparison. After the test all three radios returned
+to MODE=0, both independent neural enables off, all model words resident
+and verified without rewriting. No new neural performance claim is made
+from this disabled-NN regression.

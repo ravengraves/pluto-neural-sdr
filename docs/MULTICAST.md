@@ -12,7 +12,7 @@ Choose a unique address in 1–255 per transmitter. A device keeps its address w
 
 ### Start three bridges
 
-Install `firmware/pluto_tdd_multicast.frm` on each radio, then set the three IP variables to the radios' control addresses. Build the tools and start the control service from the radio project directory.
+Install the default `firmware/pluto_tdd_hardclip_multicast.frm` on each radio, then set the three IP variables to the radios' control addresses. See [hardclip firmware](hardclip_firmware/README.md) for the matching model bundle, compatibility checks and the latest direct multicast regression. The aligned tanh `firmware/pluto_tdd_multicast.frm` remains a legacy major7 control image. Build the tools and start the control service from the radio project directory.
 
 ```sh
 sh fw/ctl/build.sh
@@ -87,11 +87,13 @@ python host/udp/check_multicast.py --nr "$NR_IP" --ue1 "$UE1_IP" --ue2 "$UE2_IP"
 
 The bench records sender-attributed packet counts for all six paths. It exchanges the two UE transmit slots, narrows UE1's read mask, then starts UE1 with a broadcast-only group filter. A final legacy phase checks the original untagged payloads on upgraded radios. The output directory contains commands, per-bridge logs, mask and counter snapshots, and one matrix per phase.
 
-The complete Rev.C firmware is 12,449,064 bytes and has SHA-256 `b6b7b76a1467f7635c0b585fe5a33c584edfde44c4584c6913c8543d37abb651`. Vivado 2025.2 routed the design with setup slack +0.022 ns and hold slack +0.050 ns, with zero failing endpoints. The routed design uses 14,687 of 17,600 slice LUTs, 16,551 registers, 54 block RAM tiles and 59 DSPs. Rebuild the release with `scripts/build_firmware.sh` after sourcing Vivado.
+The historical aligned tanh Rev.C firmware is 12,449,064 bytes and has SHA-256 `b6b7b76a1467f7635c0b585fe5a33c584edfde44c4584c6913c8543d37abb651`. Vivado 2025.2 routed the design with setup slack +0.022 ns and hold slack +0.050 ns, with zero failing endpoints. The routed design uses 14,687 of 17,600 slice LUTs, 16,551 registers, 54 block RAM tiles and 59 DSPs. Rebuild the release with `scripts/build_firmware.sh` after sourcing Vivado.
 
 In the 160 ms three-radio RTL run, the lead decoded 29 complete 78-byte segments from each UE. Each UE decoded 71 segments from the lead and 29 from the other UE. The simulation recorded 30 aligned UE bursts, zero overlapping transmit samples and zero TX underruns.
 
-### Three-radio bench measurements
+### Historical major7/tanh three-radio bench measurements
+
+For the final major8/hardclip image, the five-phase three-radio regression is [documented here](hardclip_firmware/README.md#physical-boot-provisioning-and-three-radio-multicast-regression).
 
 On 8 December 2026, the lead and two UEs sent independent 128-byte datagrams at 906 MHz, QPSK e20, six LDPC iterations, 1x repetition and band 0x18. Both neural stages were disabled. Each sender offered 30 packets at 60 ms intervals. Each receive window lasted 4.81 seconds, including three seconds to drain. One datagram had identical application bytes at every sender so the checker also exercised source attribution when payloads matched.
 

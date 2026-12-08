@@ -1,0 +1,12 @@
+READY role=hub ip=192.168.3.1 uri=ip:192.168.3.1 LO=906.000MHz band=0x18 mod=0 e20 R1 iters6 TX=-18.00dB listen=127.0.0.1:5100 forward=127.0.0.1:5101 AGCseed=76 RXbw=6.144MHz RXseed=73.0dB AGCramp=76 GS=1
+FRAME_PROFILE NR advertises
+PLAN slots=3 txmask=0x00000001 rxmask=0x00000006 superframe_ms=8.419792 NN=off model=none profile=strict
+DMA tx_batch_cells=4 rx_batch_cells=8 kernel_buffers=4
+NR_PROFILE mod=0 e=20 iters=6 repeat=1 band=0x18 rs=0 guard=1 slots=3
+STAT udp_in=0 udp_out=0 drop=0 nodest=0 queue_cells=0 bad_cell=0 bad_packet=0 dup=0 expired=0 hw_ok=414 hw_bad=1 rx_overrun=0 tx_underrun=0 referenced=1 age=0 gain_index=56 sigma2=0.00000 wscale=400 uloff=16 tx_wait=0 rx_wait=0 rx_bytes=34320 tx_bytes=37752 wire_cells=408 idle_cells=408 idle_missing=2 idle_dup=0 filtered_cells=0 rephases=0 nn=off nominal=400
+STAT udp_in=17 udp_out=3 drop=0 nodest=0 queue_cells=0 bad_cell=0 bad_packet=0 dup=0 expired=0 hw_ok=893 hw_bad=1 rx_overrun=0 tx_underrun=0 referenced=1 age=0 gain_index=56 sigma2=0.01024 wscale=391 uloff=24 tx_wait=0 rx_wait=0 rx_bytes=71760 tx_bytes=75192 wire_cells=888 idle_cells=879 idle_missing=2 idle_dup=0 filtered_cells=0 rephases=0 nn=off nominal=391
+STAT udp_in=20 udp_out=33 drop=0 nodest=0 queue_cells=0 bad_cell=0 bad_packet=0 dup=0 expired=0 hw_ok=1374 hw_bad=1 rx_overrun=0 tx_underrun=0 referenced=1 age=0 gain_index=52 sigma2=0.01016 wscale=394 uloff=18 tx_wait=0 rx_wait=0 rx_bytes=109200 tx_bytes=112944 wire_cells=1368 idle_cells=1267 idle_missing=2 idle_dup=0 filtered_cells=0 rephases=0 nn=off nominal=394
+STAT udp_in=20 udp_out=40 drop=0 nodest=0 queue_cells=0 bad_cell=0 bad_packet=0 dup=0 expired=0 hw_ok=1854 hw_bad=1 rx_overrun=0 tx_underrun=0 referenced=1 age=0 gain_index=56 sigma2=0.01084 wscale=369 uloff=17 tx_wait=0 rx_wait=0 rx_bytes=146640 tx_bytes=150384 wire_cells=1848 idle_cells=1728 idle_missing=2 idle_dup=0 filtered_cells=0 rephases=0 nn=off nominal=369
+STAT udp_in=20 udp_out=40 drop=0 nodest=0 queue_cells=0 bad_cell=0 bad_packet=0 dup=0 expired=0 hw_ok=2336 hw_bad=1 rx_overrun=0 tx_underrun=0 referenced=1 age=0 gain_index=56 sigma2=0.01024 wscale=390 uloff=14 tx_wait=0 rx_wait=0 rx_bytes=184704 tx_bytes=187824 wire_cells=2336 idle_cells=2216 idle_missing=2 idle_dup=0 filtered_cells=0 rephases=0 nn=off nominal=390
+STOP: returning modem to MODE0
+ERROR: READ LINE: -9
