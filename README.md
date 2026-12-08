@@ -30,7 +30,7 @@ Two benchtop radios approximately 2 m apart used fixed frame profiles on firmwar
 
 ![On-air BLER by modulation, TX gain and receiver mode. The complete data table follows.](docs/neural_llr/frame_profile/bler_receiver_modes.svg)
 
-[Download results.csv](docs/results.csv)
+[Download results.csv](docs/results.csv) · [Ten additional fixed-gain runs and combined 15-run statistics](docs/neural_llr/frame_profile/README.md#fixed-gain-replication)
 
 <details>
 <summary>View the numerical table</summary>

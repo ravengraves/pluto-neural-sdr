@@ -307,3 +307,24 @@ Reproduce the complete five-gain measurement on two idle radios with the control
 ```
 
 To regenerate both CSVs from the saved trial JSON, run the same command with `--summarize-only`.
+
+
+## Fixed-gain replication
+
+Two additional five-run batches kept all nine previously selected TX gains fixed. Each batch restarted the bridges for every repetition and modulation, used fresh payload seeds, varied gain order, and counterbalanced the four receiver modes. The two radios used firmware `0x0007ffff`, 906 MHz, full band, e20, six LDPC iterations, R1, and the same fixed 1:7 downlink/uplink profile. Each two-second phase offered 200 seeded 256-byte datagrams. Both neural stages on uses the correction plane and the soft head before LDPC.
+
+The table below uses **only the ten new runs per condition**. Entries are mean BLER (%) ± sample SD (percentage points). The final column is the mean within-run difference between both on and both off, in percentage points. Negative values favor both on. Approximate two-sided paired Student t intervals use nine degrees of freedom. The four arms shared payload seeds and occupied successive RF windows on the same bench; variation across other hardware, locations and days is outside these intervals.
+
+| Modulation | TX gain (dB) | Both off | Decoder only | Plane only | Both on | Both on − off, pp (95% CI) |
+|---|---:|---:|---:|---:|---:|---:|
+| QPSK | -32 | 6.11 ± 9.53 | 2.17 ± 5.51 | 2.95 ± 7.04 | 1.38 ± 2.58 | -4.73 (-10.93, +1.47) |
+| QPSK | -31 | 0.13 ± 0.22 | 0.05 ± 0.14 | 0.44 ± 0.85 | 0.02 ± 0.03 | -0.12 (-0.26, +0.02) |
+| QPSK | -30 | 0.01 ± 0.01 | 0.00 ± 0.00 | 0.01 ± 0.01 | 0.00 ± 0.00 | -0.01 (-0.02, +0.00) |
+| 16-QAM | -27 | 10.46 ± 13.46 | 9.94 ± 13.99 | 7.51 ± 11.43 | 6.60 ± 7.29 | -3.86 (-9.19, +1.48) |
+| 16-QAM | -26 | 0.48 ± 0.34 | 0.16 ± 0.13 | 0.42 ± 0.40 | 1.07 ± 2.94 | +0.58 (-1.57, +2.73) |
+| 16-QAM | -25 | 0.10 ± 0.05 | 0.01 ± 0.03 | 0.09 ± 0.09 | 0.00 ± 0.01 | -0.10 (-0.12, -0.07) |
+| 64-QAM | -22.5 | 14.22 ± 9.67 | 28.75 ± 18.46 | 17.41 ± 12.99 | 25.62 ± 17.19 | +11.40 (+4.25, +18.55) |
+| 64-QAM | -21.5 | 1.54 ± 0.98 | 3.06 ± 2.47 | 1.65 ± 1.30 | 2.69 ± 1.90 | +1.15 (+0.33, +1.97) |
+| 64-QAM | -20.5 | 0.89 ± 2.02 | 0.13 ± 0.11 | 0.26 ± 0.18 | 0.19 ± 0.14 | -0.69 (-2.18, +0.79) |
+
+The append-only results file has one header. Counting data rows from one, rows 1–36 are the original gain-selection results, 37–72 are the first replication batch and 73–108 are the second. Each block uses the same modulation, power and mode order. Group by those keys and combine the individual `run1_bler_pct` through `run5_bler_pct` values to obtain 15-run statistics. The initial README figure describes rows 1–36. [All individual results](../../results.csv) · [Ten-run replication and combined 15-run statistics](bler_confidence.csv)
