@@ -88,6 +88,34 @@ module tb_live_profile;
             release dut.g_modem.u_core.u_rx.boot_good; release dut.g_modem.u_core.u_rx.plane_drained;
         end
     endtask
+    // Seed a long-running receiver and put a pending block at CRC comparison.
+    // AXI must observe the original counts while acquisition discards that block.
+`define RX dut.g_modem.u_core.u_rx
+    task counter_epochs;
+        begin
+            @(negedge pclk);
+            if (!`RX.use_boot || `RX.prst) $fatal(1,"receiver not in automatic mode");
+            `RX.u_defr.blocks_ok = 32'h10010001;
+            `RX.u_defr.blocks_bad = 32'h20020002;
+            `RX.u_defr.blocks_idle = 32'h30030003;
+            `RX.u_defr.dstate = `RX.u_defr.D_CMP;
+            force `RX.boot_changed = 1;
+            @(negedge pclk);
+            if (`RX.u_defr.dstate != `RX.u_defr.D_IDLE) $fatal(1,"partial block survived acquisition");
+            release `RX.boot_changed;
+            expect_reg(16,-1,32'h10010001); expect_reg(17,-1,32'h20020002); expect_reg(18,-1,32'h30030003);
+            // A completed bad block in the new profile still advances its counter.
+            @(negedge pclk); `RX.u_defr.dstate = `RX.u_defr.D_CMP; `RX.u_defr.any_one = 0;
+            @(negedge pclk);
+            expect_reg(17,-1,32'h20020003);
+            axi_wr(2*4,0);
+            expect_reg(16,-1,0); expect_reg(17,-1,0); expect_reg(18,-1,0);
+            axi_wr(2*4,1);
+            expect_reg(39,32'h4000,32'h4000);
+            $display("PASS AXI RX counters survive acquisition, discard a pending CRC and clear on MODE 0");
+        end
+    endtask
+`undef RX
     integer i;
     initial begin
         repeat(8) @(negedge pclk); rst=0; aresetn=1;
@@ -106,6 +134,7 @@ module tb_live_profile;
         axi_wr(40*4,32'hf05); expect_reg(39,'h700,'h300); // immediate idle
         axi_wr(51*4,32'h80001); axi_wr(2*4,1);
         repeat(10) @(negedge clk);
+        counter_epochs();
         force dut.tx_run=1;
         submit(P1); expect_reg(39,15,1); expect_reg(37,-1,P1); expect_reg(38,-1,P0);
         submit(P1); expect_reg(39,15,1);

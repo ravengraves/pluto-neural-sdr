@@ -89,7 +89,10 @@ def test_multicast_address_status():
     link.client.regs['NODE_ADDRESS'] = 0x4d43c92b
     assert not link.status()['multicast_capable']
     link.client.regs['LINK_CTRL_STATUS'] |= 1 << 13
+    assert not link.status()['session_counters']
+    link.client.regs['LINK_CTRL_STATUS'] |= 1 << 14
     state = link.status()
+    assert state['session_counters']
     assert state['multicast_capable'] and state['node_address'] == 43 and state['last_frame_source'] == 201
 
 

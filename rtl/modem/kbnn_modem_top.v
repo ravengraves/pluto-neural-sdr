@@ -676,7 +676,7 @@ module kbnn_modem_top #(
         rd_regs[36*32 +: 32] = {8'd0,peer_status};
         rd_regs[37*32 +: 32] = submitted;
         rd_regs[38*32 +: 32] = committed_axi;
-        rd_regs[39*32 +: 32] = {18'd0,1'b1,neural_status,1'b0,role_axi,submit_valid,submit_error,submit_busy};
+        rd_regs[39*32 +: 32] = {17'd0,(MODEM_FULL != 0),1'b1,neural_status,1'b0,role_axi,submit_valid,submit_error,submit_busy};
         rd_regs[41*32 +: 32] = {16'd0, eng_addr};                       // BNN_ADDR: current (auto-incremented) address
         rd_regs[42*32 +: 32] = eng_rdata;                               // BNN_DATA: result of the last read request
         rd_regs[44*32 +: 32] = bnn_status;

@@ -32,7 +32,8 @@ module kbnn_rx_deframer #(
     input wire bootstrap,
     input wire [1:0] frame_phase,
     input  wire               clk,
-    input  wire               rst,
+    input  wire               session_rst,
+    input  wire               profile_flush,
     input  wire               frame_sync,
     input  wire [5:0]         e_blocks,
     input  wire [1:0]         mod,
@@ -49,6 +50,8 @@ module kbnn_rx_deframer #(
     output reg  [4:0]         last_iters,
     output reg                fifo_overflow
 );
+    // Acquisition discards partial blocks. Only a receiver session reset clears telemetry.
+    wire rst = session_rst || profile_flush;
     localparam integer S = 64 / P;
     wire [2:0] nbits = (mod == 2'd0) ? 3'd2 : (mod == 2'd1) ? 3'd4 : 3'd6;
     wire [11:0] e_llr = {e_blocks, 6'd0};
@@ -221,7 +224,8 @@ module kbnn_rx_deframer #(
     always @(posedge clk) begin
         dec_in_valid <= 1'b0; dec_start <= 1'b0; dec_loaded <= 1'b0; byte_valid <= 1'b0; crc_clear <= 1'b0; crc_v <= 1'b0; g_ok <= 1'b0;
         if (rst) begin
-            dstate <= D_IDLE; rsel <= 1'b0; lword <= 0; lchunk <= 0; l_ph <= 2'd0; blocks_ok <= 0; blocks_bad <= 0; blocks_idle <= 0; last_iters <= 0; ob <= 0;
+            dstate <= D_IDLE; rsel <= 1'b0; lword <= 0; lchunk <= 0; l_ph <= 2'd0; last_iters <= 0; ob <= 0;
+            if (session_rst) begin blocks_ok <= 0; blocks_bad <= 0; blocks_idle <= 0; end
         end else begin
             case (dstate)
             D_IDLE: if (bfull[rsel] && dec_in_ready) begin

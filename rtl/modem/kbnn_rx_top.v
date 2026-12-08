@@ -560,7 +560,7 @@ module kbnn_rx_top #(
         decoder_fs <= dm_fs && !prst;
     end
     kbnn_rx_deframer #(.LLR_W(LLR_W), .P(LDPC_P), .EDGE_FILE(EDGE_FILE)) u_defr (
-        .clk(pclk), .rst(prst || (use_boot && boot_changed)), .bootstrap(use_boot), .frame_phase(boot_phase), .frame_sync(decoder_fs), .e_blocks(e_blocks_p), .mod(mod_p), .max_iter(max_iter_p), .rep_l2(rep_p),
+        .clk(pclk), .session_rst(prst), .profile_flush(use_boot && boot_changed), .bootstrap(use_boot), .frame_phase(boot_phase), .frame_sync(decoder_fs), .e_blocks(e_blocks_p), .mod(mod_p), .max_iter(max_iter_p), .rep_l2(rep_p),
         .llr_valid(decoder_valid), .llr_in(llr6), .mask_ok(decoder_mask), .byte_valid(bv), .byte_data(bd), .blocks_ok(blocks_ok), .blocks_bad(blocks_bad),
         .blocks_idle(blocks_idle), .last_iters(last_iters), .fifo_overflow(fifo_overflow));
     // bytes -> 32-bit words -> async FIFO to the sample domain

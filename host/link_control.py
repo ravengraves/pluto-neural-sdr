@@ -105,7 +105,8 @@ class LinkControl:
             ['LINK_CTRL_STATUS','ACTIVE_PROFILE','BOOT_STATUS','BOOT_PROFILE','BNN_CTRL','BAND_CFG','SLOT_CONTROL','ACTIVE_TX_MASK','ACTIVE_RX_MASK','NODE_ADDRESS'])
         addressed = address >> 16 == 0x4d43 and bool(status & (1 << 13))
         role = ('fixed', 'nr', 'ue', 'standby')[(status >> 5) & 3]
-        return dict(role=role, multicast_capable=addressed, node_address=address & 255 if addressed else None,
+        return dict(role=role, multicast_capable=addressed, session_counters=bool(status & (1 << 14)),
+                    node_address=address & 255 if addressed else None,
                     last_frame_source=((address >> 8) & 255 or None) if addressed else None,
                     ue_required_band=(band & 255 or 255) if role == 'ue' else None,
                     scheduler_control=bool(schedule & 16), standby_ack=bool(schedule & 32), slots_pending=bool(schedule & 1),

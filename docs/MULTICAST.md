@@ -64,6 +64,14 @@ Group 0 is broadcast and is accepted with every group subscription. Each sender 
 
 Word 60 (`NODE_ADDRESS`) reads as `0x4d43RRLL` on multicast firmware. LL is the configured local address. RR is the source of the last accepted PHY header and can change before an application reads it. The `status` command in `host/link_control.py` shows capability, local address and last received frame source. Set LL with the radio idle. LINK_CTRL_STATUS bit 13 advertises UDP cell alignment. Writing bit 8 of NODE_ADDRESS enables alignment of the DMA stream to complete 78-byte cells at LDPC block boundaries. The bridge enables it for both wire formats. Raw DMA users can leave it clear. A nonzero LL selects addressed transmission in automatic profile mode. Address zero selects the original frame header and KUD1 cells. The bridge chooses that original mode by default.
 
+LINK_CTRL_STATUS bit 14 advertises session-wide RX_OK, RX_BAD and RX_IDLE
+counts. The control API reports this flag as `session_counters`. Each 32-bit
+counter wraps modulo 2³². A profile change or header reacquisition discards a
+partial block and preserves the counts of completed blocks. AXI reset,
+standby or leaving receive-capable MODE 1/2 clears the counts. Start a new
+measurement baseline after any such reset. On earlier automatic-profile
+firmware, reacquisition can clear the counters within a measurement window.
+
 Addressed frame headers use five-bit signature 10111 and insert an eight-bit source address before the bootstrap CRC-8. The CRC covers the original coding/sequence fields and the address. All frames in all of the transmitter's slots carry it, including empty frames. A UE can decode another addressed UE under the lead's established profile. Only a lead frame renews that UE's profile lease. On a UE, BOOT_PROFILE and the BOOT_STATUS lease bit and refresh count describe the lead. BOOT_STATUS bits 7–1 describe the most recently accepted frame and can identify a peer UE. The receiver keeps timing and carrier-frequency estimates per peer slot in addressed mode. Slot 0 remains the UE's clock reference. The UE retains its existing shared analog gain control. Repetition has one combining buffer per receiver. When different transmitters interleave phases the receiver discards the interrupted group. Use 1x repetition for independent traffic in interleaved slots.
 
 Addressed bridges use 78-byte KUD2 cells. The 32-bit packet sequence, length, offset and packet CRC occupy bytes 4–15 in the existing little-endian layout. Bytes 16–71 hold up to 56 payload bytes. Bytes 72 and 73 carry the source address and group, and bytes 74–77 hold the cell CRC-32 over the preceding 74 bytes. Idle cells carry the same address and group. Fragment assembly, duplicate suppression and application delivery use the address from the validated cell. An application can therefore identify a sender after out-of-order fragments or a live change in slot ownership.
