@@ -331,12 +331,14 @@ def setup_bnn(p: Pluto, image: str | None, zero: bool = False, keep: bool = Fals
     """Load (unless keep) and enable the BNN symbol-correction image, or disable the path when image is None.
     fast: through the on-board kbnn_ctl daemon (host/pluto_ctl.py: upload once per slot, swap in ~3 ms, no MODE cycle) when it
     answers, else the ssh + devmem loader (61 s, must run in MODE 0: the host owns the engine bus only while disabled)."""
-    from pluto_bnn import load_image, set_bnn, status as bnn_status
+    from pluto_bnn import load_image, set_bnn, status as bnn_status, check_version
     from kbd_image import read_kbd
     if p.get("VERSION") < BNN_VERSION:
         if image:
             print("warning: this bitstream has no BNN path (VERSION < 0x00040000); --bnn ignored")
         return
+    if image:
+        check_version(p, read_kbd(image)[0])
     if fast and image:
         try:
             from pluto_ctl import CtlClient
@@ -344,7 +346,7 @@ def setup_bnn(p: Pluto, image: str | None, zero: bool = False, keep: bool = Fals
             if cl.ping() is not None:
                 slot = cl.ensure_image(image)                # refuses images the bitstream cannot run (kbd_image.hw_compat)
                 decoder_enable = p.get("BNN_CTRL") & 4  # preserve across older daemon swaps
-                r = cl.swap(slot, zero=zero)
+                r = cl.swap(slot, zero=zero, verify=True, rows=0)
                 # the daemon writes the header mod & 3 into BNN_CTRL[9:8] (v1 encoding); v3 wrappers want the 4-bit code in
                 # [11:8] with 0xF = multi-head (header mod 255) -> rewrite the field (enable stays 1: no reset)
                 hmod = read_kbd(image)[0]["mod"]

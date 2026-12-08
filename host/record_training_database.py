@@ -8,6 +8,7 @@ from pathlib import Path
 import time
 
 from pluto_ctl import CtlClient
+from kbd_image import DEFAULT_MODELS
 
 ROOT = Path(__file__).resolve().parents[1]
 MODS = ('QPSK', '16-QAM', '64-QAM')
@@ -18,7 +19,7 @@ def add_options(parser):
     parser.add_argument('--corrections', nargs='+', choices=MODES, default=list(MODES))
     parser.add_argument('--gains-csv', type=Path, default=ROOT / 'docs/results.csv',
                         help='use the both_off TX gains per modulation unless --powers is set')
-    parser.add_argument('--models', type=Path, default=ROOT / 'nn/models/bidirectional_waterfall')
+    parser.add_argument('--models', type=Path, default=DEFAULT_MODELS)
     parser.add_argument('--plan-only', action='store_true')
     parser.add_argument('--max-captures', type=int, help='stop after this many new manifest entries')
 
@@ -53,18 +54,11 @@ def conditions(args):
 
 
 def provision(board, args):
-    from load_neural_llr import load_many
+    from provision_neural import provision as provision_bundle
     board.p.set('MODE', 0)
     client = CtlClient(board.ip)
     try:
-        slot = client.ensure_image(str(args.models / 'joint_plane.kbd'))
-        if slot != 3 or client.swap(slot, verify=True, rows=0)['mismatches']:
-            raise RuntimeError('failed to provision the multi-modulation correction plane')
-        programs = [json.loads((args.models / f'mod{i}.json').read_text()) for i in range(3)]
-        if [p['mod'] for p in programs] != [0, 1, 2]:
-            raise ValueError('unexpected decoder program modulation')
-        load_many(client, programs)
-        client.reg_set('BNN_CTRL', 0xf00)
+        provision_bundle(client,args.models)
     finally:
         client.close()
 

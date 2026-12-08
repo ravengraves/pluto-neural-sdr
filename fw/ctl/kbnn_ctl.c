@@ -76,8 +76,9 @@
 #define NREGW (KBNN_PAGE / 4)
 
 enum { R_ID = 0, R_VERSION = 1, R_MODE = 2, R_SCRATCH = 7, R_BNN_CTRL = 40, R_BNN_ADDR = 41, R_BNN_DATA = 42,
-       R_BNN_OP = 43, R_BNN_STATUS = 44 };
+       R_BNN_OP = 43, R_BNN_STATUS = 44, R_PLANE_ACTIVATION = 61 };
 #define KBNN_ID 0x4B424E4Eu
+#define HARDCLIP_ABI 0x48430421u
 #define SIM_PLANE_VERSION 0x00070000u /* v4 plane RAM model; decoder is exercised in Verilator. */
 #define E_STAGE 0x4000u
 #define E_AUX 0x1000u
@@ -101,7 +102,7 @@ static const struct { const char *name; int idx; } REGNAMES[] = {
     {"RX_MASK2", 38}, {"RX_MASK3", 39}, {"BNN_CTRL", 40}, {"BNN_ADDR", 41}, {"BNN_DATA", 42}, {"BNN_OP", 43},
     {"BNN_STATUS", 44}, {"BOOT_PROFILE", 35}, {"BOOT_STATUS", 36}, {"NR_PROFILE_REQUEST", 37},
     {"ACTIVE_PROFILE", 38}, {"LINK_CTRL_STATUS", 39}, {"TDD_CFG", 51}, {"BAND_CFG", 54},
-    {"SLOT_CONTROL", 57}, {"ACTIVE_TX_MASK", 58}, {"ACTIVE_RX_MASK", 59}, {"NODE_ADDRESS", 60},
+    {"SLOT_CONTROL", 57}, {"ACTIVE_TX_MASK", 58}, {"ACTIVE_RX_MASK", 59}, {"NODE_ADDRESS", 60}, {"PLANE_ACTIVATION", 61},
 };
 #define NREGNAMES ((int)(sizeof REGNAMES / sizeof REGNAMES[0]))
 
@@ -232,7 +233,8 @@ static void sim_init(void) {
     const char *tr = getenv("KBNN_SIM_TRACE");
     if (tr) g_trace = fopen(tr, "w");
     S->regs[R_ID] = KBNN_ID;
-    S->regs[R_VERSION] = SIM_PLANE_VERSION;
+    S->regs[R_VERSION] = getenv("KBNN_SIM_HARDCLIP") ? 0x0008ffffu : SIM_PLANE_VERSION;
+    S->regs[R_PLANE_ACTIVATION] = getenv("KBNN_SIM_HARDCLIP") ? HARDCLIP_ABI : 0;
 }
 static uint16_t sim_inc(uint16_t a) { return a == 0x4007 ? 0x4000 : (uint16_t)(a + 1); }
 static void sim_bus_write(uint16_t a, uint32_t v) {
@@ -259,7 +261,7 @@ static void sim_write(unsigned i, uint32_t v) {
             S->eng_addr = sim_inc(S->eng_addr);
         }
         break;
-    case R_ID: case R_VERSION: case R_BNN_STATUS: break; /* read only */
+    case R_ID: case R_VERSION: case R_BNN_STATUS: case R_PLANE_ACTIVATION: break; /* read only */
     default: if (i < NREGW) S->regs[i] = v;
     }
 }
@@ -324,9 +326,12 @@ static int off_index(uint32_t off) {
 static int check_board(uint32_t hw_min, char *err, size_t errn) {
     uint32_t id = rd(R_ID), ver = rd(R_VERSION);
     if (id != KBNN_ID) { snprintf(err, errn, "ID 0x%08x is not the kbnn modem", id); return -1; }
-    if ((ver >> 24) != (hw_min >> 24) || ver < hw_min) {
+    if ((ver >> 16) != (hw_min >> 16) || ver < hw_min) {
         snprintf(err, errn, "bitstream VERSION 0x%08x does not support this image (needs 0x%08x, same major)", ver, hw_min);
         return -1;
+    }
+    if ((ver >> 16) == 8u && rd(R_PLANE_ACTIVATION) != HARDCLIP_ABI) {
+        snprintf(err, errn, "hardclip activation capability mismatch"); return -1;
     }
     return 0;
 }
@@ -436,7 +441,7 @@ static int img_swap(const kimg *im, uint32_t flags, int sample, swap_res *res, c
         res->t_verify_us = (uint32_t)(now_us() - t1);
         if (res->mismatches) { snprintf(err, errn, "verify: %u mismatches", res->mismatches); goto fail; }
     }
-    uint32_t ctrl = (flags & SW_LOADONLY) ? 0u : (1u | ((flags & SW_ZERO) ? 2u : 0u) | ((uint32_t)(im->mod & 3) << 8));
+    uint32_t ctrl = (flags & SW_LOADONLY) ? 0u : (1u | ((flags & SW_ZERO) ? 2u : 0u) | ((uint32_t)(im->mod == 255 ? 15 : im->mod & 15) << 8));
     ctrl |= rd(R_BNN_CTRL) & 4u;  /* independent soft-demapper enable */
     wr(R_BNN_CTRL, ctrl);
     res->ctrl = ctrl;
@@ -533,6 +538,10 @@ static int exec_op(uint8_t code, uint8_t arg, const uint8_t *p, uint16_t len, ui
             int s = g_up.slot;
             g_up.slot = -1;
             if (img_parse(g_up.buf, g_up.total, &g_slots[s], err, sizeof err)) { logf_("upload slot %d: %s", s, err); return ST_IMG; }
+            if (check_board(g_slots[s].hw_min, err, sizeof err)) {
+                g_slots[s].valid = 0;
+                logf_("upload slot %d: %s", s, err); return ST_HW;
+            }
             logf_("slot %d: image %u bytes crc 0x%08x mod %u, %u rows, %u AUX", s, g_slots[s].size, g_slots[s].crc,
                   g_slots[s].mod, g_slots[s].nrows, g_slots[s].naux);
         }
@@ -573,6 +582,7 @@ static int exec_op(uint8_t code, uint8_t arg, const uint8_t *p, uint16_t len, ui
     case OP_IMG_VERIFY: {
         if (arg >= NSLOTS || len != 4) return ST_BADARG;
         if (!g_slots[arg].valid) return ST_IMG;
+        if (check_board(g_slots[arg].hw_min, err, sizeof err)) return ST_HW;
         if (rd(R_BNN_CTRL) & 1) return ST_HW;
         if (cap < 12) return ST_TOOBIG;
         uint64_t t0 = now_us();

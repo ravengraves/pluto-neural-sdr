@@ -19,7 +19,7 @@ from demapper import raw_llr
 
 PLUTO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(PLUTO / 'host'), str(PLUTO / 'sim/golden')]
-from bnn_dec_golden import CELL_THR, Network, tanh_rom
+from bnn_dec_golden import CELL_THR, Network
 from kbd_image import read_kbd, write_kbd
 
 MODES = [(False, False), (False, True), (True, False), (True, True)]
@@ -166,7 +166,7 @@ class Receiver(nn.Module):
         self.register_buffer('units', torch.tensor([[32.0], [32.0]]))
         self.w = nn.Parameter(torch.tensor(head['weights'], dtype=torch.float))
         self.b = nn.Parameter(torch.tensor(head['bias'], dtype=torch.float))
-        self.register_buffer('rom', torch.tensor(tanh_rom(), dtype=torch.float))
+        self.register_buffer('rom', torch.tensor(net.rom_for(self.mod), dtype=torch.float))
         axis = np.arange(-32768, 32768)
         eq = np.stack([axis, axis], axis=-1)[None]
         self.register_buffer(
@@ -259,6 +259,8 @@ def save_plane_metadata(candidate, source, metadata, seed):
         'finaliser',
     )
     sidecar = {key: metadata[key] for key in fields}
+    if 'plane_activation_abi' in metadata:
+        sidecar['plane_activation_abi'] = metadata['plane_activation_abi']
     sidecar.update(
         image=candidate.name,
         image_sha1=hashlib.sha1(candidate.read_bytes()).hexdigest(),

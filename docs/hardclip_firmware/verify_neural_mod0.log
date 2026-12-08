@@ -1,0 +1,11 @@
+make: Entering directory '/home/omni/code/pluto_hardclip_multicast_20261208/sim'
+mkdir -p vectors
+PY="/home/omni/venvs/kbnn/bin/python" MOD="0" BNN_IMAGE="nn/models/hardclip_multicast/joint_plane.kbd" DECODER_MODEL="nn/models/hardclip_multicast/mod0.json" bash run_link.sh
+- Verilator: cpu 0.252 s on 1 threads; alloced 249 MB
+link channel: 61376 tx samples (rms 6393) -> 63873 rx samples, SNR 22.0 dB, CFO 0.15 SC, delay 301, SCO 0.0 ppm
+equaliser constants: SIGMA2 423428 W_SCALE 40573
+- Verilator: cpu 0.837 s on 1 threads; alloced 249 MB
+noise estimate: 36 RX_NOISE updates (sim/build/tb_rx_link.out)
+link check: 40/40 payload segments received in order; missing []; 0 unmatched bytes in the RX output (3120 bytes total)
+PASS link_check
+make: Leaving directory '/home/omni/code/pluto_hardclip_multicast_20261208/sim'

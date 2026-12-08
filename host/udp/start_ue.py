@@ -7,7 +7,8 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from load_neural_llr import load_many
+from provision_neural import provision
+from kbd_image import DEFAULT_MODELS
 from pluto_ctl import bootstrap
 
 
@@ -19,7 +20,7 @@ def main():
     parser.add_argument('--rx-mask', type=lambda value: int(value, 0), default=1)
     parser.add_argument('--plane', choices=['on', 'off'], default='off')
     parser.add_argument('--decoder', choices=['on', 'off'], default='off')
-    parser.add_argument('--models', type=Path, default=HERE.parents[1]/'nn/models/bidirectional_waterfall')
+    parser.add_argument('--models', type=Path, default=DEFAULT_MODELS)
     parser.add_argument('--listen', default='127.0.0.1:6000')
     parser.add_argument('--forward', default='127.0.0.1:6001')
     parser.add_argument('--freq', type=float, default=906e6)
@@ -54,19 +55,12 @@ def main():
         if client.reg_get('MODE') or not client.reg_get('VERSION') & 64:
             raise RuntimeError('UE must be idle and support automatic frame profiles')
         if args.node_address and (client.reg_get('NODE_ADDRESS') >> 16 != 0x4d43
-                                  or not client.reg_get('LINK_CTRL_STATUS') & (1 << 13)):
-            raise RuntimeError('--node-address requires multicast firmware')
-        # Preload once so either stage can be enabled later on the running radio.
-        if args.plane == 'on' or client.reg_get('VERSION') & 0x80:
-            slot = client.ensure_image(str(args.models/'joint_plane.kbd'))
-            if slot != 3:
-                raise ValueError('UE requires a multi-modulation correction plane')
-            result = client.swap(slot, verify=True, rows=0)
-            if result['mismatches']:
-                raise RuntimeError('correction plane verification failed')
-            client.reg_set('BNN_CTRL', (result['ctrl'] & ~0xf00) | 0xf00)
-        if args.decoder == 'on' or client.reg_get('VERSION') & 0x80:
-            load_many(client, [json.loads((args.models/f'mod{m}.json').read_text()) for m in range(3)])
+                                  or not client.reg_get('LINK_CTRL_STATUS') & (1<<13)):
+            raise RuntimeError('--node-address requires aligned multicast firmware')
+
+        # Preload both once, with full readback; bridge selects enable bits.
+        if args.plane == 'on' or args.decoder == 'on' or client.reg_get('VERSION') & 0x80:
+            provision(client,args.models)
     finally:
         client.close()
     os.execv(str(bridge), [str(bridge), '--role','rover','--frame-profile','auto','--ip',args.ip,

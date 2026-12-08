@@ -19,7 +19,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pluto_regs import Pluto, BASE, REGS  # noqa: E402
-from kbd_image import read_kbd, hw_compat  # noqa: E402
+from kbd_image import read_kbd, hw_compat, HARDCLIP_MAJOR, DEFAULT_MODELS  # noqa: E402
 
 R_CTRL, R_ADDR, R_DATA, R_OP, R_STATUS = (BASE + 4 * REGS[k] for k in ("BNN_CTRL", "BNN_ADDR", "BNN_DATA", "BNN_OP", "BNN_STATUS"))
 STAGE, COMMIT, AUX = 0x4000, 0x4800, 0x1000
@@ -29,7 +29,8 @@ BNN_VERSION = 0x00050000      # feature spec v3 / multi-head wrapper (section 8)
 def check_version(p: Pluto, hdr: dict | None = None) -> int:
     """refuse an image the bitstream cannot run (kbd_image.hw_compat: same major, feature spec of the major, e.g. v4 on major 7)"""
     v = p.get("VERSION")
-    err = hw_compat(v, hdr, BNN_VERSION)
+    cap = p.get("PLANE_ACTIVATION") if v >> 16 == HARDCLIP_MAJOR else None
+    err = hw_compat(v, hdr, BNN_VERSION, cap)
     if err:
         raise SystemExit(err)
     return v
@@ -141,7 +142,7 @@ def main() -> None:
     args = ap.parse_args()
     p = Pluto(args.ip)
     if args.cmd in ("load", "verify") and not args.image:
-        raise SystemExit("image path required")
+        args.image = str(DEFAULT_MODELS / "joint_plane.kbd")
     if args.cmd == "load":
         hdr = load_image(p, args.image, args.verify)
         print(status(p))
@@ -152,7 +153,7 @@ def main() -> None:
         bad = verify_image(p, rows, aux, hdr["vw"], sample=0)
         sys.exit(1 if bad else 0)
     elif args.cmd == "enable":
-        check_version(p)
+        check_version(p, read_kbd(args.image)[0] if args.image else None)
         mod = args.mod
         if mod is None and args.image:
             mod = read_kbd(args.image)[0]["mod"]

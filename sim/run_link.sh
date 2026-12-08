@@ -18,7 +18,7 @@ fi
 REP_PHASE=${REP_PHASE:-0}
 IV="${SYS_CC:-iverilog} -g2005 -Wno-timescale -Wno-sensitivity-entire-array -I rtl/ofdm"; RUN=${SYS_RUN:-vvp}   # Verilator via the Makefile (SYS_CC / SYS_RUN)
 RTL_TX="rtl/crc/kbnn_crc.v rtl/ldpc/kbnn_ldpc_enc.v rtl/modem/kbnn_tx_framer.v rtl/ofdm/kbnn_gold_seq.v rtl/ofdm/kbnn_re_mask.v rtl/mod/kbnn_qam_map.v rtl/modem/kbnn_tx_grid.v rtl/fft/kbnn_fft_mem.v rtl/fft/kbnn_fft_shared.v rtl/ofdm/kbnn_cp_insert.v rtl/modem/kbnn_tx_top.v"
-RTL_RX="rtl/common/kbnn_recip.v rtl/common/kbnn_async_fifo.v rtl/crc/kbnn_crc.v rtl/ldpc/kbnn_ldpc_dec.v rtl/fft/kbnn_fft_mem.v rtl/fft/kbnn_fft_shared.v rtl/ofdm/kbnn_cp_remove.v rtl/ofdm/kbnn_gold_seq.v rtl/ofdm/kbnn_chan_eq.v rtl/sync/kbnn_cordic_atan.v rtl/sync/kbnn_nco_mixer.v rtl/sync/kbnn_sincos.v rtl/sync/kbnn_sc_sync.v rtl/mod/kbnn_llr_demap.v rtl/mod/kbnn_neural_llr.v rtl/ofdm/kbnn_re_mask.v rtl/modem/kbnn_rx_deframer.v rtl/xnor/kbnn_popcnt_pipe.v rtl/xnor/kbnn_dense_dot.v rtl/xnor/kbnn_thermo_enc.v rtl/xnor/kbnn_bnn_dense.v rtl/xnor/kbnn_bnn_dec.v rtl/modem/kbnn_rx_top.v"
+RTL_RX="rtl/common/kbnn_recip.v rtl/common/kbnn_async_fifo.v rtl/crc/kbnn_crc.v rtl/ldpc/kbnn_ldpc_dec.v rtl/fft/kbnn_fft_mem.v rtl/fft/kbnn_fft_shared.v rtl/ofdm/kbnn_cp_remove.v rtl/ofdm/kbnn_gold_seq.v rtl/ofdm/kbnn_chan_eq.v rtl/sync/kbnn_cordic_atan.v rtl/sync/kbnn_nco_mixer.v rtl/sync/kbnn_sincos.v rtl/sync/kbnn_sc_sync.v rtl/mod/kbnn_llr_demap.v rtl/mod/kbnn_neural_llr.v rtl/ofdm/kbnn_re_mask.v rtl/modem/kbnn_rx_deframer.v rtl/xnor/kbnn_popcnt_pipe.v rtl/xnor/kbnn_dense_dot.v rtl/xnor/kbnn_thermo_enc.v rtl/xnor/kbnn_bnn_dense.v rtl/xnor/kbnn_plane_activation.v rtl/xnor/kbnn_bnn_dec.v rtl/modem/kbnn_rx_top.v"
 mkdir -p sim/build
 # payload: enough bytes for the frames (data REs per frame * bits / E blocks * 78 bytes)
 NBYTES=$(( 78 * NSEG ))
@@ -40,7 +40,7 @@ S2=${SIGMA2_Q:-$S2}; WS=${WSCALE_Q:-$WS}
 echo "equaliser constants: SIGMA2 $S2 W_SCALE $WS"
 BNNDEF=""
 if [ -n "${BNN_IMAGE:-}" ]; then   # BNN symbol correction enabled with this .kbd image (loaded through the engine bus ports)
-  $PY sim/golden/bnn_dec_golden.py --image "$BNN_IMAGE" --eng sim/vectors/bnn_eng.hex >/dev/null
+  $PY sim/golden/bnn_dec_golden.py --image "$BNN_IMAGE" --activation hardclip --eng sim/vectors/bnn_eng.hex >/dev/null
   BNNDEF="-DTB_BNN"
 fi
 if [ -n "${DECODER_MODEL:-}" ]; then

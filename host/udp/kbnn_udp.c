@@ -260,7 +260,8 @@ static void *receive(void *unused) {
 
 static void setup_radio(void) {
     uint32_t version=rd(1);
-    if (rd(0)!=0x4b424e4e || (version>>16)!=7 || (version&0xe401)!=0xe401)
+    if (rd(0)!=0x4b424e4e || ((version>>16)!=7 && (version>>16)!=8) || (version&0xe401)!=0xe401 ||
+        ((version>>16)==8 && rd(61)!=0x48430421u))
         fatal("requires current TDD firmware with phase-scrambled repetition and AGC");
     if (n.profile_request==1 && !(version&0x40)) fatal("automatic frame profiles require feature 0x0040");
     n.live_profile=(version&0x80)!=0;

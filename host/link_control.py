@@ -88,7 +88,7 @@ class LinkControl:
         self.client = CtlClient(ip)
         try:
             version = self.client.reg_get('VERSION')
-            if version >> 16 != 7 or not version & 0x80:
+            if version >> 16 not in (7, 8) or not version & 0x80:
                 raise RuntimeError(f'firmware {version:#010x} lacks live profile control')
         except BaseException:
             self.client.close()

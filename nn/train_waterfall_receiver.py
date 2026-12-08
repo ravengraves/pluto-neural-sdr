@@ -13,6 +13,7 @@ from receiver import (
     save_plane_metadata, score, smooth_block_loss, write_kbd,
 )
 from simulation_data import sim_examples, generator
+from kbd_image import DEFAULT_MODELS
 
 
 def read(path):
@@ -25,7 +26,7 @@ def main():
         p.add_argument(arg, type=Path)
     p.add_argument('--historical', type=Path, help='optional second prepared physical campaign')
     p.add_argument('--simulation', type=Path, help='optional labelled simulation campaign')
-    p.add_argument('--initial', type=Path, default=PLUTO / 'nn/models/bidirectional_waterfall')
+    p.add_argument('--initial', type=Path, default=DEFAULT_MODELS)
     p.add_argument('--steps', type=int, default=64)
     p.add_argument('--seed', type=int, default=781225)
     args = p.parse_args()
@@ -62,7 +63,7 @@ def main():
     ref = args.initial
     plane = ref / 'joint_plane.kbd'
     hdr, trunk, aux = read_kbd(plane)
-    incumbent = Network(trunk, aux.copy())
+    incumbent = Network.from_header(hdr, trunk, aux.copy())
     meta = read(plane.with_suffix('.json'))
     decoder = FPGADecoder(6, 20).cuda()
     sim_plan = read(args.simulation / 'capture_plan.json') if args.simulation else []
@@ -128,8 +129,10 @@ def main():
     save_plane_metadata(candidate, plane, meta, args.seed)
     report['plane_sha256'] = digest(candidate)
     dump(args.out / 'selection.json', report)
-    _, rows_out, aux_out = read_kbd(candidate)
-    selected = Network(rows_out, aux_out)
+    files = sorted(args.out.iterdir())
+    (args.out/'SHA256SUMS').write_text(''.join(f'{digest(p)}  {p.name}\n' for p in files))
+    candidate_hdr, rows_out, aux_out = read_kbd(candidate)
+    selected = Network.from_header(candidate_hdr, rows_out, aux_out)
     for mod in range(3):
         test = dataset(args.campaign, labelled, proofs, mod, 'test', incumbent, meta['v3'])
         result = {}

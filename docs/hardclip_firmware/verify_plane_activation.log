@@ -1,0 +1,8 @@
+make: Entering directory '/home/omni/code/pluto_hardclip_multicast_20261208/sim'
+mkdir -p build/plane_activation
+/home/omni/venvs/kbnn/bin/python golden/plane_activation_vectors.py build/plane_activation
+/home/omni/code/pluto_hardclip_multicast_20261208/sim/tools/vl_compile.sh -o build/plane_activation/activation.vvp ../rtl/xnor/kbnn_plane_activation.v tb/tb_plane_activation.v
+cd build/plane_activation && /home/omni/code/pluto_hardclip_multicast_20261208/sim/tools/vl_run.sh -N activation.vvp > parity.log
+grep '^PASS' build/plane_activation/parity.log
+PASS: 11264 activation outputs (8 configs + 3 modulation shifts x 1024 addresses)
+make: Leaving directory '/home/omni/code/pluto_hardclip_multicast_20261208/sim'

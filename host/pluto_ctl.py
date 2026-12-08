@@ -26,7 +26,7 @@ import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from kbd_image import read_kbd, hw_compat  # noqa: E402
+from kbd_image import read_kbd, hw_compat, HARDCLIP_MAJOR, DEFAULT_MODELS  # noqa: E402
 
 BASE = 0x43C00000
 PAGE = 4096
@@ -233,7 +233,9 @@ class CtlClient:
     def ensure_image(self, path: str) -> int:
         """Upload the image to its modulation slot if needed; returns the slot. Refuses an image the bitstream cannot run
         (kbd_image.hw_compat: VERSION major / feature spec, e.g. only feature spec v4 on VERSION major 7)."""
-        err = hw_compat(self.reg_get("VERSION"), read_kbd(path)[0])
+        version = self.reg_get("VERSION")
+        cap = self.reg_get("PLANE_ACTIVATION") if version >> 16 == HARDCLIP_MAJOR else None
+        err = hw_compat(version, read_kbd(path)[0], plane_activation=cap)
         if err:
             raise SystemExit(f"{self.ip}: {path}: {err}")
         s = self.slot_for(path)
@@ -293,6 +295,13 @@ def bootstrap(ip: str, port: int = DEFAULT_PORT, images: list[str] | None = None
     if fill_slots:
         for img in images:
             s = c.slot_for(img)
+            version = c.reg_get("VERSION")
+            cap = c.reg_get("PLANE_ACTIVATION") if version >> 16 == HARDCLIP_MAJOR else None
+            err = hw_compat(version, read_kbd(img)[0], plane_activation=cap)
+            if err:
+                c.close()
+                p.c.close()
+                raise ValueError(err)
             up = c.upload_image(s, img)
             log(f"  slot {s}: {os.path.basename(img)} {'uploaded' if up else 'already loaded'}")
     p.c.close()
@@ -339,6 +348,7 @@ def main() -> None:
     elif a.cmd == "upload":
         print("uploaded" if c.upload_image(int(a.args[0]), a.args[1], force=True) else "unchanged")
     elif a.cmd in ("swap", "load"):
+        if not a.args: a.args = [str(DEFAULT_MODELS / "joint_plane.kbd")]
         t0 = time.perf_counter()
         slot = int(a.args[0]) if a.args[0].isdigit() else c.ensure_image(a.args[0])
         t1 = time.perf_counter()
@@ -346,6 +356,7 @@ def main() -> None:
         print(f"{a.cmd} slot {slot}: {r['writes']} writes, on-board {r['elapsed_us']} us ({r['mismatches']} mismatches), "
               f"BNN_CTRL 0x{r['ctrl']:08x}; host rtt {r['rtt_ms']:.2f} ms (+ {1e3 * (t1 - t0):.1f} ms slot check/upload)")
     elif a.cmd == "verify":
+        if not a.args: a.args = [str(DEFAULT_MODELS / "joint_plane.kbd")]
         slot = int(a.args[0]) if a.args[0].isdigit() else c.ensure_image(a.args[0])
         print(c.verify(slot, a.rows))
     elif a.cmd == "bench":

@@ -1,0 +1,84 @@
+"""Verify and provision a complete matching plane/soft-demapper bundle.
+
+Default is the hardclip multicast model. For historical major7/tanh
+hardware, explicitly select the matching legacy bundle with --models.
+Preloading leaves both independent receiver enables off.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+from kbd_image import DEFAULT_MODELS, HARDCLIP_ABI, HARDCLIP_MAJOR, hw_compat, read_kbd
+from load_neural_llr import check_program_activation, load_many
+from pluto_ctl import bootstrap
+
+REQUIRED = ['joint_plane.kbd', *(f'mod{m}.json' for m in range(3))]
+
+
+def checked_bundle(models: Path, version: int, capability: int):
+    """Check all bytes and both activation ABIs before any model write."""
+    models = Path(models)
+    hashes = {name: hashlib.sha256((models/name).read_bytes()).hexdigest() for name in REQUIRED}
+    manifest = models/'SHA256SUMS'
+    if manifest.exists():
+        expected = {}
+        for line in manifest.read_text().splitlines():
+            sha, name = line.split()
+            if name in expected or Path(name).name != name:
+                raise ValueError('invalid model checksum manifest')
+            expected[name] = sha
+        for name,sha in expected.items():
+            if hashlib.sha256((models/name).read_bytes()).hexdigest()!=sha:
+                raise ValueError(f'model bundle SHA256 mismatch: {name}')
+        if any(expected.get(name) != sha for name, sha in hashes.items()):
+            raise ValueError('model bundle SHA256 mismatch')
+    elif version >> 16 == HARDCLIP_MAJOR:
+        raise ValueError('hardclip model bundle requires SHA256SUMS')
+    hdr,_,_ = read_kbd(models/'joint_plane.kbd')
+    error = hw_compat(version, hdr, plane_activation=capability)
+    if error:
+        raise ValueError(error)
+    if hdr['mod'] != 255 or hdr['n_outputs'] != 128:
+        raise ValueError('expected the joint multi-modulation plane')
+    programs = [json.loads((models/f'mod{m}.json').read_text()) for m in range(3)]
+    if [p['mod'] for p in programs] != [0,1,2]:
+        raise ValueError('decoder program modulation mismatch')
+    for program in programs:
+        check_program_activation(program, version, capability)
+    return hdr, programs, hashes
+
+
+def provision(client, models=DEFAULT_MODELS):
+    ident, version, mode = client.reg_get_many([0,1,2])
+    if ident != 0x4B424E4E or mode:
+        raise ValueError('provision requires an idle kbnn modem')
+    capability = client.reg_get(61) if version >> 16 == HARDCLIP_MAJOR else 0
+    hdr,programs,hashes = checked_bundle(Path(models),version,capability)
+    # Verify full plane readback, not only a row sample.
+    slot=client.ensure_image(str(Path(models)/'joint_plane.kbd'))
+    if slot!=3:
+        raise RuntimeError('unexpected joint plane slot')
+    result=client.swap(slot,verify=True,rows=0,load_only=True)
+    if result['mismatches']:
+        raise RuntimeError('full plane readback mismatch')
+    load_many(client,programs) # verifies all 1024 packed rows per modulation
+    client.reg_set('BNN_CTRL',0xf00)
+    ctrl,status = client.reg_get_many(['BNN_CTRL','BNN_STATUS'])
+    if ctrl!=0xf00 or status & 0xf000 != 0xf000:
+        raise RuntimeError(f'provision readback mismatch ctrl={ctrl:#x} status={status:#x}')
+    return dict(version=f'0x{version:08x}', plane_activation=f'0x{capability:08x}',
+                model_sha256=hashes, plane_readback=result,
+                decoder_rows_verified=3072,ctrl=f'0x{ctrl:08x}',status=f'0x{status:08x}')
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--ip',required=True)
+    p.add_argument('--models',type=Path,default=DEFAULT_MODELS)
+    a=p.parse_args()
+    client=bootstrap(a.ip,images=[])
+    try:
+        print(json.dumps(provision(client,a.models),indent=2))
+    finally:
+        client.close()

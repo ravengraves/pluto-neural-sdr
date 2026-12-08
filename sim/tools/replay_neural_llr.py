@@ -35,7 +35,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--captures', type=Path, help='optional prepared physical campaign')
     ap.add_argument('work', type=Path)
-    ap.add_argument('--models', type=Path, default=PLUTO / 'nn/models/bidirectional_waterfall')
+    ap.add_argument('--models', type=Path, default=PLUTO / 'nn/models/hardclip_multicast')
     args = ap.parse_args()
     work = args.work.resolve()
     work.mkdir(parents=True, exist_ok=True)

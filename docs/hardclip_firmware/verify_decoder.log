@@ -1,0 +1,70 @@
+make: Entering directory '/home/omni/code/pluto_hardclip_multicast_20261208/sim'
+/home/omni/venvs/kbnn/bin/python tools/replay_neural_llr.py build/decoder
+%Warning-WIDTHTRUNC: /home/omni/code/pluto_hardclip_multicast_20261208/sim/tb/tb_neural_llr.v:29:28: Logical operator COND expects 1 bit on the Conditional Test, but Conditional Test's VARREF 'resident' generates 32 bits.
+                                                                                                   : ... note: In instance 'tb_neural_llr'
+   29 |             start=resident ? 'h7000+1024*m : 'h6000;
+      |                            ^
+                     ... For warning description see https://verilator.org/warn/WIDTHTRUNC?v=5.032
+                     ... Use "/* verilator lint_off WIDTHTRUNC */" and lint_on around source to disable this message.
+%Warning-WIDTHTRUNC: /home/omni/code/pluto_hardclip_multicast_20261208/sim/tb/tb_neural_llr.v:31:17: Operator TASKREF 'write_word' expects 16 bits on the Function Argument, but Function Argument's ADD generates 32 bits.
+                                                                                                   : ... note: In instance 'tb_neural_llr'
+   31 |                 write_word(start+i, image[1024*m+i]);
+      |                 ^~~~~~~~~~
+%Warning-WIDTHEXPAND: /home/omni/code/pluto_hardclip_multicast_20261208/sim/tb/tb_neural_llr.v:31:17: Operator TASKREF 'write_word' expects 32 bits on the Function Argument, but Function Argument's ARRAYSEL generates 18 bits.
+                                                                                                    : ... note: In instance 'tb_neural_llr'
+   31 |                 write_word(start+i, image[1024*m+i]);
+      |                 ^~~~~~~~~~
+%Warning-WIDTHTRUNC: /home/omni/code/pluto_hardclip_multicast_20261208/sim/tb/tb_neural_llr.v:40:28: Logical operator COND expects 1 bit on the Conditional Test, but Conditional Test's VARREF 'resident' generates 32 bits.
+                                                                                                   : ... note: In instance 'tb_neural_llr'
+   40 |             start=resident ? 'h7000+1024*m : 'h6000;
+      |                            ^
+%Warning-WIDTHTRUNC: /home/omni/code/pluto_hardclip_multicast_20261208/sim/tb/tb_neural_llr.v:42:21: Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's ADD generates 32 bits.
+                                                                                                   : ... note: In instance 'tb_neural_llr'
+   42 |                 addr=start+i; re=1; @(negedge clk);
+      |                     ^
+%Warning-WIDTHTRUNC: /home/omni/code/pluto_hardclip_multicast_20261208/sim/tb/tb_neural_llr.v:59:13: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'fp' generates 32 bits.
+                                                                                                   : ... note: In instance 'tb_neural_llr'
+   59 |         if (!fp) $fatal;
+      |             ^
+%Warning-WIDTHTRUNC: /home/omni/code/pluto_hardclip_multicast_20261208/sim/tb/tb_neural_llr.v:78:33: Operator TASKREF 'check_status' expects 4 bits on the Function Argument, but Function Argument's OR generates 32 bits.
+                                                                                                   : ... note: In instance 'tb_neural_llr'
+   78 |             load_slot(model,0); check_status(1|(model<<1));
+      |                                 ^~~~~~~~~~~~
+%Warning-UNSIGNED: /home/omni/code/pluto_hardclip_multicast_20261208/rtl/mod/kbnn_neural_llr.v:83:29: Comparison is constant due to unsigned arithmetic
+                                                                                                    : ... note: In instance 'tb_neural_llr.dut'
+   83 |         wire present = slot >= pair;
+      |                             ^~
+make[1]: Entering directory '/home/omni/code/pluto_hardclip_multicast_20261208/sim/build/decoder/obj_dir'
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated.o /usr/share/verilator/include/verilated.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated_timing.o /usr/share/verilator/include/verilated_timing.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated_threads.o /usr/share/verilator/include/verilated_threads.cpp
+python3 /usr/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vtb_neural_llr.cpp Vtb_neural_llr___024root__DepSet_h424f140f__0.cpp Vtb_neural_llr___024root__DepSet_hc96f508f__0.cpp Vtb_neural_llr__main.cpp Vtb_neural_llr___024root__Slow.cpp Vtb_neural_llr___024root__DepSet_h424f140f__0__Slow.cpp Vtb_neural_llr___024root__DepSet_hc96f508f__0__Slow.cpp Vtb_neural_llr__Syms.cpp > Vtb_neural_llr__ALL.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -c -o Vtb_neural_llr__ALL.o Vtb_neural_llr__ALL.cpp
+echo "" > Vtb_neural_llr__ALL.verilator_deplist.tmp
+g++    verilated.o verilated_timing.o verilated_threads.o Vtb_neural_llr__ALL.a    -pthread -lpthread -latomic   -o Vtb_neural_llr
+rm Vtb_neural_llr__ALL.verilator_deplist.tmp
+make[1]: Leaving directory '/home/omni/code/pluto_hardclip_multicast_20261208/sim/build/decoder/obj_dir'
+- V e r i l a t i o n   R e p o r t: Verilator 5.032 2025-01-01 rev (Debian 5.032-1+b2)
+- Verilator: Built from 0.042 MB sources in 3 modules, into 0.163 MB in 8 C++ files needing 0.000 MB
+- Verilator: Walltime 3.068 s (elab=0.001, cvt=0.008, bld=3.056); cpu 0.012 s on 1 threads; alloced 10.762 MB
+PASS neural_llr modulation=          0 resident=          0 tones=       3072
+- /home/omni/code/pluto_hardclip_multicast_20261208/sim/tb/tb_neural_llr.v:97: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01
+- Verilator: $finish at 52us; walltime 0.007 s; speed 6.813 ms/s
+- Verilator: cpu 0.008 s on 1 threads; alloced 249 MB
+PASS neural_llr modulation=          1 resident=          0 tones=       3072
+- /home/omni/code/pluto_hardclip_multicast_20261208/sim/tb/tb_neural_llr.v:97: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01
+- Verilator: $finish at 52us; walltime 0.009 s; speed 5.371 ms/s
+- Verilator: cpu 0.010 s on 1 threads; alloced 249 MB
+PASS neural_llr modulation=          2 resident=          0 tones=       3072
+- /home/omni/code/pluto_hardclip_multicast_20261208/sim/tb/tb_neural_llr.v:97: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01
+- Verilator: $finish at 52us; walltime 0.010 s; speed 5.242 ms/s
+- Verilator: cpu 0.010 s on 1 threads; alloced 249 MB
+PASS neural_llr modulation=          0 resident=          1 tones=       4096
+- /home/omni/code/pluto_hardclip_multicast_20261208/sim/tb/tb_neural_llr.v:97: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01
+- Verilator: $finish at 167us; walltime 0.011 s; speed 13.118 ms/s
+- Verilator: cpu 0.013 s on 1 threads; alloced 249 MB
+make: Leaving directory '/home/omni/code/pluto_hardclip_multicast_20261208/sim'

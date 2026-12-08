@@ -91,6 +91,8 @@ module tb_live_profile;
     integer i;
     initial begin
         repeat(8) @(negedge pclk); rst=0; aresetn=1;
+        expect_reg(1,-1,32'h0008ffff); expect_reg(61,-1,32'h48430421);
+        axi_wr(61*4,0); expect_reg(61,-1,32'h48430421);
         axi_wr(45*4,1); axi_wr(46*4,6);
         repeat(4) @(negedge clk);
         expect_reg(58,-1,1); expect_reg(59,-1,6); expect_reg(57,63,16);

@@ -18,7 +18,9 @@ import iio
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from load_neural_llr import load
+from load_neural_llr import load, check_program_activation
+from kbd_image import DEFAULT_MODELS, read_kbd, hw_compat, HARDCLIP_MAJOR
+from provision_neural import checked_bundle
 from pluto_ctl import CtlClient
 from pluto_modem_test import setup_bnn
 from pluto_regs import Pluto
@@ -44,6 +46,7 @@ REGS = [
     'RX_NOISE',
     'RX_SIG',
     'VERSION',
+    'PLANE_ACTIVATION',
 ]
 
 
@@ -93,7 +96,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--receiver', required=True, help='hub receiving measured uplink')
     ap.add_argument('--sender', required=True, help='rover transmitting measured uplink')
-    ap.add_argument('--model', required=True, type=Path)
+    ap.add_argument('--model', type=Path, help='explicit decoder program; default selected modulation of hardclip bundle')
+    ap.add_argument('--mod', type=int, choices=(0,1,2), default=1)
+    ap.add_argument('--models', type=Path, default=DEFAULT_MODELS)
     ap.add_argument('--plane', type=Path)
     ap.add_argument(
         '--mix-enables', action='store_true', help='counterbalance both independent model enables'
@@ -117,12 +122,25 @@ def main():
         or any(not -89.75 <= g <= 0 for g in [*args.gains, args.reference_gain])
     ):
         ap.error('invalid endpoints, duration or RF gain')
+    if args.model is None:
+        args.model = args.models / f'mod{args.mod}.json'
+    if args.mix_enables and args.plane is None:
+        args.plane = args.model.parent/'joint_plane.kbd'
     if args.mix_enables and (not args.plane or args.baseline_only):
         ap.error('--mix-enables requires a plane and a decoder')
     model = json.loads(args.model.read_text())
     args.out.mkdir(parents=True, exist_ok=False)
     clients = [CtlClient(ip) for ip in [args.receiver, args.sender]]
     before = [snapshot(c) for c in clients]
+    check_program_activation(model,before[0]['VERSION'],before[0].get('PLANE_ACTIVATION',0))
+    if before[0]['VERSION'] >> 16 == HARDCLIP_MAJOR:
+        if args.plane and args.plane.parent.resolve()!=args.model.parent.resolve():
+            raise ValueError('hardclip benchmark requires a paired model directory')
+        checked_bundle(args.model.parent,before[0]['VERSION'],before[0].get('PLANE_ACTIVATION',0))
+    if args.plane:
+        error=hw_compat(before[0]['VERSION'],read_kbd(args.plane)[0],
+                        plane_activation=before[0].get('PLANE_ACTIVATION',0))
+        if error:raise ValueError(error)
     if any(c.reg_get(2) for c in clients):
         raise RuntimeError('trial requires two idle modems')
     result = dict(

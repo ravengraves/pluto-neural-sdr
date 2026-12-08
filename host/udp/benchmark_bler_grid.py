@@ -116,7 +116,12 @@ def summarize(args):
     meta = args.out / 'sweep.json'
     config = json.loads(meta.read_text()) if meta.exists() else {}
     dense = config.get('snr_sweep', args.snr_sweep)
+    sys.path.insert(0, str(HERE.parent))
+    from kbd_image import read_kbd, HARDCLIP_ABI
+    plane_header, _, _ = read_kbd(args.models / 'joint_plane.kbd')
     plane_hash = hashlib.sha256((args.models / 'joint_plane.kbd').read_bytes()).hexdigest()
+    major = plane_header['hw_version_min'] >> 16
+    expected_version = (major << 16) | 0xffff
     for mod, gains in enumerate(sweep_gains(dense)):
         model_hash = hashlib.sha256((args.models / f'mod{mod}.json').read_bytes()).hexdigest()
         phases = {(gain, mode): [] for gain in gains for mode in MODES}
@@ -143,7 +148,7 @@ def summarize(args):
                         or p['packets_sent'] != 200 or p['payload_bytes'] != 256):
                     raise ValueError(f'Invalid phase in {path}')
                 for regs in (p['before'], p['after']):
-                    if (regs['VERSION'] != 0x7ffff or regs['MCS'] != 0x61400 + mod
+                    if (regs['VERSION'] != expected_version or (major == 8 and regs.get('PLANE_ACTIVATION') != HARDCLIP_ABI) or regs['MCS'] != 0x61400 + mod
                             or regs['BAND_CFG'] & 255 != 255 or regs['BNN_CTRL'] != 0xf00 + mode
                             or regs['TDD_STAT'] >> 31 != 1 or regs['BNN_STATUS'] >> 12 & 15 != 15):
                         raise ValueError(f'Unexpected modem register readback in {path}')
@@ -202,7 +207,7 @@ def main():
     p.add_argument('--sender', required=True)
     p.add_argument('--receiver', required=True)
     p.add_argument('--out', type=Path, required=True)
-    p.add_argument('--models', type=Path, default=HERE.parents[1] / 'nn/models/bidirectional_waterfall')
+    p.add_argument('--models', type=Path, default=HERE.parents[1] / 'nn/models/hardclip_multicast')
     p.add_argument('--seed', type=int, default=8500000)
     p.add_argument('--summarize-only', action='store_true', help='read existing trial JSON without radio access')
     p.add_argument('--snr-sweep', action='store_true', help='nine gains per modulation at 0.5 dB spacing')

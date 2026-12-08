@@ -1,6 +1,6 @@
 PY ?= python3
 MOD ?= 1
-MODEL_DIR ?= nn/models/bidirectional_waterfall
+MODEL_DIR ?= nn/models/hardclip_multicast
 export SYS_CC := $(abspath tools/vl_compile.sh)
 export SYS_RUN := $(abspath tools/vl_run.sh)
 .PHONY: link neural
@@ -67,6 +67,22 @@ tdd_multicast:
 	cd .. && $(SYS_RUN) -N sim/build/tb_multicast.vvp > sim/build/tb_multicast.log
 	grep '^PASS' build/tb_multicast.log
 	cd .. && $(PY) sim/golden/tdd_check.py --prefix sim/build/tdd_multicast --multicast --min 2
+
+
+# Full correction wrapper with signed I/Q parity against the integer golden.
+.PHONY: plane_wrapper
+plane_wrapper:
+	mkdir -p build vectors
+	$(SYS_CC) -o build/tb_bnn_dec.vvp ../rtl/xnor/kbnn_popcnt_pipe.v ../rtl/xnor/kbnn_dense_dot.v ../rtl/xnor/kbnn_thermo_enc.v ../rtl/xnor/kbnn_bnn_dense.v ../rtl/xnor/kbnn_plane_activation.v ../rtl/xnor/kbnn_bnn_dec.v tb/tb_bnn_dec.v
+	cd .. && for mod in 0 1 2; do $(PY) sim/golden/bnn_dec_golden.py --image "$(MODEL_DIR)/joint_plane.kbd" --activation hardclip --modulation $$mod --symbols 4 && $(SYS_RUN) -N sim/build/tb_bnn_dec.vvp > sim/build/plane_wrapper_mod$$mod.log && grep '^PASS' sim/build/plane_wrapper_mod$$mod.log || exit 1; done
+
+.PHONY: plane_activation
+plane_activation:
+	mkdir -p build/plane_activation
+	$(PY) golden/plane_activation_vectors.py build/plane_activation
+	$(SYS_CC) -o build/plane_activation/activation.vvp ../rtl/xnor/kbnn_plane_activation.v tb/tb_plane_activation.v
+	cd build/plane_activation && $(SYS_RUN) -N activation.vvp > parity.log
+	grep '^PASS' build/plane_activation/parity.log
 
 .PHONY: cell_align
 cell_align:

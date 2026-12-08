@@ -70,7 +70,7 @@
 //   pilot |H|^2 = RX_SIG * 2048 / 104 - sigma2, SNR = |H|^2 / sigma2 (host/pluto_modem_test.py calibrate_sigma2, --auto-sigma2)
 `timescale 1ns/1ps
 module kbnn_modem_top #(
-    parameter [31:0] VERSION = 32'h0007_FEFF,     // full builds read VERSION | 0x100 (MODEM_FULL flag); 0x0080 atomic profile and frame-boundary NN toggles, 0x0040 OTA bootstrap, 0x0020 resident per-modulation decoders, 0x0010 compiled neural demapper, 0x0001 phase-scrambled repetition, 0x0002 median CFO / applied-CFO readback, 0x0004 bounded tracking updates, 0x0008 DMA underflow-aware payload;
+    parameter [31:0] VERSION = 32'h0008_FEFF,     // full builds read VERSION | 0x100 (MODEM_FULL flag); 0x0080 atomic profile and frame-boundary NN toggles, 0x0040 OTA bootstrap, 0x0020 resident per-modulation decoders, 0x0010 compiled neural demapper, 0x0001 phase-scrambled repetition, 0x0002 median CFO / applied-CFO readback, 0x0004 bounded tracking updates, 0x0008 DMA underflow-aware payload;
                                                   // minor bits = features: 0x0200 burst tracking,
                                                   // 0x0400 repetition, 0x0800 per-slot RX scaling (SLOT_RX), 0x1000 TX chain off when idle,
                                                   // 0x2000 fixed paths (sync TS, comb4 / comb2, tracking, ENSM mode 1; docs/TDD.md section 11),
@@ -134,7 +134,7 @@ module kbnn_modem_top #(
     (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 s_axi RRESP" *)   output wire [1:0]  s_axi_rresp,
     (* X_INTERFACE_INFO = "xilinx.com:interface:aximm:1.0 s_axi RREADY" *)  input  wire        s_axi_rready
 );
-    localparam integer NREG = 61;                       // 0..31 control/status, 32 SLOT_RX, 33..35 AGC, 40..44 BNN, 45..46 TDD slot masks, 47..48 noise, 49..50 sync options/status, 51..52 TDD config / status, 53 RX MCS, 54 band / pilot pattern, 55 TDD timing, 56 uplink offset
+    localparam integer NREG = 62;                       // 0..31 control/status, 32 SLOT_RX, 33..35 AGC, 40..44 BNN, 45..46 TDD slot masks, 47..48 noise, 49..50 sync options/status, 51..52 TDD config / status, 53 RX MCS, 54 band / pilot pattern, 55 TDD timing, 56 uplink offset
     wire [NREG*32-1:0] wr_regs;
     wire [NREG-1:0]    wr_strobe;
     wire mask_busy;
@@ -689,6 +689,9 @@ module kbnn_modem_top #(
         rd_regs[58*32 +: 32] = txm;
         rd_regs[59*32 +: 32] = rxm;
         rd_regs[60*32 +: 32] = {16'h4d43, frame_source, wr_regs[60*32 +: 8]};
+        // Positive capability: HC, Q2.13 output shift 4, input shifts
+        // 2/1 (m1/m0), with m2 shift 0 implicit. Reserved on major7.
+        rd_regs[61*32 +: 32] = MODEM_FULL ? 32'h4843_0421 : 32'd0;
         rd_regs[56*32 +: 32] = ul_off;                                  // TDD_ULOFF (sample domain)
     end
 endmodule

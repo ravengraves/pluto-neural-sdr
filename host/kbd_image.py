@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import struct
+from pathlib import Path
 
 MAGIC = b"KBNNDENS"
 FORMAT_VERSION = 1
@@ -23,13 +24,30 @@ DEFAULTS = dict(format_version=FORMAT_VERSION, feature_spec_version=FEATURE_SPEC
 
 # VERSION major -> feature_spec_version its BNN wrapper implements (docs/BNN_DEC_INTERFACE.md sections 8 and 9): v1 on major 4,
 # v3 on 5 and 6, v4 (TDD pilot-pattern ages in f53 / f60..62) on 7
-FEATURE_SPEC_OF_MAJOR = {4: 1, 5: 3, 6: 3, 7: 4}
+FEATURE_SPEC_OF_MAJOR = {4: 1, 5: 3, 6: 3, 7: 4, 8: 4}
+HARDCLIP_MAJOR = 8
+HARDCLIP_ABI = 0x48430421
+HARDCLIP_VERSION_MIN = 0x00080000
+DEFAULT_MODELS = Path(__file__).resolve().parents[1] / 'nn/models/hardclip_multicast'
+LEGACY_MODELS = Path(__file__).resolve().parents[1] / 'nn/models/bidirectional_waterfall'
 
 
-def hw_compat(version: int, hdr: dict | None, need: int = 0x00050000) -> str | None:
+def activation_for_header(hdr):
+    """KBD major is an activation ABI, not merely a minimum clock/software version."""
+    major = (hdr['hw_version_min'] >> 16) & 255
+    if major not in FEATURE_SPEC_OF_MAJOR:
+        raise ValueError(f'unknown plane ABI major {major}')
+    return 'hardclip' if major == HARDCLIP_MAJOR else 'tanh'
+
+
+
+def hw_compat(version: int, hdr: dict | None, need: int = 0x00050000,
+              plane_activation: int | None = None) -> str | None:
     """None when a bitstream of `version` can run the image (hdr None: any image of the BNN path), else the reason. The image needs
     VERSION >= hw_version_min of the same major, and the major's feature spec (a v3 image on a v4 wrapper and vice versa is refused)."""
     major = (version >> 16) & 0xFF                          # VERSION 0x00MMmmpp (bit 8 = MODEM_FULL flag)
+    if major == HARDCLIP_MAJOR and plane_activation != HARDCLIP_ABI:
+        return f'bitstream VERSION 0x{version:08x} lacks exact hardclip plane signature 0x{HARDCLIP_ABI:08x}'
     if hdr is None:
         return None if version >= need else f"bitstream VERSION 0x{version:08x} has no BNN path of this kind (needs >= 0x{need:08x})"
     need = hdr["hw_version_min"]

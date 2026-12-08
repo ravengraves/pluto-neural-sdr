@@ -6,9 +6,19 @@ from pathlib import Path
 import sys
 
 from pluto_ctl import CtlClient
+from kbd_image import HARDCLIP_MAJOR, HARDCLIP_ABI, DEFAULT_MODELS
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'nn'))
 from neural_llr import pack_rows
+
+
+def check_program_activation(program, version, capability):
+    """Do not mix a paired legacy soft head with a hardclip receiver bundle."""
+    major = version >> 16
+    expected = HARDCLIP_ABI if major == HARDCLIP_MAJOR else 0
+    code = program.get('plane_activation_abi', 0)
+    if major not in (7, 8) or code != expected or (major == HARDCLIP_MAJOR and capability != HARDCLIP_ABI):
+        raise ValueError('decoder program plane activation ABI does not match the board')
 
 
 def load_many(client, programs):
@@ -18,8 +28,11 @@ def load_many(client, programs):
     if not mods or len(set(mods)) != len(mods):
         raise ValueError('expected one image per requested modulation')
     ident, version, mode, ctrl = client.reg_get_many([0, 1, 2, 40])
-    if ident != 0x4B424E4E or version >> 16 != 7 or not version & 0x10 or mode:
+    if ident != 0x4B424E4E or version >> 16 not in (7, 8) or not version & 0x10 or mode:
         raise ValueError('load requires an idle modem with the neural demapper feature')
+    capability = client.reg_get(61) if version >> 16 == HARDCLIP_MAJOR else None
+    for p in programs:
+        check_program_activation(p, version, capability)
     resident = bool(version & 0x20)
     if len(images) > 1 and not resident:
         raise ValueError('this firmware holds a single decoder program')
@@ -52,7 +65,7 @@ def load(client, program):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('model', type=Path, help='model JSON or directory containing mod0.json, mod1.json, mod2.json')
+    parser.add_argument('model', nargs='?', type=Path, default=DEFAULT_MODELS, help='model JSON or directory containing mod0.json, mod1.json, mod2.json')
     parser.add_argument('--ip', required=True)
     args = parser.parse_args()
     paths = [args.model / f'mod{m}.json' for m in range(3)] if args.model.is_dir() else [args.model]
@@ -61,6 +74,10 @@ if __name__ == '__main__':
         parser.error('expected mod0, mod1, mod2 in the corresponding model files')
     client = CtlClient(args.ip)
     try:
+        version=client.reg_get(1)
+        if version >> 16 == HARDCLIP_MAJOR:
+            from provision_neural import checked_bundle
+            checked_bundle(args.model if args.model.is_dir() else args.model.parent, version, client.reg_get(61))
         load_many(client, models)
     finally:
         client.close()

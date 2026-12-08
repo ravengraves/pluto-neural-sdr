@@ -34,7 +34,7 @@ MODEM_FULL_SOURCES = [
     "rtl/fft/kbnn_fft_mem.v", "rtl/fft/kbnn_fft_shared.v", "rtl/ofdm/kbnn_cp_insert.v", "rtl/modem/kbnn_tx_top.v",
     "rtl/ofdm/kbnn_cp_remove.v", "rtl/ofdm/kbnn_chan_eq.v", "rtl/sync/kbnn_cordic_atan.v", "rtl/sync/kbnn_nco_mixer.v",
     "rtl/sync/kbnn_sincos.v", "rtl/sync/kbnn_sc_sync.v", "rtl/mod/kbnn_llr_demap.v", "rtl/mod/kbnn_neural_llr.v", "rtl/modem/kbnn_rx_deframer.v",
-    "rtl/xnor/kbnn_popcnt_pipe.v", "rtl/xnor/kbnn_dense_dot.v", "rtl/xnor/kbnn_thermo_enc.v", "rtl/xnor/kbnn_bnn_dense.v", "rtl/xnor/kbnn_bnn_dec.v",
+    "rtl/xnor/kbnn_popcnt_pipe.v", "rtl/xnor/kbnn_dense_dot.v", "rtl/xnor/kbnn_thermo_enc.v", "rtl/xnor/kbnn_bnn_dense.v", "rtl/xnor/kbnn_plane_activation.v", "rtl/xnor/kbnn_bnn_dec.v",
     "rtl/modem/kbnn_rx_top.v", "rtl/modem/kbnn_modem_core.v", "rtl/modem/kbnn_tdd_ctl.v",
 ]
 

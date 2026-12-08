@@ -26,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "..", "host"))
 from bnn_golden import xnor_dot  # noqa: E402
-from kbd_image import read_kbd, write_kbd, s16  # noqa: E402
+from kbd_image import read_kbd, write_kbd, s16, activation_for_header  # noqa: E402
 from ofdm_golden import FrameParams  # noqa: E402
 
 VW, L, WDEPTH, XDEPTH = 256, 4, 1024, 2048
@@ -51,6 +51,15 @@ MOD_ALL = 255
 
 def tanh_rom() -> list[int]:
     return [int(math.floor(ROM_SCALE * math.tanh((i - 512) / 64.0) + 0.5)) for i in range(1024)]
+
+
+HARDCLIP_SHIFTS = (1, 2, 0)
+
+
+def hardclip_rom(mod: int) -> list[int]:
+    """Integer reference for ROM-free signed8 activation, Q2.13 output."""
+    s = HARDCLIP_SHIFTS[mod]
+    return [min(127, max(-128, y << s)) << 4 for y in range(-512, 512)]
 
 
 def sat16(v: int) -> int:
@@ -93,15 +102,27 @@ def program_aux() -> dict[int, int]:
 class Network:
     """Integer model of a v3 image: thermometer thresholds, trunk, three heads with 2-word affine."""
 
-    def __init__(self, rows: dict[int, int], aux: dict[int, int]):
+    def __init__(self, rows: dict[int, int], aux: dict[int, int], activation: str = 'tanh'):
+        # Default retains historical low-level API. Active training/golden
+        # entrypoints select the activation from the image's explicit ABI.
         self.rows, self.aux = rows, aux
-        self.rom = tanh_rom()
+        if activation not in ('hardclip', 'tanh'):
+            raise ValueError(f'unknown plane activation {activation}')
+        self.activation = activation
+        self.rom = tanh_rom() if activation == 'tanh' else None
+
         self.th = [[s16(rows.get(TH_ROWS + f, 0) >> (16 * k)) for k in range(L)] for f in range(NFEAT)]
         self.t1 = [s16(aux.get(T1_BASE + n, 0)) for n in range(H1)]
         self.t2 = [s16(aux.get(T2_BASE + n, 0)) for n in range(H2)]
         self.A = [[s16(aux.get(AFF_BASE + AFF_STRIDE * m + 2 * n, 0)) for n in range(NOUT)] for m in range(NHEAD)]
         self.B = [[s16(aux.get(AFF_BASE + AFF_STRIDE * m + 2 * n + 1, 0)) for n in range(NOUT)] for m in range(NHEAD)]
 
+    def rom_for(self, mod: int) -> list[int]:
+        return self.rom if self.activation == 'tanh' else hardclip_rom(mod)
+
+    @classmethod
+    def from_header(cls, hdr, rows, aux):
+        return cls(rows, aux, activation_for_header(hdr))
     def rowbits(self, base: int, nbits: int) -> int:
         v = 0
         for c in range((nbits + VW - 1) // VW):
@@ -136,10 +157,11 @@ class Network:
 
     def finalise(self, dots: list[int], mod: int) -> list[int]:
         out = []
+        rom = self.rom_for(mod)
         for n, dot in enumerate(dots):
             acc = dot * self.A[mod][n] + 64 * self.B[mod][n]
             y = max(-512, min(511, acc >> 12))
-            out.append(self.rom[y + 512])
+            out.append(rom[y + 512])
         return out
 
 
@@ -326,6 +348,9 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=5)
     ap.add_argument("--symbols", type=int, default=3)
     ap.add_argument("--image", default=None, help=".kbd image (feature spec v3) instead of a random multi-head one")
+    ap.add_argument("--activation", choices=("hardclip", "tanh"),
+                    help="default hardclip for random images; from KBD header when image supplied")
+    ap.add_argument("--modulation", type=int, choices=range(3),help="only generate symbol stimulus for this modulation")
     ap.add_argument("--zero", action="store_true", help="random image with zero affine constants (all deltas 0)")
     ap.add_argument("--ctrl-zero", action="store_true", help="set BNN_CTRL.zero_delta")
     ap.add_argument("--rom", default=None, help="write the tanh ROM hex file here and exit")
@@ -347,11 +372,15 @@ def main() -> None:
         print(f"image {args.image}: {hdr}")
         assert hdr["feature_spec_version"] == 4 and hdr["n_features"] == NFEAT and hdr["n_outputs"] == NOUT, "not a v4 image"
         mod = hdr["mod"]
+        activation = activation_for_header(hdr)
+        if args.activation and args.activation != activation:
+            ap.error(f"image requires {activation}, cannot override its activation ABI")
     else:
+        activation = args.activation or 'hardclip'
         rows, aux = rand_image(rnd, args.zero)
         mod = MOD_ALL
         if args.save_image:
-            write_kbd(args.save_image, dict(mod=mod, feature_spec_version=4, hw_version_min=0x00070000, n_features=NFEAT), rows, aux)
+            write_kbd(args.save_image, dict(mod=mod, feature_spec_version=4, hw_version_min=0x00080000 if activation=="hardclip" else 0x00070000, n_features=NFEAT), rows, aux)
             print(f"wrote {args.save_image}")
     if args.axi:
         with open(args.axi, "w") as fh:
@@ -366,11 +395,14 @@ def main() -> None:
         print(f"wrote {args.eng}")
     if args.axi or args.eng:
         return
-    net = Network(rows, aux)
+    net = Network(rows, aux, activation)
     sc = Script()
     sc.load_image(rows, aux)
     code = 0xF if mod == MOD_ALL else mod
     mods = [0, 1, 2] if mod == MOD_ALL else [mod]
+    if args.modulation is not None:
+        if args.modulation not in mods:ap.error("modulation incompatible with image")
+        mods = [args.modulation]
     ctrl = 1 | (2 if args.ctrl_zero else 0) | (code << 8)
     sc.op(0x10, mods[0], ctrl)
     fp = FrameParams(10, 72, USED, [1] * 5 + [0] * 5, rs=args.rs, ts=args.ts)
@@ -383,7 +415,7 @@ def main() -> None:
         rows2, aux2 = rand_image(random.Random(args.seed + 1000), False)
         sc.load_image(rows2, aux2)
         sc.op(0x10, mods[0], ctrl)
-        n_exp += gen_symbols(sc, Network(rows2, aux2), rnd, args.symbols, args.ctrl_zero, mods, fp=fp)
+        n_exp += gen_symbols(sc, Network(rows2, aux2, activation), rnd, args.symbols, args.ctrl_zero, mods, fp=fp)
     sc.op(0xFF)
     os.makedirs(args.out, exist_ok=True)
     path = os.path.join(args.out, "bnn_dec_prog.hex")
