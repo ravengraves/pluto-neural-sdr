@@ -30,6 +30,14 @@ tdd_profile:
 	grep '^PASS' build/tb_tdd_profile.log
 	cd .. && $(PY) sim/golden/tdd_check.py --prefix sim/build/tdd_profile --en 1,1,0
 
+.PHONY: deframer_energy
+deframer_energy:
+	mkdir -p build
+	$(PY) golden/deframer_energy_vectors.py build/deframer_energy.hex
+	$(SYS_CC) -I../rtl/ofdm -o build/tb_deframer_energy.vvp ../rtl/crc/kbnn_crc.v ../rtl/ldpc/kbnn_ldpc_dec.v ../rtl/modem/kbnn_rx_deframer.v tb/tb_deframer_energy.v
+	cd .. && $(SYS_RUN) -N sim/build/tb_deframer_energy.vvp > sim/build/tb_deframer_energy.log
+	grep '^PASS' build/tb_deframer_energy.log
+
 .PHONY: live_profile
 live_profile:
 	mkdir -p build

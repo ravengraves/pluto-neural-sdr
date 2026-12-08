@@ -183,6 +183,7 @@ module kbnn_rx_deframer #(
     localparam [2:0] D_IDLE = 3'd0, D_LOAD = 3'd1, D_RUN = 3'd2, D_CHECK = 3'd3, D_EMIT = 3'd4, D_START = 3'd5, D_CMP = 3'd6;
     reg [2:0] dstate;
     reg        rsel, rsel_q, dec_loaded;
+    reg        decoded_has_energy;  // travels with the decoder after the input buffer is released
     reg [1:0]  l_ph;                      // lane read phase
     reg [5:0]  lword;                     // 0..49 block word being loaded
     reg [SW_:0] lchunk;
@@ -243,7 +244,7 @@ module kbnn_rx_deframer #(
                         lane_raddr <= lane_raddr + 1'b1; l_ph <= 2'd1;                           // issue next h1
                         if (lchunk == S - 1) begin
                             lchunk <= 0;
-                            if (lword == 6'd49) begin dstate <= D_START; dec_loaded <= 1'b1; rsel_q <= rsel; rsel <= ~rsel; end
+                            if (lword == 6'd49) begin dstate <= D_START; dec_loaded <= 1'b1; rsel_q <= rsel; decoded_has_energy <= bnz[rsel]; rsel <= ~rsel; end
                             lword <= lword + 1'b1;
                         end else lchunk <= lchunk + 1'b1;
                     end else begin lane_raddr <= lane_raddr - 1'b1; l_ph <= 2'd3; end            // stall: re-read h1
@@ -273,7 +274,7 @@ module kbnn_rx_deframer #(
                 end
             end
             D_CMP: begin                                         // crc8 covers bytes 0..78 now
-                if (crc8 != crc_exp || !bnz[rsel_q] || !any_one) begin blocks_bad <= blocks_bad + 1'b1; dstate <= D_IDLE; end   // CRC fail, no LLR energy, or the all-zero codeword
+                if (crc8 != crc_exp || !decoded_has_energy || !any_one) begin blocks_bad <= blocks_bad + 1'b1; dstate <= D_IDLE; end   // CRC fail, no LLR energy, or the all-zero codeword
                 else if (hdr_byte != 8'h00) begin blocks_idle <= blocks_idle + 1'b1; dstate <= D_IDLE; g_ok <= 1'b1; end
                 else begin blocks_ok <= blocks_ok + 1'b1; dstate <= D_EMIT; ecnt <= 7'd1; g_ok <= 1'b1; end
             end
