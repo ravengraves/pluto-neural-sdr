@@ -9,6 +9,7 @@ import time
 
 from pluto_ctl import CtlClient
 from kbd_image import DEFAULT_MODELS
+from counter_delta import counter_delta
 
 ROOT = Path(__file__).resolve().parents[1]
 MODS = ('QPSK', '16-QAM', '64-QAM')
@@ -83,7 +84,7 @@ def measure_mode(board, item):
     before = [radio.get(k) for k in counters]
     start = time.monotonic()
     time.sleep(item['seconds'])
-    delta = {k: (radio.get(k) - v) & 0xffffffff for k, v in zip(counters, before)}
+    delta = {k: counter_delta(v,radio.get(k)) for k, v in zip(counters, before)}
     elapsed = time.monotonic() - start
     status = check()
     radio.set('MODE', 2)

@@ -70,7 +70,7 @@ def provision(client, models=DEFAULT_MODELS, *, enable_plane=False, enable_decod
     if ctrl!=requested or status & 0xf000 != 0xf000:
         raise RuntimeError(f'provision readback mismatch ctrl={ctrl:#x} status={status:#x}')
     return dict(version=f'0x{version:08x}', plane_activation=f'0x{capability:08x}',
-                model_sha256=hashes, plane_readback=result,
+                model_sha256=hashes, session_counters=bool(client.reg_get(39)&(1<<14)), plane_readback=result,
                 decoder_rows_verified=3072,ctrl=f'0x{ctrl:08x}',status=f'0x{status:08x}')
 
 
@@ -94,7 +94,7 @@ def verify_resident(client, models=DEFAULT_MODELS):
         if client.bus_read(0x7000+1024*mod,1024)!=want:
             raise RuntimeError(f'resident decoder {mod} readback mismatch')
     return dict(version=f'0x{version:08x}',plane_activation=f'0x{capability:08x}',
-                model_sha256=hashes,plane_readback=verification,decoder_rows_verified=3072,
+                model_sha256=hashes,session_counters=bool(client.reg_get(39)&(1<<14)),plane_readback=verification,decoder_rows_verified=3072,
                 ctrl=f'0x{ctrl:08x}',status=f'0x{status:08x}')
 
 

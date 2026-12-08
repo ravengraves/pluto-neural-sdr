@@ -21,6 +21,7 @@ sys.path.insert(0, str(HERE.parent))
 from load_neural_llr import load, check_program_activation
 from kbd_image import DEFAULT_MODELS, read_kbd, hw_compat, HARDCLIP_MAJOR
 from provision_neural import checked_bundle
+from counter_delta import counter_delta
 from pluto_ctl import CtlClient
 from pluto_modem_test import setup_bnn
 from pluto_regs import Pluto
@@ -47,6 +48,7 @@ REGS = [
     'RX_SIG',
     'VERSION',
     'PLANE_ACTIVATION',
+    'LINK_CTRL_STATUS',
 ]
 
 
@@ -294,7 +296,7 @@ def main():
                     if packet in expected:
                         seen.add(packet)
                 healthy()
-                delta = {k: (b[k] - a[k]) & 0xFFFFFFFF for k in REGS[:7]}
+                delta = {k: counter_delta(a[k],b[k]) for k in REGS[:7]}
                 total = delta['RX_OK'] + delta['RX_IDLE'] + delta['RX_BAD']
                 if not total:
                     raise RuntimeError('no observed blocks')

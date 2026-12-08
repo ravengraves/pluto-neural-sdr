@@ -66,7 +66,7 @@ def test_model_header_selects_exact_integer_activation():
 def test_provision_preserves_independent_disabled_defaults(monkeypatch):
     class Fake:
         def __init__(self):
-            self.regs={0:0x4B424E4E,1:0x8ffff,2:0,61:HARDCLIP_ABI,
+            self.regs={0:0x4B424E4E,1:0x8ffff,2:0,61:HARDCLIP_ABI,39:0x6000,
                        'BNN_CTRL':0x5,'BNN_STATUS':0xf000}
             self.writes=[]
         def reg_get(self,k):return self.regs[k]
@@ -80,10 +80,18 @@ def test_provision_preserves_independent_disabled_defaults(monkeypatch):
     monkeypatch.setattr('provision_neural.load_many',
                         lambda client,programs: client.writes.append(('decoders',[p['mod'] for p in programs])))
     result=provision(a)
-    assert a.regs['BNN_CTRL']==0xf00 and result['decoder_rows_verified']==3072
+    assert a.regs['BNN_CTRL']==0xf00 and result['decoder_rows_verified']==3072 and result['session_counters']
     assert a.writes==[('plane','joint_plane.kbd'),('decoders',[0,1,2]),('BNN_CTRL',0xf00)]
     active=Fake();provision(active,enable_plane=True,enable_decoder=True)
     assert active.regs['BNN_CTRL']==0xf05
     bad=Fake();bad.regs[61]=0
     with pytest.raises(ValueError):provision(bad)
     assert bad.writes==[]
+
+
+def test_counter_deltas_reject_reset_without_rejecting_wrap():
+    from counter_delta import counter_delta
+    assert counter_delta(70,90)==20
+    assert counter_delta(0xfffffff0,5)==21
+    with pytest.raises(ValueError,match='session reset'):
+        counter_delta(90000,5)
