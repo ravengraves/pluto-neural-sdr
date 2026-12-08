@@ -53,6 +53,9 @@ def main():
     try:
         if client.reg_get('MODE') or not client.reg_get('VERSION') & 64:
             raise RuntimeError('UE must be idle and support automatic frame profiles')
+        if args.node_address and (client.reg_get('NODE_ADDRESS') >> 16 != 0x4d43
+                                  or not client.reg_get('LINK_CTRL_STATUS') & (1 << 13)):
+            raise RuntimeError('--node-address requires multicast firmware')
         # Preload once so either stage can be enabled later on the running radio.
         if args.plane == 'on' or client.reg_get('VERSION') & 0x80:
             slot = client.ensure_image(str(args.models/'joint_plane.kbd'))

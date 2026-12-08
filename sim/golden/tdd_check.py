@@ -5,6 +5,7 @@ host/pluto_link_test.match_stream. TDD on one carrier: the nr (instance 0) recei
 only the nr's slot 0 (its RX mask; it hears the other ue on air, but its receiver is gated off there). PASS when every enabled
 nr / ue pair has at least --min segments both ways and no ue decodes the other ue."""
 import argparse
+import zlib
 
 SEG = 78
 
@@ -54,6 +55,17 @@ def main():
         if not en[i]:
             continue
         got = load_rx(f"{a.prefix}_rx{i}.txt", a.stage)
+        if a.multicast:
+            start = got.find(b"KUD2")
+            cells = [got[pos:pos+SEG] for pos in range(max(0, start), len(got)-SEG+1, SEG)]
+            for cell in cells:
+                sender = cell[72] - 16
+                if (cell[:4] != b"KUD2" or not 0 <= sender < 3 or sender == i
+                        or cell[73] != sender or zlib.crc32(cell[:74]) != int.from_bytes(cell[74:], "little")
+                        or cell not in tx[sender]):
+                    raise ValueError(f"receiver {i} spliced an addressed cell at a PHY block boundary")
+            if start < 0 or not cells:
+                raise ValueError(f"receiver {i} received no addressed cells")
         res = []
         for j in range(3):
             if j == i or not en[j]:

@@ -21,6 +21,7 @@ module kbnn_modem_core #(
     // configuration (static while enabled)
     input  wire               bootstrap, boot_ue, rx_bootstrap, rx_boot_ue, boot_lost, boot_tx_reset_p,
     input wire [7:0] tx_address,
+    input wire align_cells,
     input wire listen_peers,
     output wire [7:0] frame_source,
     input  wire [31:0]        tx_profile,
@@ -112,7 +113,7 @@ module kbnn_modem_core #(
 
     kbnn_tx_top #(.LOGN(LOGN), .CP(CP), .USED(USED), .NSYM_FRAME(NSYM_FRAME), .W(W), .PROG_FILE(PROG_FILE)) u_tx (
         .clk(clk), .rst(rst | ~tx_enable), .enable(tx_enable), .tx_run(tx_run), .tx_ready(tx_ready), .tx_adv(tx_adv), .mod(mod), .re_mask(tx_mask), .band(tx_band),
-        .bootstrap(bootstrap), .boot_ue(boot_ue), .boot_profile(tx_profile), .source(tx_address),
+        .bootstrap(bootstrap), .boot_ue(boot_ue), .boot_profile(tx_profile), .source(tx_address), .align_cells(align_cells),
         .rs(tx_rs), .e_blocks(e_blocks), .rep_l2(tx_rep),
         .byte_valid(byte_valid), .byte_data(byte_data), .byte_ready(byte_ready),
         .tx_valid(tx_valid), .tx_sym_start(tx_sym_start), .tx_re(tx_re), .tx_im(tx_im), .tx_underrun(tx_underrun),

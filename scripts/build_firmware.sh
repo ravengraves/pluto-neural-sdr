@@ -8,7 +8,11 @@ proj=third_party/adi-hdl/projects/pluto_kbnn_lean_full
 run="$proj/pluto_kbnn_lean_full.runs/impl_1"
 mkdir -p build
 python3 vivado/pluto_modem/gen_project.py --variant lean --full
-make -C "$proj"
+if ! make -C "$proj"; then
+    # ADI creates the routed checkpoint, then returns failure on negative slack.
+    grep -q '^ERROR: Timing Constraints NOT met!' "$proj/pluto_kbnn_lean_full_vivado.log" || exit 1
+    test -s "$run/system_top_routed.dcp"
+fi
 report="$run/system_top_timing_summary_routed.rpt"
 bit="$run/system_top.bit"
 if ! grep -q 'All user specified timing constraints are met' "$report"; then

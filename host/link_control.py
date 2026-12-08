@@ -103,7 +103,7 @@ class LinkControl:
     def status(self):
         status, active, peer_status, peer, ctrl, band, schedule, tx, rx, address = self.client.reg_get_many(
             ['LINK_CTRL_STATUS','ACTIVE_PROFILE','BOOT_STATUS','BOOT_PROFILE','BNN_CTRL','BAND_CFG','SLOT_CONTROL','ACTIVE_TX_MASK','ACTIVE_RX_MASK','NODE_ADDRESS'])
-        addressed = address >> 16 == 0x4d43
+        addressed = address >> 16 == 0x4d43 and bool(status & (1 << 13))
         role = ('fixed', 'nr', 'ue', 'standby')[(status >> 5) & 3]
         return dict(role=role, multicast_capable=addressed, node_address=address & 255 if addressed else None,
                     last_frame_source=((address >> 8) & 255 or None) if addressed else None,

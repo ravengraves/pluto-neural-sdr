@@ -28,6 +28,7 @@ module kbnn_tx_top #(
     input  wire               rs,              // RS density 0 comb4, 1 comb2 (kbnn_tx_grid, docs/TDD.md section 2)
     input  wire               bootstrap, boot_ue,
     input wire [7:0] source,
+    input wire align_cells,
     input  wire [31:0]        boot_profile,
     input  wire               tx_adv,          // DAC sample request (one output sample per tx_adv cycle)
     input  wire [1:0]         mod,
@@ -63,8 +64,13 @@ module kbnn_tx_top #(
     // ---------------------------------------------------------------- framer
     reg  frame_sync; wire [5:0] frame_sequence;
     wire word_req, word_valid, block_start; wire [63:0] word_data; wire [7:0] ring_bits;
+    wire payload_valid, payload_ready;
+    wire [7:0] payload_data;
+    kbnn_cell_align u_align(.clk(clk), .rst(rst), .enable(align_cells), .addressed(|source),
+        .in_valid(byte_valid), .in_data(byte_data), .in_ready(byte_ready),
+        .out_valid(payload_valid), .out_data(payload_data), .out_ready(payload_ready));
     kbnn_tx_framer #(.PROG_FILE(PROG_FILE)) u_fr (.clk(clk), .rst(rst), .enable(enable), .frame_sync(frame_sync), .bootstrap(bootstrap), .next_sequence(frame_sequence), .ring_bits(ring_bits), .e_blocks(e_blocks), .rep_l2(rep_l2),
-        .byte_valid(byte_valid), .byte_data(byte_data), .byte_ready(byte_ready),
+        .byte_valid(payload_valid), .byte_data(payload_data), .byte_ready(payload_ready),
         .word_req(word_req), .word_valid(word_valid), .word_data(word_data), .block_start(block_start),
         .blocks_sent(blocks_sent), .idle_blocks(idle_blocks));
     // ---------------------------------------------------------------- grid builder
@@ -133,5 +139,51 @@ module kbnn_tx_top #(
                 if (filled == 2'd1) started <= 1'b1;      // start streaming once two symbols are ready
             end
         end
+    end
+endmodule
+
+// The DMA stream can resume mid-cell after acquiring a profile or flushing a
+// prefetch word. Each UDP cell must start at the first byte of one 78-byte
+// LDPC payload so that switching RF senders never splices two cells together.
+// Search for a header, replay it under backpressure, then pass 74 bytes. A
+// stalled input stays stalled. Raw DMA is a combinational bypass.
+module kbnn_cell_align (
+    input wire clk, rst, enable, addressed,
+    input wire in_valid, input wire [7:0] in_data, output wire in_ready,
+    output wire out_valid, output wire [7:0] out_data, input wire out_ready
+);
+    localparam SEEK=2'd0, PREFIX=2'd1, BODY=2'd2;
+    reg [1:0] state, index;
+    reg [6:0] remaining;
+    reg [7:0] magic;
+    always @* case (index)
+        0: magic="K";
+        1: magic="U";
+        2: magic="D";
+        default: magic=addressed ? "2" : "1";
+    endcase
+    wire aligned = enable === 1'b1;
+    assign in_ready = !aligned ? out_ready : state==SEEK || (state==BODY && out_ready);
+    assign out_valid = !aligned ? in_valid : state==PREFIX || (state==BODY && in_valid);
+    assign out_data = aligned && state==PREFIX ? magic : in_data;
+    always @(posedge clk) begin
+        if (rst || !aligned) begin state<=SEEK; index<=0; remaining<=0; end
+        else case (state)
+            SEEK: if (in_valid) begin
+                if (in_data==magic) begin
+                    index<=index+1'b1;
+                    if (index==3) state<=PREFIX;
+                end else index<=in_data=="K" ? 1 : 0;
+            end
+            PREFIX: if (out_ready) begin
+                index<=index+1'b1;
+                if (index==3) begin state<=BODY; remaining<=74; end
+            end
+            BODY: if (in_valid && out_ready) begin
+                remaining<=remaining-1'b1;
+                if (remaining==1) state<=SEEK;
+            end
+            default: state<=SEEK;
+        endcase
     end
 endmodule

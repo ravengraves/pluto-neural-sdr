@@ -29,7 +29,7 @@ struct node {
     const char *ip,*uri,*role,*listen,*forward,*nn_path,*nn_mode;
     struct kbnn_reliability nn;
     struct kbnn_address address;
-    int tagged_rx;
+    int tagged_rx, align_cells;
     unsigned slots,txmask,rxmask,mod,repeat,tx_batch,rx_batch,kernel_buffers;
     int decoder_on,plane_on;
     int profile_request,frame_profile,follow_profile,live_profile;
@@ -175,7 +175,7 @@ static void cleanup(void) {
     atomic_store(&n.stop,1);
     if (n.configured && n.ctl>=0) {
         uint32_t v=0; reg_op(MODE,&v,1); reg_op(AGC_CFG,&v,1);
-        if (n.address.source) reg_op(NODE_ADDRESS,&v,1);
+        if (n.align_cells) reg_op(NODE_ADDRESS,&v,1);
     }
     if (n.tx_buf) iio_buffer_cancel(n.tx_buf);
     if (n.rx_buf) iio_buffer_cancel(n.rx_buf);
@@ -285,7 +285,8 @@ static void setup_radio(void) {
     n.squelch_gain_comp=(version&0x8000)!=0;
     if (rd(MODE)!=0) fatal("modem already active; stop its current owner before starting this node");
     uint32_t address_reg=rd(NODE_ADDRESS);
-    if (n.address.source && (!n.frame_profile || address_reg>>16!=0x4d43))
+    n.align_cells=address_reg>>16==0x4d43 && (rd(LINK_STATUS)&(1u<<13));
+    if (n.address.source && (!n.frame_profile || !n.align_cells))
         fatal("addressed multicast requires automatic profiles and multicast firmware");
     uint32_t ctrl=rd(BNN_CTRL);
     if(n.decoder_on) {
@@ -300,7 +301,7 @@ static void setup_radio(void) {
         fatal("swap a matching plane image before enabling it");
     n.configured=1; wr(MODE,0); wr(AGC_CFG,0);
     if (address_reg>>16==0x4d43) {
-        wr(NODE_ADDRESS,n.address.source);
+        wr(NODE_ADDRESS,(n.align_cells ? 0x100u : 0u) | n.address.source);
         if ((rd(NODE_ADDRESS)&255)!=n.address.source) fatal("node address readback mismatch");
     }
     wr(BNN_CTRL,(ctrl&~7u) | (n.plane_on?(ctrl&3u):0u) | (n.decoder_on?4u:0u));

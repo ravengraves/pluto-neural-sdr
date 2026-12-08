@@ -70,7 +70,7 @@ def main():
                   profile=vars(profile), commands=[], phases=[])
     with ExitStack() as stack:
         links = [stack.enter_context(LinkControl(ip)) for ip in ips]
-        if any(link.client.reg_get('MODE') or link.client.reg_get('NODE_ADDRESS') >> 16 != 0x4d43
+        if any(link.client.reg_get('MODE') or not link.status()['multicast_capable']
                for link in links):
             raise RuntimeError('all three radios must be idle and support addressed frames')
         source = stack.enter_context(socket.socket(socket.AF_INET, socket.SOCK_DGRAM))
@@ -80,6 +80,8 @@ def main():
             sink.bind(('127.0.0.1', port + 1))
             sink.setblocking(False)
             sinks.append(sink)
+
+        logs = {}
 
         def start(i, group=None, legacy=False):
             cmd = [str(HERE/'build/kbnn_udp'), '--role', 'hub' if i == 0 else 'rover',
@@ -94,7 +96,8 @@ def main():
             if group is not None:
                 cmd += ['--join-group', str(group)]
             report['commands'].append(cmd)
-            log = stack.enter_context((args.out/f'node{i}-{len(report["commands"])}.log').open('w'))
+            logs[i] = args.out/f'node{i}-{len(report["commands"])}.log'
+            log = stack.enter_context(logs[i].open('w'))
             proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
             stack.callback(stop, proc)
             def running():
@@ -149,7 +152,13 @@ def main():
                 duplicates = None  # The legacy helper counts unique raw payloads.
             else:
                 counts, duplicates, duration = measure(source, sinks, args.packets, seed)
+            filtered = None
+            if phase == 'ue1_broadcast_only':
+                counters = [int(field.split('=')[1]) for line in logs[1].read_text().splitlines()
+                            if line.startswith('STAT ') for field in line.split() if field.startswith('filtered_cells=')]
+                filtered = max(counters, default=0)
             report['phases'].append(dict(phase=phase, received_by_receiver_sender=counts,
+                                         ue1_group_filtered_cells=filtered,
                                          duplicates=duplicates, window_seconds=duration,
                                          payload_bits_per_second=[[round(n*128*8/duration, 1) for n in row]
                                                                   for row in counts],
@@ -157,6 +166,8 @@ def main():
                                          pids=[procs[i].pid for i in range(3)]))
             (args.out/'results.json').write_text(json.dumps(report, indent=2) + '\n')
             print(phase, counts, flush=True)
+            if filtered == 0:
+                raise RuntimeError('no CRC-valid group cells reached the UE1 host filter')
             if duplicates:
                 raise RuntimeError('a sent application datagram was delivered twice')
             for i, row in enumerate(counts):

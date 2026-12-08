@@ -250,8 +250,8 @@ module kbnn_modem_top #(
     wire auto_ue = auto_phy && role == 2;
     wire [31:0] peer_profile;
     wire [7:0] frame_source;
-    (* shreg_extract="no" *) reg [7:0] addr_s1, tx_address;
-    always @(posedge clk) begin addr_s1 <= wr_regs[60*32 +: 8]; tx_address <= addr_s1; end
+    (* shreg_extract="no" *) reg [8:0] addr_s1, tx_address;
+    always @(posedge clk) begin addr_s1 <= wr_regs[60*32 +: 9]; tx_address <= addr_s1; end
     wire [23:0] peer_status;
     wire sf_tick, tx_run;
     wire [31:0] tdd_stat;
@@ -462,7 +462,7 @@ module kbnn_modem_top #(
     wire agc_tick, agc_cur_rx, agc_nxt_rx, agc_free; wire [4:0] agc_cur_peer, agc_nxt_peer, agc_ev_peer;
     kbnn_tdd_ctl #(.SYM(SYM_SAMPLES), .NSYM_FRAME(14), .LAT(1)) u_tdd (
         .clk(clk), .rst(rst), .enable(modem_on && !reacquire), .role(role), .p_m1(auto_phy ? active_profile[31:27] : tcfg[6:2]), .gs(auto_phy ? active_profile[26:24] : tcfg[9:7]),
-        .multi_peer(|tx_address), .mask_wait(mask_wait), .mask_boundary(mask_boundary),
+        .multi_peer(|tx_address[7:0]), .mask_wait(mask_wait), .mask_boundary(mask_boundary),
         .txmask((tx_hold || (auto_phy && profile_pending)) ? 32'd0 : txm), .rxmask(ue_guard ? 32'hffffffff : rxm), .superframe_tick(sf_tick),
         .ta(tcfg[31:20]), .lead(ttim[7:0]), .tail(ttim[15:8]), .rxtail(ttim[31:24]), .idle_tx(mode == 2'd3),
         .adv(dac_valid_i0), .rx_tick(adc_valid_i0), .rx_ev(rx_frame_start), .rx_since_start(rx_since_start),
@@ -528,7 +528,7 @@ module kbnn_modem_top #(
         kbnn_modem_core #(.LOGN(LOGN), .CP(CP), .USED(USED), .NSYM_FRAME(NSYM_FRAME), .LDPC_P(LDPC_P), .TW_DIR(TW_DIR),
                           .PROG_FILE(PROG_FILE), .EDGE_FILE(EDGE_FILE), .TANH_FILE(TANH_FILE)) u_core (
             .clk(clk), .rst(rst), .pclk(s_axi_aclk), .prst(prst | standby_p | !(r_mode_a == 2'd1 || r_mode_a == 2'd2)),
-            .tx_address(tx_address), .listen_peers(|wr_regs[60*32 +: 8]), .frame_source(frame_source),
+            .align_cells(tx_address[8]), .tx_address(tx_address[7:0]), .listen_peers(|wr_regs[60*32 +: 8]), .frame_source(frame_source),
             .bootstrap(auto_phy), .boot_ue(auto_ue), .rx_bootstrap(boot_rx_on), .rx_boot_ue(boot_rx_ue), .boot_lost(lost_sync[2]^lost_sync[1]), .boot_tx_reset_p(flush_sync[2]),
             .tx_profile(active_profile), .expected_profile(committed_axi), .peer_profile(peer_profile), .peer_status(peer_status), .neural_status(neural_status),
             .tx_enable(modem_on && !tx_hold), .tx_run(tx_run), .tx_ready(tx_ready), .rx_mute(det_mute), .rx_since_start(rx_since_start), .rx_locked(rx_locked), .rx_frame_start(rx_frame_start),
@@ -676,7 +676,7 @@ module kbnn_modem_top #(
         rd_regs[36*32 +: 32] = {8'd0,peer_status};
         rd_regs[37*32 +: 32] = submitted;
         rd_regs[38*32 +: 32] = committed_axi;
-        rd_regs[39*32 +: 32] = {19'd0,neural_status,1'b0,role_axi,submit_valid,submit_error,submit_busy};
+        rd_regs[39*32 +: 32] = {18'd0,1'b1,neural_status,1'b0,role_axi,submit_valid,submit_error,submit_busy};
         rd_regs[41*32 +: 32] = {16'd0, eng_addr};                       // BNN_ADDR: current (auto-incremented) address
         rd_regs[42*32 +: 32] = eng_rdata;                               // BNN_DATA: result of the last read request
         rd_regs[44*32 +: 32] = bnn_status;

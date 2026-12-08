@@ -157,7 +157,7 @@ module tb_tdd;
     always @(posedge clk) if (LIVE_SWITCH && svalid && txon[1] && (dac_i[31:16]!=0 || dac_q[31:16]!=0))
         ue_air_samples = ue_air_samples+1;
     initial for (k = 0; k < 3; k = k + 1) begin
-        bstart[k] = -1000000; nburst[k] = 0; blen_bad[k] = 0; last_nz[k] = -1000000; overlap[k] = 0; wi[k] = 0; up_d0[k] = 0; up_d1[k] = 0;
+        bstart[k] = -1000000; nburst[k] = 0; blen_bad[k] = 0; last_nz[k] = -1000000; overlap[k] = 0; wi[k] = MULTICAST ? 1+7*k : 0; up_d0[k] = 0; up_d1[k] = 0;
         adc_i[k] = 0; adc_q[k] = 0; for (m = 0; m < 3; m = m + 1) ph[k][m] = 0.0;
         ph_ok[k] = 0; ph_t0[k] = -1; ph_n[k] = 0;
     end
@@ -247,6 +247,14 @@ module tb_tdd;
         end
     end endgenerate
 
+    function [31:0] cell_crc_byte(input [31:0] old, input [7:0] data);
+        integer i; reg [31:0] c;
+        begin
+            c=old^data;
+            for (i=0;i<8;i=i+1) c=(c>>1)^(c[0] ? 32'hedb88320 : 0);
+            cell_crc_byte=c;
+        end
+    endfunction
     task axi_wr(input integer i, input [15:0] a, input [31:0] d); begin
         @(posedge pclk); awaddr <= a; wdata <= d; awvalid[i] <= 1; wvalid[i] <= 1;
         @(posedge pclk); while (awvalid[i] || wvalid[i]) @(posedge pclk);
@@ -320,6 +328,22 @@ module tb_tdd;
             for (g = 0; g < 3; g = g + 1) begin
                 lfsr = 32'h2545F491 ^ (32'h9E3779B9 * (g + 1));
                 for (b = 0; b < NBYTES; b = b + 1) begin lfsr = {lfsr[30:0], lfsr[31] ^ lfsr[21] ^ lfsr[1] ^ lfsr[0]}; vbytes[g][b] = lfsr[7:0]; end
+                if (MULTICAST) begin : cells
+                    integer j;
+                    reg [31:0] crc;
+                    for (b=0;b<NBYTES;b=b+78) begin
+                        vbytes[g][b]="K"; vbytes[g][b+1]="U"; vbytes[g][b+2]="D"; vbytes[g][b+3]="2";
+                        for (j=0;j<4;j=j+1) vbytes[g][b+4+j]=(b/78)>>(8*j);
+                        vbytes[g][b+8]=56; vbytes[g][b+9]=0; vbytes[g][b+10]=0; vbytes[g][b+11]=0;
+                        crc=32'hffffffff;
+                        for(j=16;j<72;j=j+1) crc=cell_crc_byte(crc,vbytes[g][b+j]);
+                        for(j=0;j<4;j=j+1) vbytes[g][b+12+j]=(~crc)>>(8*j);
+                        vbytes[g][b+72]=16+g; vbytes[g][b+73]=g;
+                        crc=32'hffffffff;
+                        for(j=0;j<74;j=j+1) crc=cell_crc_byte(crc,vbytes[g][b+j]);
+                        for(j=0;j<4;j=j+1) vbytes[g][b+74+j]=(~crc)>>(8*j);
+                    end
+                end
             end
         end
         begin : dump_payload
@@ -338,7 +362,7 @@ module tb_tdd;
         setup(0, 1, M0, 0, 0); setup(1, 2, M1, MULTICAST ? M0|M2 : 32'h1, TA1);
         if (EN2) setup(2, 2, M2, MULTICAST ? M0|M1 : 32'h1, TA2);
         if (MULTICAST) for (i=0; i<3; i=i+1) begin
-            axi_wr(i, 60*4, 16+i);
+            axi_wr(i, 60*4, 256+16+i);
             axi_rd(i, 60*4, v);
             if (v !== (32'h4d430000 | (16+i))) $fatal(1,"local node address %h",v);
         end

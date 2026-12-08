@@ -67,3 +67,9 @@ tdd_multicast:
 	cd .. && $(SYS_RUN) -N sim/build/tb_multicast.vvp > sim/build/tb_multicast.log
 	grep '^PASS' build/tb_multicast.log
 	cd .. && $(PY) sim/golden/tdd_check.py --prefix sim/build/tdd_multicast --multicast --min 2
+
+.PHONY: cell_align
+cell_align:
+	mkdir -p build
+	iverilog -g2012 -s tb_cell_align -o build/tb_cell_align.vvp ../rtl/modem/kbnn_tx_top.v tb/tb_cell_align.v
+	vvp -N build/tb_cell_align.vvp
