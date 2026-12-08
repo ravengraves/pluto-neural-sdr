@@ -26,29 +26,31 @@ The previous single-program neural image targets the XC7Z010-1. Slack values are
 
 ## Benchtop results
 
-On December 7, 2026, B transmitted to C on the approximately 2 m benchtop link with both radios running firmware `0x0007ffff`. Each cell gives mean hardware BLER (%) ± sample standard deviation (percentage points) across five runs. Each run exercised all four receiver modes with identical seeded payloads in counterbalanced order.
+Two benchtop radios approximately 2 m apart used fixed frame profiles on firmware `0x0007ffff`. A baseline-only scout and two four-mode calibration passes showed the BLER transition shifting over time. A wider five-gain sweep then used five fresh runs at every gain and all four receiver modes. For each modulation the three increasing gains minimizing squared deviations from 50%, 30% and 10% mean both-off BLER were selected from that sweep. Selection used only the both-off results and retained every run and receiver mode at each chosen gain. These descriptive operating points were selected using the same measurements reported here. The table reports measured BLER (%) as mean ± sample standard deviation (percentage points) over five runs at each setting.
 
-| Modulation | TX gain (dB) | Both off | Decoder only | Plane only | Both on |
-|---|---:|---:|---:|---:|---:|
-| QPSK | -40 | 99.573 ± 0.100 | 99.602 ± 0.042 | 99.581 ± 0.048 | 99.597 ± 0.106 |
-| QPSK | -39 | 99.584 ± 0.051 | 99.584 ± 0.055 | 99.635 ± 0.091 | 99.635 ± 0.084 |
-| QPSK | -38 | 99.588 ± 0.019 | 99.414 ± 0.260 | 99.584 ± 0.068 | 99.582 ± 0.098 |
-| 16-QAM | -34.5 | 99.622 ± 0.050 | 99.615 ± 0.049 | 99.606 ± 0.030 | 99.634 ± 0.049 |
-| 16-QAM | -33.5 | 99.612 ± 0.029 | 99.561 ± 0.032 | 99.577 ± 0.059 | 99.587 ± 0.032 |
-| 16-QAM | -32 | 99.556 ± 0.116 | 99.581 ± 0.086 | 99.535 ± 0.137 | 99.589 ± 0.025 |
-| 64-QAM | -29 | 99.617 ± 0.038 | 99.638 ± 0.029 | 99.621 ± 0.038 | 99.620 ± 0.033 |
-| 64-QAM | -26 | 81.283 ± 24.119 | 89.674 ± 13.610 | 78.864 ± 21.021 | 91.473 ± 12.069 |
-| 64-QAM | -24 | 39.494 ± 43.216 | 49.493 ± 46.637 | 40.542 ± 43.382 | 52.119 ± 48.114 |
+| Modulation | Power | TX gain (dB) | Both off | Decoder only | Plane only | Both on |
+|---|---|---:|---:|---:|---:|---:|
+| QPSK | low | -32 | 38.83 ± 36.51 | 17.84 ± 21.55 | 39.18 ± 37.52 | 24.68 ± 24.01 |
+| QPSK | medium | -31 | 19.83 ± 44.12 | 20.25 ± 43.76 | 20.04 ± 44.14 | 16.86 ± 36.59 |
+| QPSK | high | -30 | 15.99 ± 35.66 | 11.18 ± 24.98 | 15.70 ± 35.05 | 10.81 ± 24.15 |
+| 16-QAM | low | -27 | 47.80 ± 43.37 | 40.51 ± 43.44 | 46.30 ± 43.33 | 46.14 ± 42.82 |
+| 16-QAM | medium | -26 | 23.40 ± 36.88 | 23.76 ± 35.71 | 22.17 ± 34.60 | 19.91 ± 30.64 |
+| 16-QAM | high | -25 | 4.37 ± 8.50 | 2.09 ± 4.11 | 2.65 ± 4.95 | 2.79 ± 5.37 |
+| 64-QAM | low | -22.5 | 44.98 ± 37.27 | 58.23 ± 41.47 | 44.65 ± 37.78 | 63.39 ± 40.68 |
+| 64-QAM | medium | -21.5 | 32.84 ± 38.43 | 43.88 ± 32.46 | 49.85 ± 43.35 | 44.49 ± 42.96 |
+| 64-QAM | high | -20.5 | 8.19 ± 8.76 | 12.40 ± 19.26 | 8.08 ± 12.61 | 19.93 ± 24.17 |
 
-The fixed frame profile preserved the previous test settings: 906 MHz, full band (4.68 MHz), e20, six LDPC iterations, one transmission per block and a 1:7 downlink/uplink schedule. Each two-second phase offered 200 randomized 256-byte UDP payloads. BLER is RX_BAD / (RX_OK + RX_IDLE + RX_BAD), including background traffic. The 180 phases delivered 1,755 of 36,000 offered datagrams and recorded 0 RX overruns. The RF channel was measured in separate sessions on the two images, so their difference includes changes in link conditions. [Per-run BLER, delivery and goodput](docs/results.csv)
+With both stages enabled, mean BLER was lower at all three selected QPSK and 16-QAM settings and higher at all three 64-QAM settings. Run-to-run variation was large. The paired modes shared transmitted payloads and used successive on-air windows. [Full gain sweep](docs/neural_llr/frame_profile/bler_all_grid_gains.csv) · [Earlier four-mode comparison](docs/neural_llr/frame_profile/README.md#bnn-off-versus-on-at-the-strongest-settings-of-the-first-calibration-pass)
 
-In the original gain sweep, QPSK and 16-QAM each delivered 0/12,000 UDP datagrams. In a separate QPSK control at −18 dB, each of the four enable combinations delivered 200/200 datagrams. Across those four control phases the receiver recorded zero bad blocks in 36,136 observed blocks. The control is excluded from the five-run statistics.
+B transmitted to C at 906 MHz with e20, six LDPC iterations, full band, one transmission per block and a 1:7 downlink/uplink schedule. At each gain the four receiver modes shared a seeded payload sequence and ran in counterbalanced order. Hardware BLER counts RX_BAD / (RX_BAD + RX_OK + RX_IDLE), including background traffic. Each phase offered 200 randomized 256-byte datagrams in two seconds. The 180 selected phases delivered 21,582/36,000 verified datagrams and recorded 0 RX overruns. [Five-run results](docs/results.csv) · [Scout and original-gain comparison](docs/neural_llr/frame_profile/README.md#bler-sweep-at-calibrated-gains)
 
 In bidirectional held-out replay, the selected model pair made 12,231 errors in 32,105 codewords (38.10%), versus 12,818 (39.93%) with the previous pair. On 64-QAM the selected pair measured 47.85% versus 45.29% with both stages off. These recordings cover a broader signal-to-noise range than the on-air table. [Held-out results by capture](docs/waterfall_heldout_bler.csv)
 
 ## Release verification
 
-Vivado 2025.2 rebuilt the design from the vendored sources and met all routed timing constraints. The configuration stream from its FPGA synchronization word onward matched the benchtop-tested image byte-for-byte (SHA-256 `dc8671628f4fc184fb4eff79b15d3bc84636c618380a3d9869bf84472c21a13b`). The complete rebuilt firmware passed a checksummed RAM upload to a Rev.C radio. The packaged firmware SHA-256 is `4e2a048393e2f6bdb98c8d9eaff5626271548cc2d6bdf0ca4f5c68debc14cae1`.
+The current frame-profile firmware has SHA-256 `3baa292cb4c1228225b38ab2640e1c03276d37fef47f90af518e650a8df1107e`. Routed setup and hold slack were +0.097 ns and +0.014 ns. [Timing, utilization and on-air qualification](docs/neural_llr/frame_profile/README.md#hardware-qualification)
+
+For the earlier single-program image, Vivado 2025.2 rebuilt the design from the vendored sources and met all routed timing constraints. The configuration stream from its FPGA synchronization word onward matched the benchtop-tested image byte-for-byte (SHA-256 `dc8671628f4fc184fb4eff79b15d3bc84636c618380a3d9869bf84472c21a13b`). The complete rebuilt firmware passed a checksummed RAM upload to a Rev.C radio. The packaged firmware SHA-256 is `4e2a048393e2f6bdb98c8d9eaff5626271548cc2d6bdf0ca4f5c68debc14cae1`.
 
 Full training reproduced the selected plane, its metadata, and the three decoder JSON files byte-for-byte. The neural Verilator link delivered all 40 expected payload segments in order for each of QPSK, 16-QAM and 64-QAM. The classical 16-QAM link also delivered 40/40. The decoder test checked every table address for all three modulations. A separate end-to-end check recorded 18 fresh captures across both directions and all three modulations at a single TX gain. All 18 produced labelled codewords. A four-step training run selected checkpoints on validation BLER and evaluated them on held-out recordings. The five-run table above uses the full-campaign model.
 
@@ -75,7 +77,8 @@ Run these commands from the checkout root. The host and training environments ca
 | Record a labelled campaign | `PLUTO_CTL=udp .venv/bin/python host/record_bler_campaign.py --a-ip "$TX_IP" --b-ip "$RX_IP" --powers=-24,-28,-32 --sessions 2 --data "$DATA"` | Alternates TX/RX. Each gain and modulation gets distinct train, validation and test seeds. Raw IQ and manifest stay in the chosen directory |
 | Prepare codewords | `python nn/prepare_bler_data.py --data "$DATA" --cfo-smoothing --warmup-frames 32 --allow-unlabelled` | Training environment. Verifies raw SHA-256, reconstructs labelled frames, stores caches and quality rejections |
 | Train and evaluate | `python nn/train_waterfall_receiver.py "$DATA" "$OUTPUT"` | Set OUTPUT to a fresh directory. CUDA PyTorch, NumPy and h5py. Selects on validation BLER before opening test data |
-| Benchmark on air | `.venv/bin/python host/udp/benchmark_neural_llr.py --sender "$TX_IP" --receiver "$RX_IP" --plane "$MODEL/joint_plane.kbd" --model "$MODEL/mod0.json" --mix-enables --gains -40 -39 -38 --cycles 5 --out "$TRIAL"` | Both radios idle, bridge built, MODEL a model directory, TRIAL a new output directory. Saves phase counts in JSON |
+| Reproduce the five-run BLER table | `.venv/bin/python host/udp/benchmark_bler_grid.py --sender "$TX_IP" --receiver "$RX_IP" --out "$TRIAL"` | Two idle, bootstrapped radios on the frame-profile image, UDP bridge built, fresh output directory. Writes raw trials, all_gains.csv and results.csv. Use --summarize-only with the saved directory to regenerate the CSVs offline |
+| Benchmark on air | `.venv/bin/python host/udp/benchmark_neural_llr.py --sender "$TX_IP" --receiver "$RX_IP" --plane "$MODEL/joint_plane.kbd" --model "$MODEL/mod0.json" --mix-enables --gains -32 -31 -30 --cycles 5 --out "$TRIAL"` | Both radios idle, bridge built, MODEL a model directory, TRIAL a new output directory. Saves phase counts in JSON |
 | Measure three-radio 64-QAM throughput | `.venv/bin/python host/udp/benchmark_tdma64.py --nr "$NR_IP" --ue1 "$UE1_IP" --ue2 "$UE2_IP" --eblk 12 --payload 512 --loads 1.5 9 --seconds 15 --out "$TRIAL"` | Three idle radios, bridge built, fresh trial directory. Saves per-path goodput, UDP loss and FPGA counters |
 
 Capture uses fabric AGC by default. Pass `--fixed-rx-gain 48` for a fixed 48 dB analog receiver gain in both directions.

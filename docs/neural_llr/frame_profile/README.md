@@ -184,7 +184,7 @@ On December 7, 2026, B transmitted to C on the approximately 2 m benchtop link w
 | 64-QAM | -26 | 81.283 ± 24.119 | 89.674 ± 13.610 | 78.864 ± 21.021 | 91.473 ± 12.069 |
 | 64-QAM | -24 | 39.494 ± 43.216 | 49.493 ± 46.637 | 40.542 ± 43.382 | 52.119 ± 48.114 |
 
-The fixed frame profile preserved the previous test settings: 906 MHz, full band (4.68 MHz), e20, six LDPC iterations, one transmission per block and a 1:7 downlink/uplink schedule. Each two-second phase offered 200 randomized 256-byte UDP payloads. BLER is RX_BAD / (RX_OK + RX_IDLE + RX_BAD), including background traffic. The 180 phases delivered 1,755 of 36,000 offered datagrams and recorded 0 RX overruns. The RF channel was measured in separate sessions on the two images, so their difference includes changes in link conditions. [Per-run BLER, pooled block counts, UDP delivery and goodput](../../results.csv) · [Earlier firmware measurements](results_0007ff1f.csv)
+The fixed frame profile preserved the previous test settings: 906 MHz, full band (4.68 MHz), e20, six LDPC iterations, one transmission per block and a 1:7 downlink/uplink schedule. Each two-second phase offered 200 randomized 256-byte UDP payloads. BLER is RX_BAD / (RX_OK + RX_IDLE + RX_BAD), including background traffic. The 180 phases delivered 1,755 of 36,000 offered datagrams and recorded 0 RX overruns. The RF channel was measured in separate sessions on the two images, so their difference includes changes in link conditions. [Per-run BLER, pooled block counts, UDP delivery and goodput](results_0007ffff_original_gains.csv) · [Earlier firmware measurements](results_0007ff1f.csv)
 
 In the original gain sweep, QPSK and 16-QAM each delivered 0/12,000 UDP datagrams. In a separate QPSK control at −18 dB, each of the four enable combinations delivered 200/200 datagrams. Across those four control phases the receiver recorded zero bad blocks in 36,136 observed blocks. The control is excluded from the five-run statistics.
 
@@ -268,3 +268,42 @@ Five fresh pairs used the equal two-frame allocation on firmware `0x0007ffff`. E
 | On | 3.50 ± 0.07 | 3.95 ± 0.19 | 2.75 ± 1.20 | 10.20 ± 1.32 |
 
 Across the five pairs, the mean on-minus-off aggregate difference was -0.15 Mbit/s (sample SD 1.13). The on and off measurements occupied successive on-air windows. [Ten individual runs](tdma64_222_repeat.csv)
+
+## BNN off versus on at the strongest settings of the first calibration pass
+
+Over the approximately 2 m B → C link, each receiver mode ran five times at the same gain and coding profile. The table gives mean hardware BLER (%) ± sample standard deviation (percentage points). BNN on enables both the correction plane and the soft decoder. The four-mode experiment used a fixed 906 MHz profile, full band, e20, six LDPC iterations and R1.
+
+| Modulation | TX gain (dB) | Both off | Soft decoder only | Plane only | Full (both on) |
+|---|---:|---:|---:|---:|---:|
+| QPSK | -34 | 58.8 ± 37.3 | 54.3 ± 29.1 | 65.1 ± 29.9 | 62.7 ± 31.7 |
+| 16-QAM | -28.75 | 42.7 ± 21.3 | 39.6 ± 36.7 | 40.5 ± 33.7 | 42.5 ± 17.6 |
+| 64-QAM | -23.25 | 29.8 ± 30.8 | 47.4 ± 41.8 | 34.1 ± 39.1 | 46.4 ± 43.5 |
+
+[All first-pass gains, individual runs and pooled counts](bler_first_calibration_pass.csv)
+
+## BLER sweep at calibrated gains
+
+Two benchtop radios approximately 2 m apart used fixed frame profiles on firmware `0x0007ffff`. A baseline-only scout and two four-mode calibration passes showed the BLER transition shifting over time. A wider five-gain sweep then used five fresh runs at every gain and all four receiver modes. For each modulation the three increasing gains minimizing squared deviations from 50%, 30% and 10% mean both-off BLER were selected from that sweep. Selection used only the both-off results and retained every run and receiver mode at each chosen gain. These descriptive operating points were selected using the same measurements reported here. The table reports measured BLER (%) as mean ± sample standard deviation (percentage points) over five runs at each setting.
+
+| Modulation | Power | TX gain (dB) | Both off | Decoder only | Plane only | Both on |
+|---|---|---:|---:|---:|---:|---:|
+| QPSK | low | -32 | 38.83 ± 36.51 | 17.84 ± 21.55 | 39.18 ± 37.52 | 24.68 ± 24.01 |
+| QPSK | medium | -31 | 19.83 ± 44.12 | 20.25 ± 43.76 | 20.04 ± 44.14 | 16.86 ± 36.59 |
+| QPSK | high | -30 | 15.99 ± 35.66 | 11.18 ± 24.98 | 15.70 ± 35.05 | 10.81 ± 24.15 |
+| 16-QAM | low | -27 | 47.80 ± 43.37 | 40.51 ± 43.44 | 46.30 ± 43.33 | 46.14 ± 42.82 |
+| 16-QAM | medium | -26 | 23.40 ± 36.88 | 23.76 ± 35.71 | 22.17 ± 34.60 | 19.91 ± 30.64 |
+| 16-QAM | high | -25 | 4.37 ± 8.50 | 2.09 ± 4.11 | 2.65 ± 4.95 | 2.79 ± 5.37 |
+| 64-QAM | low | -22.5 | 44.98 ± 37.27 | 58.23 ± 41.47 | 44.65 ± 37.78 | 63.39 ± 40.68 |
+| 64-QAM | medium | -21.5 | 32.84 ± 38.43 | 43.88 ± 32.46 | 49.85 ± 43.35 | 44.49 ± 42.96 |
+| 64-QAM | high | -20.5 | 8.19 ± 8.76 | 12.40 ± 19.26 | 8.08 ± 12.61 | 19.93 ± 24.17 |
+
+B transmitted to C at 906 MHz with e20, six LDPC iterations, full band, one transmission per block and a 1:7 downlink/uplink schedule. At each gain the four receiver modes shared a seeded payload sequence and ran in counterbalanced order. Hardware BLER counts RX_BAD / (RX_BAD + RX_OK + RX_IDLE), including background traffic. Each phase offered 200 randomized 256-byte datagrams in two seconds. The 180 selected phases delivered 21,582/36,000 verified datagrams and recorded 0 RX overruns. [Five-run results](../../results.csv) · [Baseline scout counts](baseline_scout.csv) · [First four-mode calibration pass](bler_first_calibration_pass.csv) · [Second calibration pass](bler_second_calibration_pass.csv) · [All five grid gains per modulation](bler_all_grid_gains.csv) · [Original-gain sweep on this image](results_0007ffff_original_gains.csv)
+
+Reproduce the complete five-gain measurement on two idle radios with the control service running and the UDP bridge built. Use a fresh output directory.
+
+```sh
+.venv/bin/python host/udp/benchmark_bler_grid.py \
+  --sender "$TX_IP" --receiver "$RX_IP" --out "$TRIAL"
+```
+
+To regenerate both CSVs from the saved trial JSON, run the same command with `--summarize-only`.

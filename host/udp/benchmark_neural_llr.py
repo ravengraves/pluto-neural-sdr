@@ -86,6 +86,8 @@ def main():
     ap.add_argument(
         '--baseline-only', action='store_true', help='power scouting using the classical demapper'
     )
+    ap.add_argument('--schedule-offset', type=int,
+                    help='rotate enable order by sorted gain index plus this run offset')
     ap.add_argument('--cycles', type=int, default=1, help='four-phase comparisons per gain')
     ap.add_argument('--seed', type=int, default=90713)
     args = ap.parse_args()
@@ -194,8 +196,11 @@ def main():
         for gi, gain in enumerate(args.gains):
             tx.attrs['hardwaregain'].value = str(gain)
             time.sleep(2)
+            schedule_index = gi if args.schedule_offset is None else (
+                sorted(args.gains).index(gain) + args.schedule_offset
+            )
             states = enable_schedule(
-                gi, args.cycles, bool(args.plane), args.baseline_only, args.mix_enables
+                schedule_index, args.cycles, bool(args.plane), args.baseline_only, args.mix_enables
             )
             for phase, enables in enumerate(states):
                 healthy()
