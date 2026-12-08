@@ -132,7 +132,7 @@ def extract(cap, out, max_frames=64, first_symbol=5, nr_only=False, fft_offset=3
                        seed=seed, real=1, rs=0, ts=1, band=255, generator='physical_tdd_dataset', truth='random_payload',
                        capture=str(cap), rx_shift=shift, sigma2=sigma, feature_spec='v4',extract_schema=6,cfo_seeded_from_readback=int(seeded_cfo),cfo_initial_q32=cfo_state or 0,
                        cfo_replay=('median3_bounded_1over8' if bounded_cfo else 'legacy_1over8') if cfo_smoothing else 'per_frame',warmup_frames=warmup_frames)
-        for key in ('feature_noise', 'feature_signal', 'reg_sigma2', 'reg_w_scale', 'session', 'split', 'run_id', 'rx_gain', 'tx_gain', 'lo', 'calibration_pairs_json'):
+        for key in ('feature_noise', 'feature_signal', 'reg_sigma2', 'reg_w_scale', 'session', 'split', 'run_id', 'rx_gain', 'tx_gain', 'lo', 'calibration_pairs_json', 'correction', 'live_decode_json'):
             if key in attrs:
                 h.attrs[key] = attrs[key]
         h.create_group('frames')

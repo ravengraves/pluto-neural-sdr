@@ -83,7 +83,8 @@ def prepare_one(job):
         temporary=cache.with_name(cache.stem+'.partial.npz')
         np.savez_compressed(temporary,cache_schema_version=cache_version,cfo_smoothing=int(options.get('cfo_smoothing',False)),warmup_frames=options.get('warmup_frames',0),raw=np.concatenate(raws).astype(np.int32),power=np.concatenate(powers).astype(np.int32),
                             target=np.asarray(info,np.uint8),feature=feature,nominal_wscale=nominal,sigma2=sigma,
-                            frame=np.asarray(frame_ids,np.int32),frame_mse=np.asarray(frame_mse),mod=mod,eblk=eblk,seed=seed,session=item['session'],split=item['split'])
+                            frame=np.asarray(frame_ids,np.int32),frame_mse=np.asarray(frame_mse),mod=mod,eblk=eblk,seed=seed,session=item['session'],split=item['split'],
+                            **({'correction':item['correction']} if 'correction' in item else {}))
         temporary.replace(cache)
     return item['id']
 
@@ -111,7 +112,7 @@ def verify_plan(plan):
         assert item['id'] not in ids;ids.add(item['id'])
         for seed in [item['seed'],item['seed']+1]:
             assert seed not in seeds,'payload seed crosses runs';seeds.add(seed)
-        key=(item['session'],item['mod'],item['tx_gain'])
+        key=(item['session'],item['mod'],item['tx_gain'],item.get('correction', 'off'))
         bins.setdefault(key,[]).append(item['split'])
     assert all(sorted(splits)==['test','train','val'] for splits in bins.values()),'splits not uniform within session/mod/power'
 

@@ -50,7 +50,7 @@ def session_radios(args, devices, ips):
         yield boards, boards[0]
 
 
-def main():
+def main(database=None):
     ap = argparse.ArgumentParser(description=__doc__)
     link.add_link_args(ap)
     ap.add_argument('--data', type=Path, required=True)
@@ -61,6 +61,8 @@ def main():
     ap.add_argument('--prefix', default='capture')
     ap.add_argument('--sessions', type=int, default=2)
     ap.add_argument('--seconds', type=float, default=.4)
+    if database:
+        database.add_options(ap)
     args, _, ips = link.parse_link_args(ap)
     if not re.fullmatch(r'[A-Za-z0-9_-]+', args.prefix):
         ap.error('prefix must be a plain file name')
@@ -68,8 +70,19 @@ def main():
         ap.error('labelled capture requires full band, comb4, positive duration and sessions')
     args.rx_shift = '4'
     args.data.mkdir(parents=True, exist_ok=True)
+    if database:
+        import fcntl
+        with (args.data / '.capture.lock').open('a') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            record(args, ips, ap, database)
+    else:
+        record(args, ips, ap, None)
+
+
+def record(args, ips, ap, database):
     (args.data/'raw').mkdir(exist_ok=True)
     rng = np.random.default_rng(args.seed)
+    conditions = database.conditions(args) if database else None
     plan = []
     for session in range(args.sessions):
         for mod in range(3):
@@ -77,21 +90,42 @@ def main():
             if len(pair) != 2 or len(set(pair)) != 2:
                 raise ValueError('--pair requires two distinct boards')
             nr, ue = pair if session % 2 == 0 else pair[::-1]
-            powers = [float(x) for x in args.powers.split(',')] if args.powers else {0: [-18, -35], 1: [-12, -26], 2: [-8, -20]}[mod]
-            items = [(split, gain) for gain in powers for split in ('train','val','test')]
+            if database:
+                items = conditions[mod].copy()
+            else:
+                powers = [float(x) for x in args.powers.split(',')] if args.powers else {0: [-18, -35], 1: [-12, -26], 2: [-8, -20]}[mod]
+                items = [(split, gain, {}) for gain in powers for split in ('train','val','test')]
             rng.shuffle(items)
-            for split, gain in items:
+            for split, gain, metadata in items:
                 plan.append(dict(id=f'{args.prefix}_{len(plan):03d}',session=session,split=split,mod=mod,eblk=20,nr=nr,ue=ue,
-                    tx_gain=gain,f=args.f,fixed_rx_gain=args.fixed_rx_gain,seed=int(rng.integers(10000000,1000000000)//4*4),seconds=args.seconds))
+                    tx_gain=gain,f=args.f,fixed_rx_gain=args.fixed_rx_gain,seed=int(rng.integers(10000000,1000000000)//4*4),seconds=args.seconds,**metadata))
     if len({p['seed'] for p in plan}) != len(plan):
         raise ValueError('payload seed collision; select a new campaign seed')
     plan_path=args.data/'capture_plan.json'
     if plan_path.exists() and json.loads(plan_path.read_text())!=plan:
         raise ValueError('capture plan differs from existing campaign; choose a new data directory')
-    plan_path.write_text(json.dumps(plan, indent=2)+'\n')
+    if not plan_path.exists():
+        tmp = plan_path.with_suffix('.tmp')
+        tmp.write_text(json.dumps(plan, indent=2)+'\n')
+        tmp.replace(plan_path)
+    if database and args.plan_only:
+        print(f'Planned {len(plan)} captures in {plan_path}')
+        return
     manifest_path = args.data/'capture_manifest.json'
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else []
     done = {x['id'] for x in manifest}
+    if database:
+        if len(done) != len(manifest):
+            raise ValueError('duplicate capture IDs in manifest')
+        planned = {item['id']: item for item in plan}
+        for entry in manifest:
+            item = planned.get(entry['id'])
+            if not item or any(entry.get(k) != v for k, v in item.items()):
+                raise ValueError('existing manifest differs from plan')
+            raw = args.data / 'raw' / (entry['id'] + '.h5')
+            if hashlib.sha256(raw.read_bytes()).hexdigest() != entry['sha256']:
+                raise ValueError(f'raw capture checksum mismatch: {raw}')
+    new_captures = 0
     for session in range(args.sessions):
         for mod in range(3):
             pending = [p for p in plan if p['session']==session and p['mod']==mod and p['id'] not in done]
@@ -110,6 +144,8 @@ def main():
                 ap.error('supply a distinct IP address for each participant')
             with session_radios(args, devices, ips) as (boards, nr):
                 rec = boards[1]
+                if database:
+                    database.provision(rec, args)
                 rec.sdr.rx_destroy_buffer()
                 rec.p.set('MODE',2)
                 for item in pending:
@@ -125,6 +161,7 @@ def main():
                             b.p.sh(f"echo {item['tx_gain']} > {sysd}/out_voltage0_hardwaregain")
                     time.sleep(2)
                     modem.calibrate_sigma2(rec.p, reads=24, npil=52)
+                    live = database.measure_mode(rec, item) if database else {}
                     pairs = modem.read_noise(rec.p, 64)
                     noise, signal = np.median(pairs,axis=0).astype(int).tolist()
                     regs = {k:rec.p.get(k) for k in ('VERSION','SIGMA2','W_SCALE','AGC_STAT','RX_LEVEL','RX_CFO','RX_CPE','TDD_STAT','RX_OK','RX_BAD','RX_FRAMES','MCS','RX_MCS','BAND_CFG','TDD_CFG','TDD_TXMASK','TDD_RXMASK','TDD_TIME','BNN_CTRL')}
@@ -148,13 +185,19 @@ def main():
                             frames_located=len(peaks),slot0_anchors=anchors,raw_rms=float(np.sqrt(np.mean(np.abs(raw)**2))),
                             feature_noise=noise,feature_signal=signal,calibration_pairs_json=json.dumps(pairs),
                             **{'reg_'+k.lower():v for k,v in regs.items()})
+                        if database:
+                            h.attrs['correction'] = item['correction']
+                            h.attrs['live_decode_json'] = json.dumps(live)
                         h.attrs['receiver_post_json'] = json.dumps({k:rec.p.get(k) for k in regs})
                     digest=hashlib.sha256(path.read_bytes()).hexdigest()
-                    manifest.append(dict(item,sha256=digest,contiguous=bool(contiguous),frames=len(peaks),anchors=anchors,feature_noise=noise,feature_signal=signal,registers=regs))
+                    manifest.append(dict(item,**({'live_decode': live} if database else {}),sha256=digest,contiguous=bool(contiguous),frames=len(peaks),anchors=anchors,feature_noise=noise,feature_signal=signal,registers=regs))
                     tmp = manifest_path.with_suffix('.tmp')
                     tmp.write_text(json.dumps(manifest,indent=2)+'\n')
                     tmp.replace(manifest_path)
                     print(f"CAPTURE {item['id']} session{session} {item['split']} mod{mod} gain{item['tx_gain']} frames{len(peaks)} noise{noise} signal{signal}",flush=True)
+                    new_captures += 1
+                    if database and new_captures == args.max_captures:
+                        return
 
 
 if __name__=='__main__':

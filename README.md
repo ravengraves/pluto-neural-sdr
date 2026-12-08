@@ -30,6 +30,8 @@ Two benchtop radios approximately 2 m apart used fixed frame profiles on firmwar
 
 ![On-air BLER by modulation, TX gain and receiver mode. The complete data table follows.](docs/neural_llr/frame_profile/bler_receiver_modes.svg)
 
+[Download results.csv](docs/results.csv)
+
 <details>
 <summary>View the numerical table</summary>
 
@@ -81,6 +83,7 @@ Run these commands from the checkout root. The host and training environments ca
 | Verify over-the-air profile inheritance | `make -C sim bootstrap_header tdd_profile PY=python3` | Tests damaged headers and decodes both peers' payloads with mismatched UE register defaults |
 | Run neural RTL link | `make -C sim neural MOD=2 PY="$(pwd)/.venv/bin/python"` | Uses the selected plane and matching soft decoder. MOD 0/1/2 selects QPSK/16-QAM/64-QAM |
 | Check every decoder RAM input | `make -C sim decoder PY=python3` | NumPy, h5py, Verilator 5; verifies neural, bypass and modulation-mismatch paths |
+| Record a randomized four-mode training database | `PLUTO_CTL=udp .venv/bin/python host/record_training_database.py --a-ip "$TX_IP" --b-ip "$RX_IP" --data "$DATA"` | Two idle, bootstrapped radios. Alternates TX direction. Writes raw IQ, payload seeds, correction readbacks and a SHA-256 manifest. Use --plan-only to preview or --max-captures N for a resumable batch |
 | Record a labelled campaign | `PLUTO_CTL=udp .venv/bin/python host/record_bler_campaign.py --a-ip "$TX_IP" --b-ip "$RX_IP" --powers=-24,-28,-32 --sessions 2 --data "$DATA"` | Alternates TX/RX. Each gain and modulation gets distinct train, validation and test seeds. Raw IQ and manifest stay in the chosen directory |
 | Prepare codewords | `python nn/prepare_bler_data.py --data "$DATA" --cfo-smoothing --warmup-frames 32 --allow-unlabelled` | Training environment. Verifies raw SHA-256, reconstructs labelled frames, stores caches and quality rejections |
 | Train and evaluate | `python nn/train_waterfall_receiver.py "$DATA" "$OUTPUT"` | Set OUTPUT to a fresh directory. CUDA PyTorch, NumPy and h5py. Selects on validation BLER before opening test data |
@@ -91,6 +94,14 @@ Run these commands from the checkout root. The host and training environments ca
 Capture uses fabric AGC by default. Pass `--fixed-rx-gain 48` for a fixed 48 dB analog receiver gain in both directions.
 
 Use an **absolute Python executable** or an activated virtual environment for the simulation commands (the Makefile changes directories). Install training dependencies with `python -m pip install -r requirements-training.txt` in a CUDA-capable Python environment. For the published training mix, pass `--initial nn/models/joint_neural_llr --historical "$HISTORY" --simulation "$SIM_DATA"` to the trainer. HISTORY is a second prepared physical campaign; SIM_DATA contains labelled simulation frames, block caches and a trajectory-split capture plan with at least 64 training trajectories per modulation. New campaigns can train using their own labelled recordings alone. Use the same code, data and seed to reproduce the shipped model. Raw radio data and generated caches are external inputs.
+
+### Training capture and pilot features
+
+The database recorder uses the measured TX gains in [results.csv](docs/results.csv) for each modulation. Its default plan spans two directions, three modulations, three gains and four receiver modes, with a separate randomized payload for each train, validation and test recording (216 captures). Set `--seed` to a new campaign seed when adding independent data. Use `--corrections off plane decoder full` to choose modes or `--powers=-30,-27,-24` to override the gain grid. Use the same arguments and data directory to resume. The receiver loads the specified plane and decoder programs; their hashes are in the capture plan.
+
+Each capture stores pre-correction ADC IQ. A separate immediately preceding live decode window records the applied enables, duration and RX_OK/RX_IDLE/RX_BAD counts for that payload and gain. Hardware counters describe that window. Offline extraction reconstructs codeword labels from the transmitted seed. The **Prepare codewords** and **Train and evaluate** commands above consume this database. Training replays correction modes on the same underlying IQ.
+
+The correction plane takes 26 complex pilot-derived channel estimates per frequency group, pilot-class ages, common phase drift and a reliability feature derived from pilot signal and residual energy. Individual complex pilot deltas are not supplied as separate inputs. The neural soft decoder uses the signed per-bit demapper metric, its bit position, the modulation, and a two-bit reliability bin derived from the tone weight. Pilot measurements influence the equalized symbols and weights upstream. [Correction plane RTL](rtl/xnor/kbnn_bnn_dec.v) · [Soft decoder inputs](nn/coded_inputs.py) · [Compiled soft decoder](nn/neural_llr.py)
 
 ### Load the selected pair
 
