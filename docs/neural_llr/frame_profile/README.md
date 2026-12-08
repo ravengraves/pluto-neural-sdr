@@ -327,4 +327,22 @@ The table below uses **only the ten new runs per condition**. Entries are mean B
 | 64-QAM | -21.5 | 1.54 ± 0.98 | 3.06 ± 2.47 | 1.65 ± 1.30 | 2.69 ± 1.90 | +1.15 (+0.33, +1.97) |
 | 64-QAM | -20.5 | 0.89 ± 2.02 | 0.13 ± 0.11 | 0.26 ± 0.18 | 0.19 ± 0.14 | -0.69 (-2.18, +0.79) |
 
-The append-only results file has one header. Counting data rows from one, rows 1–36 are the original gain-selection results, 37–72 are the first replication batch and 73–108 are the second. Each block uses the same modulation, power and mode order. Group by those keys and combine the individual `run1_bler_pct` through `run5_bler_pct` values to obtain 15-run statistics. The initial README figure describes rows 1–36. [All individual results](../../results.csv) · [Ten-run replication and combined 15-run statistics](bler_confidence.csv)
+### Extended fixed-gain replication
+
+The extended session added 21 complete repetitions per setting. The table combines these with the first ten fixed-gain repetitions (n = 31 per cell). The original five gain-selection runs are reported separately. Across 756 included two-second phases, the new session delivered 93,064 of 151,200 offered datagrams. The receiver counted 3,720,983 bad blocks among 14,076,199 observed blocks and 0 overruns. The radios were approximately 2 m apart at 906 MHz.
+
+| Modulation | TX gain (dB) | Both off | Decoder only | Plane only | Both on | Both on − off, pp (95% CI) |
+|---|---:|---:|---:|---:|---:|---:|
+| QPSK | -32 | 30.84 ± 29.20 | 27.78 ± 32.93 | 28.33 ± 30.80 | 24.44 ± 28.21 | -6.41 (-11.95, -0.86) |
+| QPSK | -31 | 5.00 ± 9.18 | 3.71 ± 8.79 | 5.05 ± 9.74 | 3.40 ± 7.29 | -1.60 (-2.85, -0.34) |
+| QPSK | -30 | 0.17 ± 0.54 | 0.03 ± 0.11 | 0.21 ± 0.63 | 0.08 ± 0.34 | -0.09 (-0.17, -0.01) |
+| 16-QAM | -27 | 32.78 ± 30.41 | 35.50 ± 31.86 | 34.36 ± 31.82 | 28.14 ± 28.27 | -4.64 (-10.20, +0.91) |
+| 16-QAM | -26 | 11.54 ± 20.74 | 14.11 ± 27.17 | 10.41 ± 19.80 | 10.63 ± 18.66 | -0.91 (-3.64, +1.82) |
+| 16-QAM | -25 | 1.95 ± 5.38 | 1.63 ± 4.51 | 2.72 ± 7.71 | 1.63 ± 4.64 | -0.32 (-1.62, +0.98) |
+| 64-QAM | -22.5 | 36.70 ± 28.68 | 54.49 ± 33.73 | 39.20 ± 29.60 | 53.18 ± 33.77 | +16.48 (+10.63, +22.34) |
+| 64-QAM | -21.5 | 19.64 ± 28.72 | 26.07 ± 31.85 | 19.89 ± 29.06 | 28.15 ± 32.00 | +8.51 (-1.54, +18.56) |
+| 64-QAM | -20.5 | 4.26 ± 10.16 | 8.23 ± 17.93 | 4.59 ± 10.75 | 8.67 ± 18.72 | +4.41 (+0.95, +7.87) |
+
+Entries are mean BLER (%) ± one sample standard deviation (percentage points). The final column gives the within-repetition difference and a nominal paired Student t interval with 30 degrees of freedom. Repetitions share one bench and successive RF windows, so these intervals describe within-bench variation.
+
+In the append-only CSV, data rows 1–36 are the gain-selection sweep, rows 37–108 are the first ten fixed-gain repeats, and subsequent rows are the extended session. Each batch has 36 rows in the same order. The `runs` column counts the populated per-run values in each row. The confidence CSV provides the original ten, the extended session alone, the combined fixed-gain repeats, and descriptive subsets including calibration. [All per-run BLER values](../../results.csv) · [Means, sample SDs and paired intervals](bler_confidence.csv)

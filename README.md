@@ -30,13 +30,15 @@ The previous single-program neural image targets the XC7Z010-1. Slack values are
 
 Two benchtop radios approximately 2 m apart ran ten fresh trials per setting after gain selection. Bars show mean block error rate (BLER). Whiskers show one sample standard deviation across trials, clipped at zero. Each power panel uses its own vertical scale. At low power, switching both neural stages on changed mean BLER from 6.11% to 1.38% for QPSK, from 10.46% to 6.60% for 16-QAM, and from 14.22% to 25.62% for 64-QAM. [Vector PDF](docs/neural_llr/frame_profile/bler_fixed_gain_replication.pdf) · [All runs (CSV)](docs/results.csv) · [Means, standard deviations and paired intervals](docs/neural_llr/frame_profile/bler_confidence.csv)
 
+The extended campaign reached **31 fixed-gain repetitions per setting** (21 additional repetitions). At low TX power, switching both stages on changed mean BLER from 30.84% to 24.44% for QPSK, from 32.78% to 28.14% for 16-QAM, and from 36.70% to 53.18% for 64-QAM. [Updated mean BLER, sample SD and paired intervals](docs/neural_llr/frame_profile/README.md#extended-fixed-gain-replication) · [Conference paper (PDF)](reports/conference/paper.pdf)
+
 **Original five-run gain-selection sweep**
 
 Two benchtop radios approximately 2 m apart used fixed frame profiles on firmware `0x0007ffff`. A baseline-only scout and two four-mode calibration passes showed the BLER transition shifting over time. A wider five-gain sweep then used five fresh runs at every gain and all four receiver modes. For each modulation the three increasing gains minimizing squared deviations from 50%, 30% and 10% mean both-off BLER were selected from that sweep. Selection used only the both-off results and retained every run and receiver mode at each chosen gain. These descriptive operating points were selected using the same measurements reported here. The table reports measured BLER (%) as mean ± sample standard deviation (percentage points) over five runs at each setting.
 
 ![On-air BLER by modulation, TX gain and receiver mode. The complete data table follows.](docs/neural_llr/frame_profile/bler_receiver_modes.svg)
 
-[Download results.csv](docs/results.csv) · [Ten additional fixed-gain runs and combined 15-run statistics](docs/neural_llr/frame_profile/README.md#fixed-gain-replication)
+[Download results.csv](docs/results.csv) · [Fixed-gain runs, standard deviations and paired intervals](docs/neural_llr/frame_profile/README.md#fixed-gain-replication)
 
 <details>
 <summary>View the numerical table</summary>
