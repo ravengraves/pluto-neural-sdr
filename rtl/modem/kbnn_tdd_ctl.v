@@ -69,7 +69,7 @@ module kbnn_tdd_ctl #(
     output wire        trk,                       // the current slot is tracked (detector pulses = measurements only)
     output wire [4:0]  peer,                      // CFO slot of kbnn_rx_top: nr the current slot (one ue each), ue 0 (the nr)
     output wire superframe_tick,
-    input wire mask_wait,
+    input wire mask_wait, multi_peer,
     output wire mask_boundary,
     output wire [31:0] stat,
     output reg  [31:0] ul_off,
@@ -94,8 +94,10 @@ module kbnn_tdd_ctl #(
     wire [5:0] lm1 = (slot == 5'd0) ? lm1_0 : lm1_n;
     wire       last_before = (ss == lm1);          // the symbol before a slot start
     wire [4:0] nslot = (slot == p_m1) ? 5'd0 : slot + 5'd1;
-    assign trk = run && enable && !cont && rxm[slot] && (is_nr ? ov[slot] : conf);
-    assign peer = is_nr ? slot : 5'd0;
+    wire multi_ue = is_ue && multi_peer === 1'b1;
+    wire table_slot = is_nr || (multi_ue && conf && slot!=0);
+    assign trk = run && enable && !cont && rxm[slot] && (table_slot ? ov[slot] : conf);
+    assign peer = is_nr || (multi_ue && conf) ? slot : 5'd0;
     // tracking correction: round(err / 4), at most 8 samples per measurement
     wire signed [11:0] tr_r = (tr_err + 12'sd2) >>> 2;
     wire signed [4:0]  tr_d = (tr_r > 12'sd8) ? 5'sd8 : (tr_r < -12'sd8) ? -5'sd8 : tr_r[4:0];
@@ -260,7 +262,7 @@ module kbnn_tdd_ctl #(
     reg signed [11:0] off_r [0:31]; reg [4:0] tmiss [0:31]; reg hit;
     wire [4:0]  acq_slot = st_nxt ? nslot : slot;
     wire signed [11:0] acq_off = st_late ? {1'b0, st_sub} : st_early[11:0];
-    wire        acq = is_nr && ev_q && rss_ok && ((st_late && st_sub < 11'd300) || ((st_nxt || st_back) && st_sub > SYM - 300)) &&
+    wire        acq = (is_nr || (multi_ue && conf && acq_slot!=0)) && ev_q && rss_ok && ((st_late && st_sub < 11'd300) || ((st_nxt || st_back) && st_sub > SYM - 300)) &&
                       !ov[acq_slot] && rxm[acq_slot];
     // the acquisition write is registered (timing: rx_since_start -> offset arithmetic -> LUTRAM missed by 32 ps in build 6)
     reg acq_q; reg [4:0] acq_slot_q; reg signed [11:0] acq_off_q;
@@ -268,9 +270,9 @@ module kbnn_tdd_ctl #(
     wire signed [11:0] off_cur = off_r[slot];
     wire signed [11:0] off_upd = off_cur + {{7{tr_d[4]}}, tr_d};
     always @(posedge clk) begin
-        if (rst || !enable || !is_nr) begin ov <= 32'd0; hit <= 1'b0; end
+        if (rst || !enable || !(is_nr || (multi_ue && conf))) begin ov <= 32'd0; hit <= 1'b0; end
         else begin
-            if (trk && tr_v) begin off_r[slot] <= off_upd; hit <= 1'b1; end
+            if (table_slot && trk && tr_v) begin off_r[slot] <= off_upd; hit <= 1'b1; end
             else if (acq_q) begin off_r[acq_slot_q] <= acq_off_q; ov[acq_slot_q] <= 1'b1; hit <= 1'b1; end
             if (adv && sym_end && last_before) begin                        // end of the current slot
                 tmiss[slot] <= hit ? 5'd0 : tmiss[slot] + 1'b1;
@@ -282,8 +284,9 @@ module kbnn_tdd_ctl #(
     // tracked frame starts: ue slot 0 symbols 0 and 14 (and any other received slot's symbol 0) at offset 0; nr each tracked slot's
     // symbol 0 at its offset (negative: in the symbol before)
     wire [4:0]  fs_slot = last_before ? nslot : slot;                       // the slot of the next possible frame start
-    wire        fs_trk = run && rxm[fs_slot] && (is_nr ? ov[fs_slot] : conf);
-    wire signed [11:0] off_n = is_nr ? off_r[fs_slot] : 12'sd0;
+    wire        use_offset = is_nr || (multi_ue && conf && fs_slot!=0);
+    wire        fs_trk = run && rxm[fs_slot] && (use_offset ? ov[fs_slot] : conf);
+    wire signed [11:0] off_n = use_offset ? off_r[fs_slot] : 12'sd0;
     wire signed [12:0] off_m = SYM + off_n;
     wire        at_pos = !off_n[11] && !last_before && ((ss == 6'd0) || (slot == 5'd0 && ss == NSYM_FRAME)) && (sub == off_n[10:0]);
     wire        at_neg = off_n[11] && (last_before || (slot == 5'd0 && ss == NSYM_FRAME - 1)) && (sub == off_m[10:0]);
@@ -294,7 +297,7 @@ module kbnn_tdd_ctl #(
     assign agc_tick = enable && !cont && (run ? (adv && last_before && sub == agc_t) : sf_wrap);
     assign agc_cur_rx = !run || rx_open;
     assign agc_nxt_rx = !run || rx_nxt;
-    assign agc_cur_peer = peer;
+    assign agc_cur_peer = is_nr ? slot : 5'd0;
     assign agc_nxt_peer = is_nr ? nslot : 5'd0;
     assign agc_ev_peer = is_nr ? fs_slot : 5'd0;
     assign agc_free = !run;

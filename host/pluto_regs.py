@@ -40,7 +40,7 @@ REGS = {"ID": 0, "VERSION": 1, "MODE": 2, "TONE_INC": 3, "TONE_AMP": 4, "ADC_VAL
         # before 0x0007_2000 also read [14:13] ENSM pin mode, [15] RX off during own TX, [16] ul_multi, [17] burst tracking}; 52 TDD_STAT (ro);
         # 53 RX_MCS ([31] enable); 54 BAND_CFG {[7:0] band, [8] rs comb2 ([11:10] ts before 0x0007_2000), [31:16] TX gain Q4.12};
         # 55 TDD_TIME {[7:0] LEAD, [15:8] TAIL, [31:24] RXTAIL / 4 ([23:16] D_ALERT before 0x0007_2000)}; 56 TDD_ULOFF (ro, nr)
-        "TDD_CFG": 51, "TDD_STAT": 52, "RX_MCS": 53, "BAND_CFG": 54, "TDD_TIME": 55, "TDD_ULOFF": 56, "BOOT_PROFILE": 35, "BOOT_STATUS": 36, "NR_PROFILE_REQUEST": 37, "ACTIVE_PROFILE": 38, "LINK_CTRL_STATUS": 39, "SLOT_CONTROL": 57, "ACTIVE_TX_MASK": 58, "ACTIVE_RX_MASK": 59}
+        "TDD_CFG": 51, "TDD_STAT": 52, "RX_MCS": 53, "BAND_CFG": 54, "TDD_TIME": 55, "TDD_ULOFF": 56, "BOOT_PROFILE": 35, "BOOT_STATUS": 36, "NR_PROFILE_REQUEST": 37, "ACTIVE_PROFILE": 38, "LINK_CTRL_STATUS": 39, "SLOT_CONTROL": 57, "ACTIVE_TX_MASK": 58, "ACTIVE_RX_MASK": 59, "NODE_ADDRESS": 60}
 FEAT_TRK, FEAT_REP, FEAT_SLOT_RX, FEAT_IDLE_OFF = 0x200, 0x400, 0x800, 0x1000   # VERSION minor feature bits (TDD builds): burst tracking, repetition,
                                                         # per-slot RX scaling, TX chain off when idle
 FEAT_FIXED, FEAT_AGC = 0x2000, 0x4000                   # fixed paths (sync TS, comb4 / comb2, tracking, ENSM mode 1), AGC (CTRL_IN)

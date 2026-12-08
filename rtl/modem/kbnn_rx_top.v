@@ -33,6 +33,8 @@ module kbnn_rx_top #(
     input  wire               bootstrap, boot_local_ue, boot_lost,
     output wire [31:0]        boot_profile,
     output wire [23:0]        boot_status,
+    input wire listen_peers,
+    output wire [7:0] frame_source,
     input wire [31:0] expected_profile,
     output wire [4:0] neural_status,
     input  wire [1:0]         rep_l2,            // repetition R = 1 << rep_l2 (kbnn_rx_deframer chase combining; processing domain)
@@ -432,6 +434,7 @@ module kbnn_rx_top #(
         .clk(pclk), .rst(prst || !use_boot), .lost(boot_lost), .local_ue(boot_local_ue), .allowed_band(band),
         .frame_begin(ce_start && cur_sym == 0), .sync_symbol(cur_sym == 0),
         .rd_en(ce_rd_en), .rd_k(ce_rd_k), .rd_data(ce_rd_data),
+        .listen_peers(listen_peers), .source(frame_source),
         .profile(boot_profile), .status(boot_status), .accepted(boot_good),
         .changed(boot_changed), .usable(boot_sequence_ok));
     // On the NR, decode only frames which echo the active local profile.
@@ -579,16 +582,20 @@ endmodule
 // RAM walk. Adjacent even/odd tones share the Gold phase. The stronger axis
 // of the reference gives a differential hard decision with no channel fit.
 module kbnn_boot_rx #(parameter integer LOGN=10) (
-    input wire clk,rst,lost,local_ue,frame_begin,sync_symbol,rd_en,
+    input wire clk,rst,lost,local_ue,listen_peers,frame_begin,sync_symbol,rd_en,
+    output reg [7:0] source,
     input wire [LOGN-1:0] rd_k, input wire [31:0] rd_data, input wire [7:0] allowed_band,
     output reg [31:0] profile, output wire [23:0] status,
     output reg accepted,changed,usable
 );
     localparam integer N=1<<LOGN;
-    reg selected,odd,crc_tone,last;
+    reg selected,odd,end_body,after_body,extension,last_short,last_long;
     always @(posedge clk) begin
-        selected <= rd_en && sync_symbol && (rd_k >= N-52 || (rd_k >= 2 && rd_k <= 53));
-        odd <= rd_k[0]; crc_tone <= rd_k >= 38 && rd_k <= 53; last <= rd_k == 53;
+        selected <= rd_en && sync_symbol && (rd_k >= N-52 || (rd_k >= 2 && rd_k <= 69));
+        odd <= rd_k[0]; end_body <= rd_k == 37;
+        after_body <= rd_k < N/2 && rd_k >= 38;
+        extension <= rd_k >= 38 && rd_k <= 53;
+        last_short <= rd_k == 53; last_long <= rd_k == 69;
     end
     // A one's-complement magnitude differs by at most one count.
     wire [14:0] abs_re = rd_data[30:16] ^ {15{rd_data[31]}};
@@ -599,6 +606,9 @@ module kbnn_boot_rx #(parameter integer LOGN=10) (
     end
     wire received = use_im ? (ref_im ^ rd_data[15]) : (ref_re ^ rd_data[31]);
     reg [43:0] body;
+    reg addressed;
+    reg [7:0] address_bits;
+    wire [7:0] sender = addressed ? address_bits : 8'd0;
     reg [7:0] crc;
     wire [7:0] crc_next = {crc[6:0],1'b0} ^ ((crc[7]^received) ? 8'h07 : 8'd0);
     wire [31:0] cfg = body[33:2];
@@ -611,34 +621,44 @@ module kbnn_boot_rx #(parameter integer LOGN=10) (
     reg last_ue;
     reg [7:0] accepted_count,rejected_count;
     assign status={rejected_count,accepted_count,last_ue,last_id,last_phase,valid};
-    wire supported = body[43:39]==5'b10110 && peer_ue!=local_ue &&
+    wire control_frame = peer_ue != local_ue;
+    // A UE echo may carry data only under the lead's currently valid lease.
+    wire sidelink = listen_peers === 1'b1 && addressed && local_ue && peer_ue && valid && profile==cfg;
+    wire supported = body[43:40]==4'b1011 && (!addressed || sender!=0) &&
                      cfg[1:0]!=3 && cfg[7:2]>=5 && cfg[7:2]<=50 &&
                      cfg[12:8]!=0 && cfg[14:13]!=3 && cfg[23:16]!=0 &&
                      cfg[26:24]!=0 && cfg[31:27]!=0 &&
                      phase < (3'd1 << cfg[14:13]);
     wire denied = local_ue && cfg[23:16]!=allowed_band;
     wire revoke = local_ue && valid && profile[23:16]!=allowed_band;
+    wire continuation = previous_usable && source==sender && last_ue==peer_ue &&
+                        last_id==gid && phase==last_phase+2'd1 && profile==cfg;
     always @(posedge clk) begin
         accepted<=0; changed<=0;
         if (rst) begin
-            valid<=0; usable<=0; previous_usable<=0; crc<=0; profile<=0;
+            valid<=0; usable<=0; previous_usable<=0; crc<=0; profile<=0; source<=0; addressed<=0;
             accepted_count<=0; rejected_count<=0; last_phase<=0; last_id<=0; last_ue<=0;
         end else begin
             if (lost || revoke) begin valid<=0; usable<=0; previous_usable<=0; end
             if (frame_begin) begin crc<=0; usable<=0; end
             if (selected && odd) begin
                 crc<=crc_next;
-                if (!crc_tone) body<={body[42:0],received};
-                if (last) begin
-                    if (crc_next==0 && supported && !denied && !lost) begin
-                        accepted<=1; accepted_count<=accepted_count+1'b1;
-                        valid<=1; changed<=!valid || profile!=cfg;
-                        usable <= phase==0 || (previous_usable && last_id==gid && phase==last_phase+2'd1 && profile==cfg);
-                        previous_usable <= phase==0 || (previous_usable && last_id==gid && phase==last_phase+2'd1 && profile==cfg);
-                        profile<=cfg; last_id<=gid; last_phase<=phase; last_ue<=peer_ue;
+                if (!after_body) body<={body[42:0],received};
+                if (end_body) addressed<=body[38];
+                if (extension) address_bits<={address_bits[6:0],received};
+                if (addressed ? last_long : last_short) begin
+                    if (crc_next==0 && supported && (control_frame || sidelink) && !denied && !lost) begin
+                        accepted<=1;
+                        if (control_frame) begin
+                            accepted_count<=accepted_count+1'b1;
+                            valid<=1; changed<=!valid || profile!=cfg; profile<=cfg;
+                        end
+                        usable <= phase==0 || continuation;
+                        previous_usable <= phase==0 || continuation;
+                        source<=sender; last_id<=gid; last_phase<=phase; last_ue<=peer_ue;
                     end else begin
                         rejected_count<=rejected_count+1'b1; previous_usable<=0;
-                        if (crc_next==0 && supported && denied) valid<=0;
+                        if (crc_next==0 && supported && control_frame && denied) valid<=0;
                     end
                 end
             end

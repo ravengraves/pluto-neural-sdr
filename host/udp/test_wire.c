@@ -10,6 +10,63 @@ static void accept(void *unused,const uint8_t *data,size_t length) {
     (void)unused;
     assert(length==expected_length && !memcmp(data,expected,length)); delivered++;
 }
+static void test_addressed(void) {
+    struct kbnn_wire_rx rx;
+    struct kbnn_address a={7,18}, b={203,18}, unjoined={7,19};
+    uint8_t cell[KBNN_CELL];
+    kbnn_wire_init(&rx,accept,NULL);
+    kbnn_wire_join(&rx,18);
+    expected_length=KBNN_MTU; delivered=0;
+    uint32_t crc=kbnn_crc32(expected,expected_length);
+    /* Same sequence, payload and packet CRC must stay distinct per sender. */
+    for (unsigned offset=0;offset<expected_length;offset+=KBNN_ADDR_CHUNK) {
+        kbnn_address_cell(cell,unjoined,9,expected,expected_length,offset,crc);
+        kbnn_wire_feed(&rx,cell,sizeof(cell),100);
+        kbnn_address_cell(cell,a,9,expected,expected_length,offset,crc);
+        kbnn_wire_feed(&rx,cell,sizeof(cell),100);
+        if (offset+KBNN_ADDR_CHUNK>=expected_length) {
+            assert(delivered==1 && rx.last_packet.source==a.source && rx.last_packet.group==18);
+        }
+        kbnn_address_cell(cell,b,9,expected,expected_length,offset,crc);
+        kbnn_wire_feed(&rx,cell,sizeof(cell),100);
+    }
+    assert(delivered==2 && rx.last_packet.source==b.source && rx.filtered==27);
+    kbnn_wire_feed(&rx,cell,sizeof(cell),101);
+    assert(delivered==2 && rx.duplicates==1);
+    expected_length=0;
+    struct kbnn_address broadcast={7,0};
+    kbnn_address_cell(cell,broadcast,9,expected,0,0,kbnn_crc32(expected,0));
+    cell[72]^=1; kbnn_wire_feed(&rx,cell,sizeof(cell),102);
+    assert(delivered==2 && rx.bad_cells==1); // Source is covered by cell CRC.
+    cell[72]^=1; kbnn_wire_feed(&rx,cell,sizeof(cell),103);
+    assert(delivered==3 && rx.last_packet.source==7 && rx.last_packet.group==0);
+    kbnn_cell(cell,9,expected,0,0,kbnn_crc32(expected,0));
+    kbnn_wire_feed(&rx,cell,sizeof(cell),104);
+    assert(delivered==4 && rx.last_packet.source==0); // Legacy is broadcast.
+    uint32_t random=1293;
+    for (unsigned i=0;i<5;i++) {
+        kbnn_address_idle(cell,a,100+i,44,&random); kbnn_wire_feed(&rx,cell,KBNN_CELL,105);
+        kbnn_address_idle(cell,b,8000+i,44,&random); kbnn_wire_feed(&rx,cell,KBNN_CELL,105);
+    }
+    assert(rx.idle==10 && !rx.idle_missing && !rx.idle_duplicates);
+    kbnn_address_idle(cell,a,106,44,&random); kbnn_wire_feed(&rx,cell,KBNN_CELL,106);
+    assert(rx.idle_missing==1);
+    /* Opening a group cannot complete an earlier packet from a different group. */
+    expected_length=57; delivered=0; kbnn_wire_init(&rx,accept,NULL);
+    uint32_t short_crc=kbnn_crc32(expected,expected_length);
+    kbnn_address_cell(cell,a,14,expected,expected_length,0,short_crc);
+    kbnn_wire_feed(&rx,cell,KBNN_CELL,200);
+    kbnn_address_cell(cell,unjoined,14,expected,expected_length,56,short_crc);
+    kbnn_wire_feed(&rx,cell,KBNN_CELL,200);
+    assert(!delivered);
+    kbnn_address_cell(cell,a,14,expected,expected_length,56,short_crc);
+    kbnn_wire_feed(&rx,cell,KBNN_CELL,201);
+    assert(delivered==1 && rx.last_packet.group==a.group);
+    kbnn_address_cell(cell,unjoined,14,expected,expected_length,0,short_crc);
+    kbnn_wire_feed(&rx,cell,KBNN_CELL,201);
+    assert(delivered==2 && rx.last_packet.group==unjoined.group);
+    puts("PASS addressed UDP: sender isolation, MTU, broadcast, group filtering, protected tags, per-source idle gaps");
+}
 int main(void) {
     assert(kbnn_crc32("123456789",9)==0xcbf43926);
     for (size_t i=0;i<sizeof(expected);i++) expected[i]=(uint8_t)(i*71+19);
@@ -66,6 +123,7 @@ int main(void) {
     assert(r.idle_missing==2 && r.idle_duplicates==1);
     kbnn_idle_cell(c[0],1,100,&random); kbnn_wire_feed(&r,c[0],78,10003);
     assert(r.idle_missing==2); /* A peer reboot is not a huge loss counter jump. */
+    test_addressed();
     puts("PASS UDP framing: all lengths, ordering, duplicates, corruption, loss, resync, expiry");
     return 0;
 }

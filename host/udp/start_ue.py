@@ -24,7 +24,23 @@ def main():
     parser.add_argument('--forward', default='127.0.0.1:6001')
     parser.add_argument('--freq', type=float, default=906e6)
     parser.add_argument('--tx-gain', type=float, default=0)
+    byte_value = lambda value: int(value, 0)
+    parser.add_argument('--node-address', type=byte_value)
+    parser.add_argument('--tx-group', type=byte_value, default=0)
+    parser.add_argument('--join-group', type=byte_value, action='append', default=[])
+    parser.add_argument('--rx-format', choices=['raw', 'tagged'], default='raw')
     args = parser.parse_args()
+    if args.node_address is not None and not 1 <= args.node_address <= 255:
+        parser.error('node address must be 1..255')
+    if any(not 0 <= group <= 255 for group in [args.tx_group, *args.join_group]):
+        parser.error('group must be 0..255')
+    if args.tx_group and not args.node_address:
+        parser.error('--tx-group requires --node-address')
+    address_args = ['--rx-format', args.rx_format]
+    if args.node_address:
+        address_args += ['--node-address', str(args.node_address), '--tx-group', str(args.tx_group)]
+    for group in args.join_group:
+        address_args += ['--join-group', str(group)]
     if (not 0 <= args.tx_mask <= 0xffffffff or not 0 < args.rx_mask <= 0xffffffff
             or args.tx_mask & args.rx_mask or not args.rx_mask & 1):
         parser.error('UE needs disjoint slot masks and must receive slot 0')
@@ -53,7 +69,7 @@ def main():
     os.execv(str(bridge), [str(bridge), '--role','rover','--frame-profile','auto','--ip',args.ip,
                           '--listen',args.listen,'--forward',args.forward,'--plane',args.plane,
                           '--decoder',args.decoder,'--tx-mask',hex(args.tx_mask),'--rx-mask',hex(args.rx_mask),
-                          '--band',hex(args.band),'--freq',str(args.freq),'--tx-gain',str(args.tx_gain)])
+                          '--band',hex(args.band),'--freq',str(args.freq),'--tx-gain',str(args.tx_gain),*address_args])
 
 
 if __name__ == '__main__':

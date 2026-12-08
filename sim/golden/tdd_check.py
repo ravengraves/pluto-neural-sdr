@@ -41,6 +41,7 @@ def main():
     ap.add_argument("--en", default="1,1,1", help="enabled instances (nr, ue1, ue2)")
     ap.add_argument("--nr", type=int, choices=range(3), default=0, help="which instance is the NR in this interval")
     ap.add_argument("--stage", choices=["initial", "restored"], help="check a single live profile interval")
+    ap.add_argument("--multicast", action="store_true", help="require each receiver to decode both foreign sources")
     ap.add_argument("--min", type=int, default=1)
     a = ap.parse_args()
     en = [int(x) for x in a.en.split(",")]
@@ -59,9 +60,9 @@ def main():
                 continue
             n = segments(got, tx[j])
             res.append(f"{names[j]} {n}")
-            if (i == a.nr or j == a.nr) and n < a.min:
+            if (a.multicast or i == a.nr or j == a.nr) and n < a.min:
                 ok = False
-            if i != a.nr and j != a.nr and n != 0:            # a ue receives only the nr's slots
+            if not a.multicast and i != a.nr and j != a.nr and n != 0:            # a ue receives only the nr's slots
                 ok = False
         print(f"{names[i]} decoded {len(got)} bytes; 78-byte segments matching each peer's payload: " + ", ".join(res))
     print("PASS tdd_check" if ok else "FAIL tdd_check")

@@ -34,6 +34,7 @@ module kbnn_tx_grid #(
     input  wire               sym_go,
     input  wire               bootstrap,
     input  wire [43:0]        boot_body,
+    input wire [7:0] boot_source,
     input  wire               frame_sym0,      // this symbol is the frame's sync symbol
     input  wire               flush_bits,      // with sym_go: first data symbol of a frame -> drop buffered coded bits
     input  wire [3:0]         sym_l,           // symbol index within the slot (pilot phase)
@@ -128,19 +129,25 @@ module kbnn_tx_grid #(
     // Each even Gold pilot is the phase reference for the next odd tone.
     // Transmit body MSB first then CRC-8 (poly 07); lower amplitude on odd
     // tones preserves the repeated-half sync detector.
-    wire boot_k = (ku >= N-52 || (ku >= 2 && ku <= 53));
-    wire boot_crc_k = ku >= 38 && ku <= 53;
+    // An addressed header appends eight source bits before its CRC.
+    reg addressed;
+    wire boot_k = ku >= N-52 || (ku >= 2 && ku <= (addressed ? 69 : 53));
+    wire boot_crc_k = ku < N/2 && ku >= (addressed ? 54 : 38);
     wire boot_tone = (bootstrap === 1'b1) && sy && boot_k;
-    reg [43:0] boot_shift;
+    reg [51:0] boot_shift;
     reg [7:0] boot_crc;
     reg [1:0] boot_ref;
-    wire boot_bit = boot_crc_k ? boot_crc[7] : boot_shift[43];
+    wire boot_bit = boot_crc_k ? boot_crc[7] : boot_shift[51];
     always @(posedge clk) begin
-        if (sym_go && frame_sym0) begin boot_shift <= boot_body; boot_crc <= 8'd0; end
+        if (sym_go && frame_sym0) begin
+            addressed <= (|boot_source) === 1'b1;
+            boot_shift <= {boot_body[43:40], (|boot_source) === 1'b1, boot_body[38:0], boot_source};
+            boot_crc <= 8'd0;
+        end
         else if (re_issue && boot_tone) begin
             if (!ku[0]) boot_ref <= g_bits;
             else begin
-                boot_shift <= {boot_shift[42:0],1'b0};
+                boot_shift <= {boot_shift[50:0],1'b0};
                 boot_crc <= {boot_crc[6:0],1'b0} ^ ((!boot_crc_k && (boot_crc[7]^boot_bit)) ? 8'h07 : 8'd0);
             end
         end

@@ -101,10 +101,13 @@ class LinkControl:
         self.client.close()
 
     def status(self):
-        status, active, peer_status, peer, ctrl, band, schedule, tx, rx = self.client.reg_get_many(
-            ['LINK_CTRL_STATUS','ACTIVE_PROFILE','BOOT_STATUS','BOOT_PROFILE','BNN_CTRL','BAND_CFG','SLOT_CONTROL','ACTIVE_TX_MASK','ACTIVE_RX_MASK'])
+        status, active, peer_status, peer, ctrl, band, schedule, tx, rx, address = self.client.reg_get_many(
+            ['LINK_CTRL_STATUS','ACTIVE_PROFILE','BOOT_STATUS','BOOT_PROFILE','BNN_CTRL','BAND_CFG','SLOT_CONTROL','ACTIVE_TX_MASK','ACTIVE_RX_MASK','NODE_ADDRESS'])
+        addressed = address >> 16 == 0x4d43
         role = ('fixed', 'nr', 'ue', 'standby')[(status >> 5) & 3]
-        return dict(role=role, ue_required_band=(band & 255 or 255) if role == 'ue' else None,
+        return dict(role=role, multicast_capable=addressed, node_address=address & 255 if addressed else None,
+                    last_frame_source=((address >> 8) & 255 or None) if addressed else None,
+                    ue_required_band=(band & 255 or 255) if role == 'ue' else None,
                     scheduler_control=bool(schedule & 16), standby_ack=bool(schedule & 32), slots_pending=bool(schedule & 1),
                     active_tx_mask=tx, active_rx_mask=rx, active_profile=active, peer_profile=peer if peer_status & 1 else None,
                     profile_pending=bool(status & 1), submit_result=(status >> 1) & 7,

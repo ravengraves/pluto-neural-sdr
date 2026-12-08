@@ -21,13 +21,15 @@
 
 enum { MODE=2,TONE_AMP=4,MCS=11,SIGMA2=12,W_SCALE=13,TX_BLOCKS=14,RX_OK=16,RX_BAD=17,
        RX_FRAMES=19,RX_OVERRUN=23,TX_UNDERRUN=24,RX_LEVEL=29,AGC_CFG=33,AGC_STAT=34,
-       BOOT_PROFILE=35,BOOT_STATUS=36,PROFILE_REQUEST=37,ACTIVE_PROFILE=38,LINK_STATUS=39,BNN_CTRL=40,TXMASK=45,RXMASK=46,RX_NOISE=47,RX_SIG=48,SYNC_CTL=49,
+       BOOT_PROFILE=35,BOOT_STATUS=36,PROFILE_REQUEST=37,ACTIVE_PROFILE=38,LINK_STATUS=39,NODE_ADDRESS=60,BNN_CTRL=40,TXMASK=45,RXMASK=46,RX_NOISE=47,RX_SIG=48,SYNC_CTL=49,
        TDD_CFG=51,TDD_STAT=52,RX_MCS=53,BAND_CFG=54,TDD_TIME=55,ULOFF=56 };
 #define QUEUE 256
 
 struct node {
     const char *ip,*uri,*role,*listen,*forward,*nn_path,*nn_mode;
     struct kbnn_reliability nn;
+    struct kbnn_address address;
+    int tagged_rx;
     unsigned slots,txmask,rxmask,mod,repeat,tx_batch,rx_batch,kernel_buffers;
     int decoder_on,plane_on;
     int profile_request,frame_profile,follow_profile,live_profile;
@@ -171,7 +173,10 @@ static void spi_wr(unsigned reg,uint32_t value) {
 
 static void cleanup(void) {
     atomic_store(&n.stop,1);
-    if (n.configured && n.ctl>=0) { uint32_t v=0; reg_op(MODE,&v,1); reg_op(AGC_CFG,&v,1); }
+    if (n.configured && n.ctl>=0) {
+        uint32_t v=0; reg_op(MODE,&v,1); reg_op(AGC_CFG,&v,1);
+        if (n.address.source) reg_op(NODE_ADDRESS,&v,1);
+    }
     if (n.tx_buf) iio_buffer_cancel(n.tx_buf);
     if (n.rx_buf) iio_buffer_cancel(n.rx_buf);
     if (n.tx_started) pthread_join(n.tx_thread,NULL);
@@ -195,17 +200,25 @@ static void delivered(void *opaque,const uint8_t *data,size_t length) {
     int has=n.has_destination; struct sockaddr_in dest=n.destination;
     pthread_mutex_unlock(&n.dest_lock);
     if (!has) { atomic_fetch_add(&n.no_destination,1); return; }
+    uint8_t tagged[6+KBNN_MTU];
+    if (n.tagged_rx) {
+        memcpy(tagged,"KUA1",4);
+        tagged[4]=n.wire.last_packet.source; tagged[5]=n.wire.last_packet.group;
+        memcpy(tagged+6,data,length);
+        data=tagged; length+=6;
+    }
     if (sendto(n.sock,data,length,0,(struct sockaddr *)&dest,sizeof(dest))==(ssize_t)length)
         atomic_fetch_add(&n.udp_out,1);
     else atomic_fetch_add(&n.udp_drop,1);
 }
 static void enqueue(const uint8_t *data,size_t length) {
-    unsigned fragments=length ? (unsigned)((length+KBNN_CHUNK-1)/KBNN_CHUNK) : 1;
+    unsigned chunk=n.address.source ? KBNN_ADDR_CHUNK : KBNN_CHUNK;
+    unsigned fragments=length ? (unsigned)((length+chunk-1)/chunk) : 1;
     pthread_mutex_lock(&n.queue_lock);
     if (fragments>QUEUE-n.count) { atomic_fetch_add(&n.udp_drop,1); pthread_mutex_unlock(&n.queue_lock); return; }
     uint32_t id=++n.packet_id,crc=kbnn_crc32(data,length);
     for (unsigned i=0;i<fragments;i++) {
-        kbnn_cell(n.queue[(n.head+n.count)%QUEUE],id,data,length,i*KBNN_CHUNK,crc); n.count++;
+        kbnn_address_cell(n.queue[(n.head+n.count)%QUEUE],n.address,id,data,length,i*chunk,crc); n.count++;
     }
     pthread_mutex_unlock(&n.queue_lock); atomic_fetch_add(&n.udp_in,1);
 }
@@ -216,7 +229,7 @@ static void *transmit(void *unused) {
         pthread_mutex_lock(&n.queue_lock);
         for (unsigned i=0;i<n.tx_batch;i++,p+=KBNN_CELL) {
             if (n.count) { memcpy(p,n.queue[n.head],KBNN_CELL); n.head=(n.head+1)%QUEUE; n.count--; }
-            else kbnn_idle_cell(p,n.idle_sequence++,n.session,&n.random);
+            else kbnn_address_idle(p,n.address,n.idle_sequence++,n.session,&n.random);
         }
         pthread_mutex_unlock(&n.queue_lock);
         ssize_t r=iio_buffer_push(n.tx_buf);
@@ -271,6 +284,9 @@ static void setup_radio(void) {
     if(n.band!=24 && !(version&8))fatal("wideband streaming requires DMA-valid firmware (feature 0x0008); flash the updated verified image");
     n.squelch_gain_comp=(version&0x8000)!=0;
     if (rd(MODE)!=0) fatal("modem already active; stop its current owner before starting this node");
+    uint32_t address_reg=rd(NODE_ADDRESS);
+    if (n.address.source && (!n.frame_profile || address_reg>>16!=0x4d43))
+        fatal("addressed multicast requires automatic profiles and multicast firmware");
     uint32_t ctrl=rd(BNN_CTRL);
     if(n.decoder_on) {
         uint32_t status=(rd(44)>>12)&15;
@@ -283,6 +299,10 @@ static void setup_radio(void) {
     if(n.plane_on && (!(ctrl&1u) || (plane_mod!=15 && (n.follow_profile || plane_mod!=n.mod))))
         fatal("swap a matching plane image before enabling it");
     n.configured=1; wr(MODE,0); wr(AGC_CFG,0);
+    if (address_reg>>16==0x4d43) {
+        wr(NODE_ADDRESS,n.address.source);
+        if ((rd(NODE_ADDRESS)&255)!=n.address.source) fatal("node address readback mismatch");
+    }
     wr(BNN_CTRL,(ctrl&~7u) | (n.plane_on?(ctrl&3u):0u) | (n.decoder_on?4u:0u));
     n.phy_ctx=context(n.uri); n.phy=device(n.phy_ctx,"ad9361-phy");
     spi_wr(0xfb,spi_rd(0xfb)&~1u);
@@ -500,9 +520,10 @@ static int noise_update(void) {
 }
 
 int main(int argc,char **argv) {
+    kbnn_wire_init(&n.wire,delivered,NULL);
     for (int i=1;i<argc;i++) {
         if (!strcmp(argv[i],"--help")) {
-            printf("Usage: %s --role hub|rover --ip PLUTO_IP [--uri IIO_URI] [--listen IP:PORT] [--forward IP:PORT] [--frame-profile auto|fixed] [--freq HZ] [--tx-gain DB] [--rx-gain DB|auto] [--rx-bandwidth HZ] [--guard SYMBOLS] [--ta SAMPLES] [--seconds N] [--tx-batch-cells N] [--rx-batch-cells N] [--kernel-buffers N] [--slots N] [--tx-mask MASK] [--rx-mask MASK] [--mod 0|1|2] [--eblk N] [--iters N] [--repeat 1|2|4] [--band MASK] [--rs 0|1] [--decoder on|off] [--plane on|off] [--nn-model JSON] [--nn-mode off|shadow|on] [--nn-profile strict|experimental]\nDefaults: 1.17MHz band0x18,7.68MSps,QPSK e50,R4,TX0dB,RXseed=maximum available (73dB at906MHz),RXbw2MHz,LO906MHz,UDP127.0.0.1:5000. RX gain seeds fabric AGC; it remains adaptive. Without --forward reply to last local sender.\n",argv[0]); return 0;
+            printf("Usage: %s --role hub|rover --ip PLUTO_IP [--uri IIO_URI] [--listen IP:PORT] [--forward IP:PORT] [--frame-profile auto|fixed] [--freq HZ] [--tx-gain DB] [--rx-gain DB|auto] [--rx-bandwidth HZ] [--guard SYMBOLS] [--ta SAMPLES] [--seconds N] [--tx-batch-cells N] [--rx-batch-cells N] [--kernel-buffers N] [--slots N] [--tx-mask MASK] [--rx-mask MASK] [--mod 0|1|2] [--eblk N] [--iters N] [--repeat 1|2|4] [--band MASK] [--rs 0|1] [--decoder on|off] [--plane on|off] [--node-address 1..255] [--tx-group 0..255] [--join-group 0..255] [--rx-format raw|tagged] [--nn-model JSON] [--nn-mode off|shadow|on] [--nn-profile strict|experimental]\nDefaults: 1.17MHz band0x18,7.68MSps,QPSK e50,R4,TX0dB,RXseed=maximum available (73dB at906MHz),RXbw2MHz,LO906MHz,UDP127.0.0.1:5000. RX gain seeds fabric AGC; it remains adaptive. Without --forward reply to last local sender.\n",argv[0]); return 0;
         }
         if (i+1>=argc) fatal("missing option value");
         const char *key=argv[i],*v=argv[++i];
@@ -511,6 +532,21 @@ int main(int argc,char **argv) {
         else if (!strcmp(key,"--uri")) n.uri=v;
         else if (!strcmp(key,"--listen")) n.listen=v;
         else if (!strcmp(key,"--forward")) n.forward=v;
+        else if (!strcmp(key,"--node-address") || !strcmp(key,"--tx-group") || !strcmp(key,"--join-group")) {
+            char *end;
+            errno=0;
+            unsigned long value=strtoul(v,&end,0);
+            if (errno || end==v || *end || value>255) fatal("address or group must be 0..255");
+            if (!strcmp(key,"--node-address")) {
+                if (!value) fatal("device address zero is reserved");
+                n.address.source=(uint8_t)value;
+            } else if (!strcmp(key,"--tx-group")) n.address.group=(uint8_t)value;
+            else kbnn_wire_join(&n.wire,(uint8_t)value);
+        }
+        else if (!strcmp(key,"--rx-format")) {
+            if (strcmp(v,"raw") && strcmp(v,"tagged")) fatal("--rx-format expects raw or tagged");
+            n.tagged_rx=!strcmp(v,"tagged");
+        }
         else if (!strcmp(key,"--frame-profile")) {
             if (!strcmp(v,"auto")) n.profile_request=1;
             else if (!strcmp(v,"fixed")) n.profile_request=0;
@@ -565,6 +601,7 @@ int main(int argc,char **argv) {
         fatal("invalid radio configuration");
     if (n.rx_gain< -3 || n.rx_gain>73 || n.rx_gain!=floor(n.rx_gain) || n.rx_bandwidth<1500000 || n.rx_bandwidth>6144000 || n.rx_bandwidth!=floor(n.rx_bandwidth))
         fatal("RX seed gain must be an integer -3..73 dB; RX bandwidth must be 1.5..6.144 MHz");
+    if (n.address.group && !n.address.source) fatal("--tx-group requires --node-address");
     n.hub=!strcmp(n.role,"hub");
     if(n.slots<2 || n.slots>32 || n.mod>2 || n.eblk<4 || n.eblk>50 || n.iters<1 || n.iters>31 || (n.repeat!=1 && n.repeat!=2 && n.repeat!=4) || !n.band || n.band>255)fatal("invalid modem profile");
     unsigned shifted=n.band;while(!(shifted&1))shifted>>=1;if(shifted&(shifted+1))fatal("band must be contiguous");
@@ -598,7 +635,7 @@ int main(int argc,char **argv) {
             fatal("forward destination points back to the listening socket");
         n.has_destination=n.fixed_destination=1;
     }
-    kbnn_wire_init(&n.wire,delivered,NULL); setup_radio();
+    setup_radio();
     uint64_t begin=millis(),next=begin+1000,next_sample=begin+1000;
     while (!interrupted && !atomic_load(&n.stop) && (!n.seconds || millis()-begin<n.seconds*1000)) {
         if(requested_mode>=0) {
@@ -628,13 +665,13 @@ int main(int argc,char **argv) {
             uint32_t ok=rd(RX_OK),bad=rd(RX_BAD),over=rd(RX_OVERRUN),under=rd(TX_UNDERRUN);
             pthread_mutex_lock(&n.queue_lock); unsigned queued=n.count; pthread_mutex_unlock(&n.queue_lock);
             pthread_mutex_lock(&n.wire_lock);
-            fprintf(stderr,"STAT udp_in=%lu udp_out=%lu drop=%lu nodest=%lu queue_cells=%u bad_cell=%llu bad_packet=%llu dup=%llu expired=%llu hw_ok=%u hw_bad=%u rx_overrun=%u tx_underrun=%u referenced=%u age=%u gain_index=%u sigma2=%.5f wscale=%u uloff=%d tx_wait=%lu rx_wait=%lu rx_bytes=%lu tx_bytes=%lu wire_cells=%llu idle_cells=%llu idle_missing=%llu idle_dup=%llu rephases=%u nn=%s nominal=%u\n",
+            fprintf(stderr,"STAT udp_in=%lu udp_out=%lu drop=%lu nodest=%lu queue_cells=%u bad_cell=%llu bad_packet=%llu dup=%llu expired=%llu hw_ok=%u hw_bad=%u rx_overrun=%u tx_underrun=%u referenced=%u age=%u gain_index=%u sigma2=%.5f wscale=%u uloff=%d tx_wait=%lu rx_wait=%lu rx_bytes=%lu tx_bytes=%lu wire_cells=%llu idle_cells=%llu idle_missing=%llu idle_dup=%llu filtered_cells=%llu rephases=%u nn=%s nominal=%u\n",
                 atomic_load(&n.udp_in),atomic_load(&n.udp_out),atomic_load(&n.udp_drop),atomic_load(&n.no_destination),queued,
                 (unsigned long long)n.wire.bad_cells,(unsigned long long)n.wire.bad_packets,(unsigned long long)n.wire.duplicates,(unsigned long long)n.wire.expired,
                 ok,bad,over,under,status>>31,(status>>28)&7,agc&127,n.last_sigma,n.w_word&65535,
                 (u>>31)?(int16_t)(u&65535):0,atomic_load(&n.tx_timeouts),atomic_load(&n.rx_timeouts),
                 atomic_load(&n.rx_bytes),atomic_load(&n.tx_bytes),(unsigned long long)n.wire.cells,(unsigned long long)n.wire.idle,
-                (unsigned long long)n.wire.idle_missing,(unsigned long long)n.wire.idle_duplicates,n.rephases,n.nn_mode,n.last_nominal);
+                (unsigned long long)n.wire.idle_missing,(unsigned long long)n.wire.idle_duplicates,(unsigned long long)n.wire.filtered,n.rephases,n.nn_mode,n.last_nominal);
             pthread_mutex_unlock(&n.wire_lock);
         }
     }

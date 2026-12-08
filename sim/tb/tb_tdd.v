@@ -23,6 +23,7 @@ module tb_tdd;
     parameter integer LDPC_P = 16;
     parameter integer FRAME_PROFILE = 0, PROFILE_REP = 0; // log2(repetitions) advertised by NR
     parameter integer LIVE_ROLES = 0; // relinquish/reassign a slot and exchange the NR/UE roles in MODE 1
+    parameter integer MULTICAST = 0; // addressed receivers can hear both foreign slots
     parameter integer LIVE_SWITCH = 0; // change the NR profile and UE band permission in MODE 1
     parameter integer ADC_PAUSE_TX = 0;  // AD9363 pin mode stops ADC valid during TX
     parameter integer DMOD = 1, DEBLK = 20;  // downlink MCS (nr TX, ues' RX_MCS)
@@ -334,7 +335,13 @@ module tb_tdd;
                  PSLOTS, GS, SF, M0, M1, M2, EN2, BAND, RS, DMOD, DEBLK, UMOD, UEBLK, TRK_THR, NOISE, NOISE2, T2_US);
         repeat (20) @(posedge clk); rst = 0; @(posedge pclk); aresetn = 1;
         #(MODE0_US * 1000.0);
-        setup(0, 1, M0, 0, 0); setup(1, 2, M1, 32'h1, TA1); if (EN2) setup(2, 2, M2, 32'h1, TA2);
+        setup(0, 1, M0, 0, 0); setup(1, 2, M1, MULTICAST ? M0|M2 : 32'h1, TA1);
+        if (EN2) setup(2, 2, M2, MULTICAST ? M0|M1 : 32'h1, TA2);
+        if (MULTICAST) for (i=0; i<3; i=i+1) begin
+            axi_wr(i, 60*4, 16+i);
+            axi_rd(i, 60*4, v);
+            if (v !== (32'h4d430000 | (16+i))) $fatal(1,"local node address %h",v);
+        end
         if (LIVE_SWITCH || LIVE_ROLES) begin
             axi_wr(0, 16'h0094, START_PROFILE);
             repeat (32) @(posedge clk);
@@ -456,7 +463,7 @@ module tb_tdd;
                 $display("FAIL tb_tdd: learned UE profile %h",v); fail=1;
             end
             axi_rd(1, 16'h0090, v);
-            if (v[0] !== 1'b1 || v[7] !== (air_nr==1)) begin
+            if (v[0] !== 1'b1 || (!MULTICAST && v[7] !== (air_nr==1))) begin
                 $display("FAIL tb_tdd: UE bootstrap status %h",v); fail=1;
             end
         end

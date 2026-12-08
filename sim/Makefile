@@ -59,3 +59,11 @@ tdd_live_roles:
 	grep '^PASS' build/tb_tdd_live_roles.log
 	cd .. && $(PY) sim/golden/tdd_check.py --prefix sim/build/tdd_live_roles --en 1,1,0 --stage initial --nr 0 --min 8
 	cd .. && $(PY) sim/golden/tdd_check.py --prefix sim/build/tdd_live_roles --en 1,1,0 --stage restored --nr 1 --min 8
+
+.PHONY: tdd_multicast
+tdd_multicast:
+	mkdir -p build
+	$(SYS_CC) -I../rtl/ofdm -DTDD_PFX='"sim/build/tdd_multicast"' -P tb_tdd.MULTICAST=1 -P tb_tdd.FRAME_PROFILE=1 -P tb_tdd.PSLOTS=3 -P tb_tdd.M1=2 -P tb_tdd.M2=4 -P tb_tdd.DMOD=0 -P tb_tdd.BAND=24 -P tb_tdd.RUN_US=160000 -P tb_tdd.D01=46 -P tb_tdd.D02=72 -P tb_tdd.D12=31 -o build/tb_multicast.vvp $(VERILOG) tb/tb_tdd.v
+	cd .. && $(SYS_RUN) -N sim/build/tb_multicast.vvp > sim/build/tb_multicast.log
+	grep '^PASS' build/tb_multicast.log
+	cd .. && $(PY) sim/golden/tdd_check.py --prefix sim/build/tdd_multicast --multicast --min 2

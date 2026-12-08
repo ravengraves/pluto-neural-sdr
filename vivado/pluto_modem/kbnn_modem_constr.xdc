@@ -5,7 +5,7 @@
 set_false_path -from [get_cells -hier -regexp {.*kbnn_modem.*/(rx_samples|tx_samples|adc_valid_cnt|dac_valid_cnt|dunf_seen|dovf_seen)_reg.*}] \
                -to   [get_cells -hier -regexp {.*kbnn_modem.*/s_axi_rdata_reg.*}]
 set_false_path -from [get_cells -hier -regexp {.*kbnn_modem.*wr_regs_reg.*}] \
-               -to   [get_cells -hier -regexp {.*kbnn_modem.*/(mode_s1|tone_inc_s1|tone_amp_s1|rx_shift_s1|sync_cfg_s1|sync_ctl_s1|txm_s1|rxm_s1|tcfg_s1|ttim_s1|bcfg_s1|acfg_s1)_reg.*}]
+               -to   [get_cells -hier -regexp {.*kbnn_modem.*/(addr_s1|mode_s1|tone_inc_s1|tone_amp_s1|rx_shift_s1|sync_cfg_s1|sync_ctl_s1|txm_s1|rxm_s1|tcfg_s1|ttim_s1|bcfg_s1|acfg_s1)_reg.*}]
 
 # Full modem core (MODEM_FULL = 1): sample clock (rx_clk) <-> processing clock (clk_fpga_0) crossings.
 # Buffer hand-overs use toggle

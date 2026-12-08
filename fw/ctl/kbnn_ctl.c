@@ -101,7 +101,7 @@ static const struct { const char *name; int idx; } REGNAMES[] = {
     {"RX_MASK2", 38}, {"RX_MASK3", 39}, {"BNN_CTRL", 40}, {"BNN_ADDR", 41}, {"BNN_DATA", 42}, {"BNN_OP", 43},
     {"BNN_STATUS", 44}, {"BOOT_PROFILE", 35}, {"BOOT_STATUS", 36}, {"NR_PROFILE_REQUEST", 37},
     {"ACTIVE_PROFILE", 38}, {"LINK_CTRL_STATUS", 39}, {"TDD_CFG", 51}, {"BAND_CFG", 54},
-    {"SLOT_CONTROL", 57}, {"ACTIVE_TX_MASK", 58}, {"ACTIVE_RX_MASK", 59},
+    {"SLOT_CONTROL", 57}, {"ACTIVE_TX_MASK", 58}, {"ACTIVE_RX_MASK", 59}, {"NODE_ADDRESS", 60},
 };
 #define NREGNAMES ((int)(sizeof REGNAMES / sizeof REGNAMES[0]))
 

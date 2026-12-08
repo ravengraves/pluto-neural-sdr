@@ -27,6 +27,7 @@ module kbnn_tx_top #(
     input  wire [7:0]         band,            // active subcarrier groups (kbnn_tx_grid; 8'hFF = full width)
     input  wire               rs,              // RS density 0 comb4, 1 comb2 (kbnn_tx_grid, docs/TDD.md section 2)
     input  wire               bootstrap, boot_ue,
+    input wire [7:0] source,
     input  wire [31:0]        boot_profile,
     input  wire               tx_adv,          // DAC sample request (one output sample per tx_adv cycle)
     input  wire [1:0]         mod,
@@ -70,7 +71,7 @@ module kbnn_tx_top #(
     reg  sym_go, frame_sym0; reg [3:0] sym_l;
     wire g_busy, sym_done, grid_we, grid_done, init_busy, init_sel; wire [LOGN-1:0] grid_k; wire signed [15:0] grid_re, grid_im;
     kbnn_tx_grid #(.LOGN(LOGN), .USED(USED)) u_grid (.clk(clk), .rst(rst), .sym_go(sym_go), .frame_sym0(frame_sym0), .flush_bits(frame_sync), .sym_l(sym_l),
-        .bootstrap(bootstrap), .boot_body({5'b10110,boot_ue,frame_sequence[5:2],boot_profile,frame_sequence[1:0]}),
+        .bootstrap(bootstrap), .boot_source(source), .boot_body({5'b10110,boot_ue,frame_sequence[5:2],boot_profile,frame_sequence[1:0]}),
         .slot(8'd0), .mod(mod), .re_mask(re_mask), .band(band), .rs(rs), .busy(g_busy), .sym_done(sym_done), .word_req(word_req), .word_valid(word_valid), .word_data(word_data),
         .grid_we(grid_we), .grid_k(grid_k), .grid_re(grid_re), .grid_im(grid_im), .grid_done(grid_done), .ring_bits(ring_bits), .init_busy(init_busy), .init_sel(init_sel));
 

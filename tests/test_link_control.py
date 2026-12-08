@@ -16,7 +16,7 @@ PROFILE = FrameProfile(1, 24, 8, 2, 0x18, 1, 2, 4)
 class Registers:
     def __init__(self):
         self.regs = dict(LINK_CTRL_STATUS=48, ACTIVE_PROFILE=0, BOOT_STATUS=0,
-                         NR_PROFILE_REQUEST=0, BOOT_PROFILE=0, BNN_CTRL=0xf00, BAND_CFG=0x418, SLOT_CONTROL=16, ACTIVE_TX_MASK=1, ACTIVE_RX_MASK=6)
+                         NR_PROFILE_REQUEST=0, BOOT_PROFILE=0, BNN_CTRL=0xf00, BAND_CFG=0x418, SLOT_CONTROL=16, ACTIVE_TX_MASK=1, ACTIVE_RX_MASK=6, NODE_ADDRESS=0)
         self.error = 0
         self.complete = True
 
@@ -80,6 +80,15 @@ def test_accepted_but_uncommitted_times_out():
     link.client.complete = False
     with pytest.raises(TimeoutError):
         link.apply_profile(PROFILE, timeout=0)
+
+
+def test_multicast_address_status():
+    link = control()
+    assert not link.status()['multicast_capable']
+    assert link.status()['last_frame_source'] is None
+    link.client.regs['NODE_ADDRESS'] = 0x4d43c92b
+    state = link.status()
+    assert state['multicast_capable'] and state['node_address'] == 43 and state['last_frame_source'] == 201
 
 
 def test_slot_mask_validation():

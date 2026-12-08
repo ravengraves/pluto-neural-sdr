@@ -22,6 +22,8 @@ slots its own transmit mask selects. A three-radio TDMA link has been measured o
 bench. Models are loaded into FPGA RAM at run time, without rebuilding the FPGA
 image.
 
+Addressed multicast uses `firmware/pluto_tdd_multicast.frm`. Each radio advertises its source address in its slots. Applications can receive the original UDP bytes or a source and group tag. [Three-radio setup and receive masks](docs/MULTICAST.md)
+
 On a 2 m benchtop link at 906 MHz, switching both neural stages on lowered
 block error rate (BLER) for QPSK and 16-QAM and raised it for 64-QAM. Binned by
 measured pilot SNR, both stages changed pooled 16-QAM BLER from **3.28% to
