@@ -28,6 +28,11 @@ The previous single-program neural image targets the XC7Z010-1. Slack values are
 
 Two benchtop radios approximately 2 m apart used fixed frame profiles on firmware `0x0007ffff`. A baseline-only scout and two four-mode calibration passes showed the BLER transition shifting over time. A wider five-gain sweep then used five fresh runs at every gain and all four receiver modes. For each modulation the three increasing gains minimizing squared deviations from 50%, 30% and 10% mean both-off BLER were selected from that sweep. Selection used only the both-off results and retained every run and receiver mode at each chosen gain. These descriptive operating points were selected using the same measurements reported here. The table reports measured BLER (%) as mean ± sample standard deviation (percentage points) over five runs at each setting.
 
+![On-air BLER by modulation, TX gain and receiver mode. The complete data table follows.](docs/neural_llr/frame_profile/bler_receiver_modes.svg)
+
+<details>
+<summary>View the numerical table</summary>
+
 | Modulation | Power | TX gain (dB) | Both off | Decoder only | Plane only | Both on |
 |---|---|---:|---:|---:|---:|---:|
 | QPSK | low | -32 | 38.83 ± 36.51 | 17.84 ± 21.55 | 39.18 ± 37.52 | 24.68 ± 24.01 |
@@ -39,6 +44,8 @@ Two benchtop radios approximately 2 m apart used fixed frame profiles on firmwar
 | 64-QAM | low | -22.5 | 44.98 ± 37.27 | 58.23 ± 41.47 | 44.65 ± 37.78 | 63.39 ± 40.68 |
 | 64-QAM | medium | -21.5 | 32.84 ± 38.43 | 43.88 ± 32.46 | 49.85 ± 43.35 | 44.49 ± 42.96 |
 | 64-QAM | high | -20.5 | 8.19 ± 8.76 | 12.40 ± 19.26 | 8.08 ± 12.61 | 19.93 ± 24.17 |
+
+</details>
 
 With both stages enabled, mean BLER was lower at all three selected QPSK and 16-QAM settings and higher at all three 64-QAM settings. Run-to-run variation was large. The paired modes shared transmitted payloads and used successive on-air windows. [Full gain sweep](docs/neural_llr/frame_profile/bler_all_grid_gains.csv) · [Earlier four-mode comparison](docs/neural_llr/frame_profile/README.md#bnn-off-versus-on-at-the-strongest-settings-of-the-first-calibration-pass)
 
