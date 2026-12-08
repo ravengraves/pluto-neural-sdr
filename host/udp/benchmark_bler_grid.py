@@ -67,9 +67,14 @@ def measure(args):
                        '--seed', str(args.seed + 10000 * run + 1000 * mod), '--out', str(dest)]
                 with dest.with_suffix('.log').open('x') as log:
                     started = time.monotonic()
-                    with subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT) as child:
+                    with subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT,
+                                          start_new_session=True) as child:
                         try:
                             status = child.wait(timeout=max(1, deadline - started - 3) if deadline else None)
+                        except KeyboardInterrupt:
+                            child.send_signal(signal.SIGINT)
+                            child.wait()
+                            raise
                         except subprocess.TimeoutExpired:
                             child.send_signal(signal.SIGINT)
                             child.wait()
@@ -216,4 +221,5 @@ def main():
 
 
 if __name__ == '__main__':
+    signal.signal(signal.SIGTERM, signal.default_int_handler)
     main()

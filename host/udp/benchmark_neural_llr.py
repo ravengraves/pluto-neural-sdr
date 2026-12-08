@@ -8,6 +8,7 @@ import math
 from statistics import mean
 from pathlib import Path
 import random
+import signal
 import socket
 import subprocess
 import sys
@@ -308,4 +309,5 @@ def main():
 
 
 if __name__ == '__main__':
+    signal.signal(signal.SIGTERM, signal.default_int_handler)
     main()
