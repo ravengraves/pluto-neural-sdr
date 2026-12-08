@@ -1,0 +1,175 @@
+% Annotated related work for the Pluto TDD neural modem proposal.
+% Compiled 2026-12-07 from arXiv abstract pages, the ACM/Edinburgh record and
+% the Frontiers page. Entries are ranked by relevance (rank 1 = closest).
+%
+% Further candidates considered but ranked below the top 10:
+%  - Cammerer et al., "A Neural Receiver for 5G NR Multi-user MIMO" (2023, Globecom):
+%    GPU/hardware-in-the-loop neural receiver; far larger models, no FPGA line rate.
+%  - Aoudia and Hoydis, "End-to-End Learning of Communications Systems Without a
+%    Channel Model" (2018, arXiv 1804.02276): model-free training, simulated channels only.
+%  - Lugosch and Gross, "Neural Offset Min-Sum Decoding" (2017, ISIT, arXiv 1701.05931):
+%    hardware-friendly learned LDPC decoder; changes the decoder, not the LLRs fed to it.
+%  - Park, Jang, Simeone, Kang, "Learning to Demodulate from Few Pilots via Offline and
+%    Online Meta-Learning" (2020, IEEE TSP, arXiv 1908.09049): already cited in paper.tex;
+%    adaptation from few pilots, no hardware implementation.
+%  - Yellapragada, Ollila, Costa, "Efficient Quantization-Aware Neural Receivers" (2026,
+%    ICASSP, arXiv 2509.13786): 4/8-bit QAT neural receiver; simulation only, not binary.
+%  - Luo et al., "An End-to-End Neural Network Transceiver Design for OFDM System with
+%    FPGA-Accelerated Implementation" (2025, arXiv 2512.13263): FPGA DFT/demod nets;
+%    abstract does not mention binarization or over-the-air operation.
+%  - Balevi and Andrews, "One-Bit OFDM Receivers via Deep Learning" (2018, arXiv 1811.00971):
+%    learned receiver for one-bit ADCs; quantizes the input, not the network.
+%  - Pan et al., "Real-Time Cross-Layer Semantic Error Correction Using Language Models
+%    and Software-Defined Radio" (2026, arXiv 2604.08419): extracts FPGA LLRs on an SDR,
+%    but uses language models, not a neural LLR stage.
+
+% rank 1: only prior work implementing a learned OFDM detector in FPGA fabric for real-time use.
+@article{Brennsteiner2021RealTimeDLOFDM,
+  author  = {Brennsteiner, Stefan and Arslan, Tughrul and Thompson, John and McCormick, Andrew},
+  title   = {A Real-Time Deep Learning {OFDM} Receiver},
+  journal = {ACM Transactions on Reconfigurable Technology and Systems},
+  volume  = {15},
+  number  = {3},
+  articleno = {26},
+  year    = {2022},
+  doi     = {10.1145/3494049},
+  url     = {https://doi.org/10.1145/3494049},
+  annote  = {Presents what the authors call the first FPGA-based, real-time-capable neural network accelerator for the OFDM detection workload, using quantization, pruning and weight compression to cut memory and compute. This is the closest hardware precedent to the project: a learned receiver stage running on programmable logic at symbol rate. The project differs by using binarized (XNOR/thermometer) networks and lookup-table compilation rather than a multi-bit fully connected detector, and by fitting inside a 17.6k-LUT Zynq-7010 alongside the entire OFDM/LDPC modem. It also reports on-air block error rates with each neural stage switched independently, with models uploaded to FPGA RAM at run time. The thesis summary notes poor scaling to high-order modulation and high memory needs, which the project addresses with the 33 KB correction model and the 1,024-entry demapper tables. Cite as the main prior art for FPGA neural OFDM receivers and as a baseline for resource/throughput trade-offs. Year is the early-online date (Dec 2021); the issue year was not verified.}
+}
+
+% rank 2: modular neural OFDM receiver (demapper/decoder blocks) with pruning, quantization, FPGA emulation, and over-the-air data.
+@article{Soltani2022NNOFDMIoT,
+  author  = {Soltani, Nasim and Cheng, Hai and Belgiovine, Mauro and Li, Yanyu and Li, Haoqing and Azari, Bahar and D'Oro, Salvatore and Imbiriba, Tales and Melodia, Tommaso and Closas, Pau and Wang, Yanzhi and Erdogmus, Deniz and Chowdhury, Kaushik},
+  title   = {Neural Network-based {OFDM} Receiver for Resource Constrained {IoT} Devices},
+  journal = {IEEE Internet of Things Magazine},
+  volume  = {5},
+  number  = {3},
+  pages   = {158--164},
+  year    = {2022},
+  eprint  = {2205.06159},
+  archivePrefix = {arXiv},
+  doi     = {10.1109/IOTM.001.2200051},
+  url     = {https://doi.org/10.1109/IOTM.001.2200051},
+  annote  = {Replaces the channel estimation, symbol demapping and decoding blocks of an OFDM receiver with individually swappable neural networks, so that legacy and learned blocks can coexist. Compression uses pruning and quantization, with FPGA emulation to study cost. The reported gains are an average 61 percent BER reduction on simulated data and 10 percent on over-the-air data. This matches the project's modular philosophy (each neural stage can be enabled independently) and its use of captured over-the-air data. The project goes further by actually running the networks in FPGA fabric at line rate inside a full TDD link, using binary rather than mixed-scheme-quantized weights, and by reporting on-air BLER after LDPC decoding rather than uncoded BER. Cite as motivation for modular learned receivers on constrained devices and as a contrasting emulated-versus-implemented approach.}
+}
+
+% rank 3: only binary-network communications paper found; same XNOR/popcount rationale, but an autoencoder without hardware.
+@article{Che2022BNNComm,
+  author  = {Che, Bo and Li, Xinyi and Chen, Zhi and He, Qi},
+  title   = {Trainable Communication Systems Based on the Binary Neural Network},
+  journal = {Frontiers in Communications and Networks},
+  volume  = {3},
+  pages   = {878170},
+  year    = {2022},
+  doi     = {10.3389/frcmn.2022.878170},
+  url     = {https://doi.org/10.3389/frcmn.2022.878170},
+  annote  = {Builds an autoencoder-based communication system from binary neural networks that use bit operations, aimed at hardware with very limited resources such as FPGAs, and describes modifications that recover accuracy. It reports performance similar to full-precision autoencoders with much lower storage and computation. It directly supports the project's claim that BNNs are a sensible fit for communication hardware. The project differs in being a receiver-side component inside a standards-style OFDM/NR-LDPC link rather than a learned transmitter-receiver pair, in having a working FPGA implementation, and in being trained and measured on real captured radio data. Cite as motivation for binarization in communications and as a contrasting end-to-end approach.}
+}
+
+% rank 4: the canonical learned soft demapper (LLR estimation); the project's second stage does LLR remapping instead.
+@inproceedings{Shental2019LLRnet,
+  author    = {Shental, Ori and Hoydis, Jakob},
+  title     = {`{Machine} {LLRning}': Learning to Softly Demodulate},
+  booktitle = {2019 IEEE Globecom Workshops (GC Wkshps)},
+  pages     = {1--7},
+  year      = {2019},
+  eprint    = {1907.01512},
+  archivePrefix = {arXiv},
+  doi     = {10.1109/GCWkshps45667.2019.9024433},
+  url     = {https://doi.org/10.1109/GCWkshps45667.2019.9024433},
+  annote    = {Introduces LLRnet, a trainable neural demodulator that outputs bit LLRs for QAM and approaches log-MAP quality with roughly an order of magnitude fewer operations. Link-level simulations cover 5G NR and DVB-S.2. This is the standard reference for a neural soft demapper feeding a channel decoder, the same slot the project's second stage occupies. The project differs by correcting max-log LLRs by reliability with a thermometer BNN whose 1,024-value input domain is precompiled into BRAM lookup tables, by training on labels recovered from over-the-air LDPC decoding rather than on a synthetic AWGN model, and by measuring BLER on hardware. Cite as the principal prior learned-demapper and as a baseline against which the LUT-compiled approach can be compared. The arXiv page lists only "Globecom 2019" as venue; the exact proceedings title was not verified.}
+}
+
+% rank 5: SDR over-the-air training, neural iterative demapping with LDPC, bit-metric decoding.
+@article{Cammerer2019Trainable,
+  author = {Cammerer, Sebastian and Ait Aoudia, Fay{\c{c}}al and D{\"o}rner, Sebastian and Stark, Maximilian and Hoydis, Jakob and ten Brink, Stephan},
+  title  = {Trainable Communication Systems: Concepts and Prototype},
+  journal = {IEEE Transactions on Communications},
+  volume  = {68},
+  number  = {9},
+  pages   = {5489--5503},
+  year   = {2020},
+  eprint = {1911.13055},
+  archivePrefix = {arXiv},
+  doi     = {10.1109/TCOMM.2020.3002915},
+  url     = {https://doi.org/10.1109/TCOMM.2020.3002915},
+  annote = {Studies trainable transmitters and receivers optimised on bit-wise mutual information so they work with practical bit-metric decoders, including a differentiable neural iterative demapping and decoding structure evaluated with an 802.11n LDPC code. A software-defined-radio prototype is trained end to end over a real wireless channel. It combines three themes of the project: learned demapping around an LDPC decoder, bit-metric (LLR) interfaces, and training on real radio hardware. The project differs by deploying inference at line rate in FPGA logic rather than on a host, by using binarized models, and by obtaining labels from LDPC decoding of captured frames. Cite as the key example of hardware-in-the-loop training of LLR-producing receivers and of the coded-system rationale for optimising BLER rather than symbol error. ArXiv comments state it was submitted to IEEE Trans. Commun.; publication status was not verified.}
+}
+
+% rank 6: first over-the-air trained learned link on SDRs; motivates training on real captures.
+@article{Doerner2018OverTheAir,
+  author  = {D{\"o}rner, Sebastian and Cammerer, Sebastian and Hoydis, Jakob and ten Brink, Stephan},
+  title   = {Deep Learning-Based Communication Over the Air},
+  journal = {IEEE Journal of Selected Topics in Signal Processing},
+  volume  = {12},
+  number  = {1},
+  pages   = {132--143},
+  year    = {2018},
+  doi     = {10.1109/JSTSP.2017.2784180},
+  eprint  = {1707.03384},
+  archivePrefix = {arXiv},
+  url     = {https://doi.org/10.1109/JSTSP.2017.2784180},
+  annote  = {Demonstrates a full communication system composed only of neural networks on unsynchronized off-the-shelf SDRs, trained with open-source deep learning libraries and reaching block error rates within about 1 dB of a practical baseline. It addresses the missing channel gradient with a two-step transfer-learning procedure and adds a neural frame synchronisation module. It is the foundational evidence that learned physical-layer components can be trained on, and work over, real radio channels. The project shares the over-the-air training motivation but differs by learning only two receiver stages inside a conventional OFDM/NR-LDPC chain, labelling captures via LDPC decoding rather than known transmitted data alone, and running inference in FPGA fabric at line rate. Cite as motivation for over-the-air-trained receivers and for the practical challenges of real-channel training.}
+}
+
+% rank 7: the FPGA BNN inference framework the proposal already builds on; needed as the design baseline.
+@inproceedings{Umuroglu2017FINN,
+  author    = {Umuroglu, Yaman and Fraser, Nicholas J. and Gambardella, Giulio and Blott, Michaela and Leong, Philip and Jahre, Magnus and Vissers, Kees},
+  title     = {{FINN}: A Framework for Fast, Scalable Binarized Neural Network Inference},
+  booktitle = {Proceedings of the 2017 ACM/SIGDA International
+               Symposium on Field-Programmable Gate Arrays},
+  year      = {2017},
+  pages     = {65--74},
+  publisher = {ACM},
+  doi       = {10.1145/3020078.3021744},
+  eprint    = {1612.07119},
+  archivePrefix = {arXiv},
+  url     = {https://doi.org/10.1145/3020078.3021744},
+  annote    = {Presents a heterogeneous streaming architecture that maps binarized networks to FPGA accelerators with compute resources tailored per layer, reporting for example 12.3 million MNIST classifications per second at 0.31 microseconds latency on a ZC706 board. It is the reference BNN-on-FPGA framework. The project uses the same XNOR/popcount idea and thresholded activations but targets signal-processing inputs (thermometer-coded receiver features and LLR magnitudes), a single shared 256-wide XNOR engine with run-time reloadable weights, and a much smaller device where slices are the binding resource. FINN-style flows fix weights at synthesis time, whereas here the model is uploaded to RAM without rebuilding the bitstream. Cite as the foundation for binary inference on FPGAs and as the contrast between build-time-specialised and run-time-loadable engines.}
+}
+
+% rank 8: standard-compliant real-time 5G NR neural receiver; shows the deployment trend at the high end.
+@inproceedings{Wiesmayr2024StandardCompliant,
+  author = {Wiesmayr, Reinhard and Cammerer, Sebastian and Ait Aoudia, Fay{\c{c}}al and Hoydis, Jakob and Zakrzewski, Jakub and Keller, Alexander},
+  title  = {Design of a Standard-Compliant Real-Time Neural Receiver for {5G NR}},
+  booktitle = {2025 IEEE International Conference on Machine Learning for Communication and Networking (ICMLCN)},
+  pages  = {1--6},
+  year   = {2025},
+  eprint = {2409.02912},
+  archivePrefix = {arXiv},
+  doi     = {10.1109/ICMLCN64995.2025.11140048},
+  url     = {https://doi.org/10.1109/ICMLCN64995.2025.11140048},
+  annote = {Describes how to deploy a multi-user MIMO neural receiver in a real 5G NR system, with an adaptive architecture supporting dynamic modulation and coding schemes without retraining, and TensorRT inference under 1 ms on an A100 GPU at a loss below 0.7 dB. It also studies site-specific fine-tuning. It shows that real-time, standard-compatible neural receivers are an active goal and that model size must be constrained for latency. The project sits at the opposite end of the resource spectrum, a few tens of kilobytes of binary model on a low-cost FPGA, and replaces whole-receiver networks with two small stages that preserve the conventional chain. Cite as motivation (industrial interest in neural receivers for NR) and as a contrasting GPU-based approach.}
+}
+
+% rank 9: neural-augmented LDPC/BP decoding; contrasts with fixing the soft inputs to the decoder.
+@article{Nachmani2018ImprovedDecoding,
+  author  = {Nachmani, Eliya and Marciano, Elad and Lugosch, Loren and Gross, Warren J. and Burshtein, David and Be'ery, Yair},
+  title   = {Deep Learning Methods for Improved Decoding of Linear Codes},
+  journal = {IEEE Journal of Selected Topics in Signal Processing},
+  volume  = {12},
+  number  = {1},
+  pages   = {119--131},
+  year    = {2018},
+  doi     = {10.1109/JSTSP.2017.2788405},
+  eprint  = {1706.07043},
+  archivePrefix = {arXiv},
+  url     = {https://doi.org/10.1109/JSTSP.2017.2788405},
+  annote  = {Unrolls belief-propagation and min-sum decoding into neural networks with learned edge weights, improving standard decoders and allowing parameter sharing across iterations. This is the canonical neural-augmented decoding work. The project takes the complementary route: it leaves the NR-LDPC decoder untouched and instead improves the LLRs (and, before that, the equalised symbols) that the decoder consumes, so the learned logic is independent of code and decoder implementation. Training labels come from the LDPC decoder itself on captured frames. Cite as a contrasting approach (learn inside the decoder versus learn the decoder inputs) and as support for the claim that learned components can improve classical LDPC pipelines. Volume and pages were not verified from the fetched page.}
+}
+
+% rank 10: 5G-compliant learned receiver outputting soft bits for LDPC; shows learned equalisation plus demapping from data.
+@article{Honkala2020DeepRx,
+  author = {Honkala, Mikko and Korpi, Dani and Huttunen, Janne M. J.},
+  title  = {{DeepRx}: Fully Convolutional Deep Learning Receiver},
+  journal = {IEEE Transactions on Wireless Communications},
+  volume  = {20},
+  number  = {6},
+  pages   = {3925--3940},
+  year   = {2021},
+  eprint = {2005.01494},
+  archivePrefix = {arXiv},
+  doi     = {10.1109/TWC.2021.3054520},
+  url     = {https://doi.org/10.1109/TWC.2021.3054520},
+  annote = {Proposes a fully convolutional network that maps the frequency-domain received signal, with pilot and data symbols as input, directly to soft bits compatible with 5G channel coding, outperforming conventional receivers on 3GPP channel models. The authors attribute part of the gain to the network exploiting the known constellation and the local symbol distribution, which is the same effect the project's symbol-correction table captures with a much smaller binary model. The project differs by being hardware-implemented, by operating after equalisation on per-subcarrier-group state rather than replacing channel estimation, and by validating on air. Cite as motivation that learned receivers exploit constellation structure left by conventional equalisers, and as a high-complexity floating-point contrast. The arXiv page lists no journal reference; later publication was not verified.}
+}

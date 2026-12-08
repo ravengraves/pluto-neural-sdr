@@ -1,0 +1,87 @@
+{
+  "method": "interpolated exact train-only BLER curve",
+  "epochs": [
+    {
+      "epoch": 10,
+      "train_curve_loss": 0.45852438320067973,
+      "validation_macro_bler": 0.5283164832179993,
+      "seconds": 11.081116437911987
+    },
+    {
+      "epoch": 20,
+      "train_curve_loss": 0.4572261042409079,
+      "validation_macro_bler": 0.5276949769029106,
+      "seconds": 11.097926378250122
+    },
+    {
+      "epoch": 30,
+      "train_curve_loss": 0.4582831786057066,
+      "validation_macro_bler": 0.5272905045937321,
+      "seconds": 11.122844934463501
+    },
+    {
+      "epoch": 40,
+      "train_curve_loss": 0.4585940097133371,
+      "validation_macro_bler": 0.5270219376673401,
+      "seconds": 11.106180667877197
+    },
+    {
+      "epoch": 50,
+      "train_curve_loss": 0.4573116837846025,
+      "validation_macro_bler": 0.5270294090342825,
+      "seconds": 11.076220750808716
+    },
+    {
+      "epoch": 60,
+      "train_curve_loss": 0.4580828533379163,
+      "validation_macro_bler": 0.5269651258766834,
+      "seconds": 11.070880651473999
+    },
+    {
+      "epoch": 70,
+      "train_curve_loss": 0.4586218040677803,
+      "validation_macro_bler": 0.5272144807274325,
+      "seconds": 11.111430168151855
+    },
+    {
+      "epoch": 80,
+      "train_curve_loss": 0.4584783457729881,
+      "validation_macro_bler": 0.5272137913651106,
+      "seconds": 11.097354888916016
+    },
+    {
+      "epoch": 90,
+      "train_curve_loss": 0.45735503740876526,
+      "validation_macro_bler": 0.5272424136845495,
+      "seconds": 11.085581541061401
+    },
+    {
+      "epoch": 100,
+      "train_curve_loss": 0.45740195452533944,
+      "validation_macro_bler": 0.5271929106801051,
+      "seconds": 11.182308912277222
+    },
+    {
+      "epoch": 110,
+      "train_curve_loss": 0.45715829493654103,
+      "validation_macro_bler": 0.5271980406033493,
+      "seconds": 11.166849851608276
+    }
+  ],
+  "best_epoch": 60,
+  "scales": [
+    0.125,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    2.0,
+    4.0
+  ],
+  "logscale_penalty": 0.02,
+  "physical_run_weight": 32,
+  "seed": 150104729,
+  "test_opened": false
+}

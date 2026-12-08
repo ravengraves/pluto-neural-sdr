@@ -1,0 +1,2610 @@
+{
+  "seed": 781225,
+  "steps": 64,
+  "capture_manifest_sha256": "fdcfbdc92f7a6e35e421f0d8aace9de3f6ae0ca5cb72540ceef7c40dd6eb1671",
+  "labelled": 268,
+  "captures": 273,
+  "modes": [
+    [
+      false,
+      false
+    ],
+    [
+      false,
+      true
+    ],
+    [
+      true,
+      false
+    ],
+    [
+      true,
+      true
+    ]
+  ],
+  "mods": {
+    "0": {
+      "selected_step": 16,
+      "checkpoints": [
+        {
+          "step": 0,
+          "errors": [
+            1467,
+            1551,
+            1468
+          ]
+        },
+        {
+          "step": 4,
+          "errors": [
+            1458,
+            1552,
+            1464
+          ]
+        },
+        {
+          "step": 16,
+          "errors": [
+            1459,
+            1554,
+            1462
+          ]
+        },
+        {
+          "step": 32,
+          "errors": [
+            1462,
+            1557,
+            1463
+          ]
+        },
+        {
+          "step": 64,
+          "errors": [
+            1464,
+            1557,
+            1462
+          ]
+        }
+      ],
+      "new_train_blocks": 4697,
+      "historical_train_blocks": 792,
+      "simulation": [
+        {
+          "id": "sim_2789_m0",
+          "trajectory": "train_joint_co_moving_brake_100_a9.npz",
+          "seed": 150113096,
+          "blocks": 22,
+          "sha256": "539d9253224de44087efeb0d60616a719405e4a6e6a80c18e214ec4cbb26af26",
+          "frame_sha256": "1d1e055fa23c3e859e82a6d5fd002ddcaa1999dd29c177f107325a2f0b3348c7"
+        },
+        {
+          "id": "sim_2595_m0",
+          "trajectory": "train_joint_both_independent_circle_30.0_5.npz",
+          "seed": 150112514,
+          "blocks": 22,
+          "sha256": "676938734e51a51c7b4223154bdde93283ab63737460a214ff1e65432f77450c",
+          "frame_sha256": "e74608812987b67189fcac068d811371844d48823cabd6e8380a5ac874c14a05"
+        },
+        {
+          "id": "sim_3867_m0",
+          "trajectory": "train_joint_moving_nr_ramp_up_10_a9.npz",
+          "seed": 150116330,
+          "blocks": 22,
+          "sha256": "0dc5ee98ee6260a7132e841b6d0d082b483f411a8d4a3fb1cdb254a3abeb5c2a",
+          "frame_sha256": "b76b60221769514d2f3087bba8126966a2784fe6510e4da514fb68bdd6acd4d2"
+        },
+        {
+          "id": "sim_4913_m0",
+          "trajectory": "train_joint_opposing_straight_60.0_1.npz",
+          "seed": 150119468,
+          "blocks": 22,
+          "sha256": "25c729bb411ba14e85b9db283bf430dd88de9675d45a57701bfd984738296efe",
+          "frame_sha256": "e7067a1468e3e7426f9f653ab08cec3f968218eaae49ef41f0d5cb19f8a8e2ea"
+        },
+        {
+          "id": "sim_4233_m0",
+          "trajectory": "train_joint_nominal_drone_nr_drone_ue_straight_u0_n2.npz",
+          "seed": 150117428,
+          "blocks": 22,
+          "sha256": "207c20d2bcac323c50e5cd7c1a806942c26d503e1184a61b328f725b651cc09c",
+          "frame_sha256": "adf43a13a22c8dea568c940903d0abf5a9db8a96e1c45b0ae773482cd8619401"
+        },
+        {
+          "id": "sim_3671_m0",
+          "trajectory": "train_joint_hovering_nr_figure8_100.0_6.npz",
+          "seed": 150115742,
+          "blocks": 22,
+          "sha256": "e43cc5743412ca437a8634124c2836f07929d619157ad3f17606da725fa92d73",
+          "frame_sha256": "3668fa7fedc29806fefe668f0464f0d1086c203bdbcceb3bc4df474b1117279d"
+        },
+        {
+          "id": "sim_4262_m0",
+          "trajectory": "train_joint_nominal_drone_nr_drone_ue_straight_u2_n0.5.npz",
+          "seed": 150117515,
+          "blocks": 22,
+          "sha256": "31e9a07c595a2e925f91695b14af4901be11ec900aa882135c5419af31d1f85d",
+          "frame_sha256": "3d2cc9423e1ff32767fa16747846b497a16bae6edca93021f62fa6620bcb9619"
+        },
+        {
+          "id": "sim_2874_m0",
+          "trajectory": "train_joint_co_moving_ramp_up_60_a5.npz",
+          "seed": 150113351,
+          "blocks": 22,
+          "sha256": "6bcc903e84034621ffe2b24f1b80ac01343594e4a5257c186e3629bcb2569951",
+          "frame_sha256": "d2927f391c5c2b9821e2137f8f1af181141617c31a506244e0731b75cbde54ae"
+        },
+        {
+          "id": "sim_4237_m0",
+          "trajectory": "train_joint_nominal_drone_nr_drone_ue_straight_u0.1_n0.npz",
+          "seed": 150117440,
+          "blocks": 22,
+          "sha256": "19b39a6b9b68b61b8e69bd7eccc5240e6d9aeb1cb3c0ac63411a1846475e6daa",
+          "frame_sha256": "c1b12f05df6746049d9a0774543a33b7f280277cb5de90600758968d1a648839"
+        },
+        {
+          "id": "sim_3541_m0",
+          "trajectory": "train_joint_ground_ue_hover_1.0_0.npz",
+          "seed": 150115352,
+          "blocks": 22,
+          "sha256": "93655eadad2f0f267975bf4f219db7494a7c90bbab432eb3b7bdf97c652dc499",
+          "frame_sha256": "a77da132295722396b52b4f82885d437ce406a2f3e957ebcfd58172f7b506465"
+        },
+        {
+          "id": "sim_4771_m0",
+          "trajectory": "train_joint_opposing_ramp_up_10_a9.npz",
+          "seed": 150119042,
+          "blocks": 22,
+          "sha256": "4987891f5e05d3a4a0a56f4bf1d059ca03fa32d1f61424ee65b796884564bd92",
+          "frame_sha256": "d7d9f5e07297f05fc17708768e0b818a143081f6c2ec1270e29755b89cdb3e22"
+        },
+        {
+          "id": "sim_3207_m0",
+          "trajectory": "train_joint_fixed_nr_random_walk_100.0_8.npz",
+          "seed": 150114350,
+          "blocks": 22,
+          "sha256": "106cc97c0b2bd3fc34fc2fe75a10faadc11787f9a9236dfb71df12fd444ff916",
+          "frame_sha256": "3efeea1b8b891e096d289cdb31251fb5b04f23ea90137871ca6641dd9deb3706"
+        },
+        {
+          "id": "sim_3455_m0",
+          "trajectory": "train_joint_ground_nr_stop_start_10.0_2.npz",
+          "seed": 150115094,
+          "blocks": 22,
+          "sha256": "0051de7f48e0b4e91b011c37812e49e290620ae04aa6064bb2bc291a2c2c8c9c",
+          "frame_sha256": "338bc33f322b0a99c5d9a0f0802a58bff49ea0d4465e6453a159546ca15d4d70"
+        },
+        {
+          "id": "sim_3565_m0",
+          "trajectory": "train_joint_ground_ue_square_10.0_4.npz",
+          "seed": 150115424,
+          "blocks": 22,
+          "sha256": "7b858c3c329ee966cf5146883a198674a23837a34c6a51faac44eeab6eb1e2be",
+          "frame_sha256": "dc4a4ca5e5e98a4794a8da83e98538f4b78a44a33d0d32d858cb2cbacc3aa4f2"
+        },
+        {
+          "id": "sim_4270_m0",
+          "trajectory": "train_joint_nominal_drone_nr_drone_ue_straight_u5_n0.5.npz",
+          "seed": 150117539,
+          "blocks": 22,
+          "sha256": "daa79a6b08451ff93436ad0862497d0abb9355b24559202e9dbe7a3bd9a62efd",
+          "frame_sha256": "b2fb7859af480c9b7c6cc7714858084f2a7f1d0b68ef1bdd3fd6ed7f751957c7"
+        },
+        {
+          "id": "sim_4012_m0",
+          "trajectory": "train_joint_nominal_drone_nr_drone_ue_random_walk_u0_n0.npz",
+          "seed": 150116765,
+          "blocks": 22,
+          "sha256": "0c44d1efc5f717d31ecf0627b2e4d962b68071eb70df21d628be01e1939108fa",
+          "frame_sha256": "cb60bae7ccf3ac713957bfcf74d79b301b094f6bb11c8393cdbf0b6d05273111"
+        },
+        {
+          "id": "sim_4328_m0",
+          "trajectory": "train_joint_nominal_drone_nr_rover_ue_square_u0_n2.npz",
+          "seed": 150117713,
+          "blocks": 22,
+          "sha256": "44cac38cc4cfbe4d996ad74dcfa1de2475a6366c06a3adbf8a4adff1f1378106",
+          "frame_sha256": "62c275303f77994c2985e01cfce997e092c460380a45b0cf56ee44ff45f666f1"
+        },
+        {
+          "id": "sim_2820_m0",
+          "trajectory": "train_joint_co_moving_hover_0.0_0.npz",
+          "seed": 150113189,
+          "blocks": 22,
+          "sha256": "84aa14b52bb5b226cdc841e79a3318690f675e06eb4a5c3c187378c094410b94",
+          "frame_sha256": "3e5f833d1f533c1f3b4e539b79703697ac69340afc0f955680bd24c6d8f95e1d"
+        },
+        {
+          "id": "sim_4256_m0",
+          "trajectory": "train_joint_nominal_drone_nr_drone_ue_straight_u1_n2.npz",
+          "seed": 150117497,
+          "blocks": 22,
+          "sha256": "a9225a197bfd3ae4f83a9f362945104a7e1863399d3d5dd45d2f2db23864d16f",
+          "frame_sha256": "27ee74855990349f9993b7d4943b55e7f6440260c86734c6fe51aa8174205fae"
+        },
+        {
+          "id": "sim_3635_m0",
+          "trajectory": "train_joint_ground_ue_waypoints_100.0_7.npz",
+          "seed": 150115634,
+          "blocks": 22,
+          "sha256": "d4520de2b91bb8da0dc704870543850d571ba44dd310e6d56c7435f5205fb072",
+          "frame_sha256": "7e819e5daac1e75651f772d4d99011c788a31082f479118cfa36043229f3321c"
+        },
+        {
+          "id": "sim_2606_m0",
+          "trajectory": "train_joint_both_independent_figure8_5.0_6.npz",
+          "seed": 150112547,
+          "blocks": 22,
+          "sha256": "b7015a94b559c00acae0f4fcc4059569104ec094a2ae8384ea14f6e04cf3fc62",
+          "frame_sha256": "76e9e890273b635454e169b67f1bbceccb339a93d53afb5b6e93953b8b059194"
+        },
+        {
+          "id": "sim_4369_m0",
+          "trajectory": "train_joint_nominal_drone_nr_rover_ue_square_u5_n2.npz",
+          "seed": 150117836,
+          "blocks": 22,
+          "sha256": "e002f16a423c36099cebfd82dd3b43cf8295fa8e2f78d38aa0d5a5e3131a449b",
+          "frame_sha256": "37c2b13382734898a120eef15427669973d9d60d946cc5c570e6536b4621fb72"
+        },
+        {
+          "id": "sim_3518_m0",
+          "trajectory": "train_joint_ground_ue_circle_10.0_5.npz",
+          "seed": 150115283,
+          "blocks": 22,
+          "sha256": "39c7cc33c867d43b81598a0a6862201cf16ac8c73782c0977d39c763668e7dec",
+          "frame_sha256": "272a5d2b6db7dc1ecdd7c420c5e5e3030b16fa1769ede7668534dae81e460497"
+        },
+        {
+          "id": "sim_4228_m0",
+          "trajectory": "train_joint_nominal_drone_nr_drone_ue_straight_u0_n0.npz",
+          "seed": 150117413,
+          "blocks": 22,
+          "sha256": "090441b0ff944c750f4d5d17f3c8e4fbee21c386636eeb4e18193578d30e5c08",
+          "frame_sha256": "c262ce6d82ea7ae6b80fb5698f8bfe4be0378925138aff2c12ee80fa53d8decc"
+        },
+        {
+          "id": "sim_2578_m0",
+          "trajectory": "train_joint_both_independent_accelerate_1.0_3.npz",
+          "seed": 150112463,
+          "blocks": 22,
+          "sha256": "abbca8d0cfb5bf92a234604418ed71f4bf1b92e318fe09030dae554d8d73f3ac",
+          "frame_sha256": "96f8c9fa56ad8b40d8d77a909895f99c865739d48c7cefeb48c2139dc25372ae"
+        },
+        {
+          "id": "sim_3992_m0",
+          "trajectory": "train_joint_moving_nr_straight_5.0_1.npz",
+          "seed": 150116705,
+          "blocks": 22,
+          "sha256": "078d954bdf25a9b9ab4c0bd8d4edb01c6c4bca672efbeef1a518208f80e13427",
+          "frame_sha256": "ff3643244a10485cae705f9769a292b7e10e951cb8c8d707726f205a0e9b9d1d"
+        },
+        {
+          "id": "sim_3502_m0",
+          "trajectory": "train_joint_ground_ue_accelerate_1.0_3.npz",
+          "seed": 150115235,
+          "blocks": 22,
+          "sha256": "f19026bc3ba1b5cb075e9d81c736994f5d8c20dc214ef88f89a3990655df0049",
+          "frame_sha256": "a4b7755bfdc544970a2ee76eac737f7aaa13fcddcaaa4da9a82f22aa640f1e44"
+        },
+        {
+          "id": "sim_2921_m0",
+          "trajectory": "train_joint_co_moving_square_5.0_4.npz",
+          "seed": 150113492,
+          "blocks": 22,
+          "sha256": "2b8a9f82a057f714a69e3596f57a8f7b19bdfb177565a1fa0c51f357136093db",
+          "frame_sha256": "8df99fa987be355dfde22d9f1069fa694a18b7c58ac1b1e1fe8efae2e5cdb6c9"
+        },
+        {
+          "id": "sim_3767_m0",
+          "trajectory": "train_joint_moving_nr_accelerate_1.0_3.npz",
+          "seed": 150116030,
+          "blocks": 22,
+          "sha256": "367a95ebacd1d030b0ed3b37d9a750a55344842c44aaed83c73d8b1e4a5fb777",
+          "frame_sha256": "857fd734cac32b9e697bcd1193c873a3df5ddcead3047b0c9f12bf330bbf679b"
+        },
+        {
+          "id": "sim_3282_m0",
+          "trajectory": "train_joint_fixed_nr_stop_start_30.0_2.npz",
+          "seed": 150114575,
+          "blocks": 22,
+          "sha256": "67e0eefd90dc4e17f33433c305d591af9b805b85476e282090efb34885fa7563",
+          "frame_sha256": "ff5300c8ee07a56a0e82fcf2991b4a50b4d307fb10db344e15e6bf4db171938d"
+        },
+        {
+          "id": "sim_3753_m0",
+          "trajectory": "train_joint_hovering_nr_waypoints_1.0_7.npz",
+          "seed": 150115988,
+          "blocks": 22,
+          "sha256": "38fdf5c25000cc605f74aa13704fc4a0879b6174d9ea9a5ddf4f970776334bf6",
+          "frame_sha256": "b17fc54fe8fe0bd8f4f014780f99552d42d635ce2a1cfde24213da4f181d66eb"
+        },
+        {
+          "id": "sim_3134_m0",
+          "trajectory": "train_joint_fixed_nr_circle_5.0_5.npz",
+          "seed": 150114131,
+          "blocks": 22,
+          "sha256": "206695f5c7a6e2b2ca540dd4f1d131f7f99ef401b269088ccc4fae8e2fc7711c",
+          "frame_sha256": "2d29ee7d6704ac54005b033eced3de46d567fb29400115817e9b0dfa10e9a69d"
+        },
+        {
+          "id": "sim_2751_m0",
+          "trajectory": "train_joint_co_moving_brake_30_a9.npz",
+          "seed": 150112982,
+          "blocks": 22,
+          "sha256": "2384a2b1f707ce9f6ef20e73f51f0f151580d5d9712c2d2d4409e44057287b57",
+          "frame_sha256": "896930338e1cb5f66e07f846d9cce91e2eac67e9cfa818d68fbf59846612a9a3"
+        },
+        {
+          "id": "sim_3543_m0",
+          "trajectory": "train_joint_ground_ue_hover_5.0_0.npz",
+          "seed": 150115358,
+          "blocks": 22,
+          "sha256": "5e68e13adb45b4268c1a73fcd85dfe345cfa133c369b6aa38386be1d9a13eae8",
+          "frame_sha256": "83f137816f79aefd123a3dae6ddd2db9a252f8bdc58e53c1c6d4a28199e9e91c"
+        },
+        {
+          "id": "sim_3409_m0",
+          "trajectory": "train_joint_ground_nr_random_walk_0.0_8.npz",
+          "seed": 150114956,
+          "blocks": 22,
+          "sha256": "afa0647db724bb0c3cc768f0910b91e800536a24e42375f6e4130242b3067596",
+          "frame_sha256": "c07fc32b2086ec1b9a8fa6924abb6bb68769cc26d42c30b5e6897f4166b6c903"
+        },
+        {
+          "id": "sim_3351_m0",
+          "trajectory": "train_joint_fixed_nr_straight_100.0_1.npz",
+          "seed": 150114782,
+          "blocks": 22,
+          "sha256": "8881cc0aebda35a40b42c1fe469530dfaaf4ca1ac40444597206d692c7d26841",
+          "frame_sha256": "304b458046afabc48868105bf4b3e59fc48c158b672e696fa6bc1a31ad7eae18"
+        },
+        {
+          "id": "sim_3749_m0",
+          "trajectory": "train_joint_hovering_nr_straight_100.0_1.npz",
+          "seed": 150115976,
+          "blocks": 22,
+          "sha256": "28f30b769411b76d5536f6ae6d8c633ad8254d586ff269f9855449853ff28d53",
+          "frame_sha256": "ee972fc8ef7f5e89b4191b6c42417d6df60d4daa3c6f7c968eae4499b94373c6"
+        },
+        {
+          "id": "sim_2700_m0",
+          "trajectory": "train_joint_co_moving_accelerate_1.0_3.npz",
+          "seed": 150112829,
+          "blocks": 22,
+          "sha256": "880c1d781e200683fa22f9ab069cdd5bbe8930e8671f2abf46688d57456a4c44",
+          "frame_sha256": "afa2775951af05f7a7f33971cfe6e70448bd49181d6c233d1620466c8b7fdf85"
+        },
+        {
+          "id": "sim_4300_m0",
+          "trajectory": "train_joint_nominal_drone_nr_rover_ue_random_walk_u1_n0.npz",
+          "seed": 150117629,
+          "blocks": 22,
+          "sha256": "65000f50dafb0f5cadd05d7a12e1c31e160b06aa34f117eabb125fdd9f9c0938",
+          "frame_sha256": "094ce40a6ea5081b23d9a5b7076ff3bf6574be2d006a159f620cc4aa925ef55e"
+        },
+        {
+          "id": "sim_3384_m0",
+          "trajectory": "train_joint_ground_nr_circle_10.0_5.npz",
+          "seed": 150114881,
+          "blocks": 22,
+          "sha256": "27731fea31ee1932980f18121f70275b2561f7cb1d0699be90695581c7311143",
+          "frame_sha256": "3a5ec0136e724c9a1bfc9bc4970a06979e3fb09714e9c01a8a633f1dca6df97a"
+        },
+        {
+          "id": "sim_2692_m0",
+          "trajectory": "train_joint_both_independent_waypoints_1.0_7.npz",
+          "seed": 150112805,
+          "blocks": 22,
+          "sha256": "1486d1d4099cd3cba85f7c1ef797d3b0b6568875a9f07268453d969158d12e68",
+          "frame_sha256": "0c6fe85929be6b19e43fde31c90f0ea1a0fa504851613c8a7aa7052c52c75d6a"
+        },
+        {
+          "id": "sim_3255_m0",
+          "trajectory": "train_joint_fixed_nr_stop_start_10.0_2.npz",
+          "seed": 150114494,
+          "blocks": 22,
+          "sha256": "7d7b4d8f98b6bc9ec29916b8d4bd55d0b6aadda8fa15c594fa395dd25b8c93c8",
+          "frame_sha256": "d07b2f7e2f2f35b266c116294be1819c158af672e0395ceab9ded0b83ad6eb24"
+        },
+        {
+          "id": "sim_3032_m0",
+          "trajectory": "train_joint_co_moving_straight_10.0_1.npz",
+          "seed": 150113825,
+          "blocks": 22,
+          "sha256": "c6eb9685530fc8e53de4ec12864ae6a1f5cff377f0ba4ed023df777805f27a0d",
+          "frame_sha256": "22c67804b6454fb2955449933d9246855a637c32896686a5fa715d3820495a53"
+        },
+        {
+          "id": "sim_3181_m0",
+          "trajectory": "train_joint_fixed_nr_ramp_up_30_a2.npz",
+          "seed": 150114272,
+          "blocks": 22,
+          "sha256": "dd453de53293e4cbcbf8a023978c9db2392e6edcca58b149682600ec3c222ee9",
+          "frame_sha256": "fb3ab21fe9a63c301b81574993dd95c2b3f816897897c1eee0e172ccf7f0d272"
+        },
+        {
+          "id": "sim_4765_m0",
+          "trajectory": "train_joint_opposing_ramp_up_10_a2.npz",
+          "seed": 150119024,
+          "blocks": 22,
+          "sha256": "f9e141ac3610197a4df396e30c5b57f72ede40ecd159ad8fbf68eda7db59e4e9",
+          "frame_sha256": "7112a7d201dbde809cfb46a2321510dc87f41e16e00359067f007dfaf1670a95"
+        },
+        {
+          "id": "sim_4085_m0",
+          "trajectory": "train_joint_nominal_drone_nr_drone_ue_square_u1_n0.npz",
+          "seed": 150116984,
+          "blocks": 22,
+          "sha256": "f5f179713eb9e713680edeb30f18e1ce51b69cb46e99ecdc4a502ca91065c38a",
+          "frame_sha256": "cb93b1407add59bbab9aae92f906ea3d9dec51f484dba2b06c8769baf07cd88c"
+        },
+        {
+          "id": "sim_4362_m0",
+          "trajectory": "train_joint_nominal_drone_nr_rover_ue_square_u2_n5.npz",
+          "seed": 150117815,
+          "blocks": 22,
+          "sha256": "6365fbff0de46b49d0fa4cd10dac0725a8a2d592bd3b8217e09173788a3042a8",
+          "frame_sha256": "fbfa7262ac6cc1f555e236c5c21f6ccb2a62dc57f850bdba6b52d8f4d7ca0a76"
+        },
+        {
+          "id": "sim_3413_m0",
+          "trajectory": "train_joint_ground_nr_random_walk_5.0_8.npz",
+          "seed": 150114968,
+          "blocks": 22,
+          "sha256": "78b7e5cc1c5aab085ee572e6dd0705d5e893de675a3774f888090d94a713e3af",
+          "frame_sha256": "dc3c8102c7fa8fa0a9cc2528b615794640adace902497c3dc71fa58c8df9b14e"
+        },
+        {
+          "id": "sim_4716_m0",
+          "trajectory": "train_joint_opposing_brake_60_a5.npz",
+          "seed": 150118877,
+          "blocks": 22,
+          "sha256": "8678615d9db93180947fb7ea852eb3abca70e3c5381cbff6b36e03517bb62e46",
+          "frame_sha256": "a43cf4bdaef1794e138587e13b7e0afc3cc28de1f26fab1c5b05301b98da6e28"
+        },
+        {
+          "id": "sim_3206_m0",
+          "trajectory": "train_joint_fixed_nr_random_walk_60.0_8.npz",
+          "seed": 150114347,
+          "blocks": 22,
+          "sha256": "e5c726a855d746b5fea792517c79d28da6656a14161626161b34f84488768a37",
+          "frame_sha256": "f40da2d35f4769290affca962a508d7d2d8228811ddaaa625f0302ccd45cb258"
+        },
+        {
+          "id": "sim_3828_m0",
+          "trajectory": "train_joint_moving_nr_circle_30.0_5.npz",
+          "seed": 150116213,
+          "blocks": 22,
+          "sha256": "96b6a5295c9eb7f0552ce636b1790ace5cefd1e3510a55252942938475bba48c",
+          "frame_sha256": "1ed9f1a19587fcaab3b39d78b28815d44f6404f4ab44034e810d8a0f507135fd"
+        },
+        {
+          "id": "sim_2952_m0",
+          "trajectory": "train_joint_co_moving_stop_start_10_a2.npz",
+          "seed": 150113585,
+          "blocks": 22,
+          "sha256": "bf1377aaf557762220ec0dac293c4105ae3764b479410e82d891d77e309a9b39",
+          "frame_sha256": "ea63861611a7202f2d3b25cc66e7bd15417685d2ae40fb6ce4601633d911820a"
+        },
+        {
+          "id": "sim_4516_m0",
+          "trajectory": "train_joint_nominal_drone_nr_rover_ue_straight_u1_n0.npz",
+          "seed": 150118277,
+          "blocks": 22,
+          "sha256": "5e91e4680a69cf9620cfc61587e49233519e590d429be4a4f9509d312f360537",
+          "frame_sha256": "f2a40ff094b8f9fae464e65cea217fb8af6d43cabe07a778ab5ca95382c469a0"
+        },
+        {
+          "id": "sim_2629_m0",
+          "trajectory": "train_joint_both_independent_random_walk_1.0_8.npz",
+          "seed": 150112616,
+          "blocks": 22,
+          "sha256": "cb7d0c10affdb0f2f86679d9225c4b322be5b8b1d730b5da08fab1ae096b2231",
+          "frame_sha256": "16d0ecdf6770fe77b6472d177f6bd22567a4fb17434e35a0a173715bbace024d"
+        },
+        {
+          "id": "sim_4371_m0",
+          "trajectory": "train_joint_nominal_drone_nr_rover_ue_square_u5_n5.npz",
+          "seed": 150117842,
+          "blocks": 22,
+          "sha256": "60e3bc93f9eacaf7a05fc1368c8c083da1eb27e96080bd5b44a15be0ad2d5e63",
+          "frame_sha256": "b0372fe6ac5e96de8752e5b0c58f7bde800ec22312a7cb88a29500383c34448e"
+        },
+        {
+          "id": "sim_2991_m0",
+          "trajectory": "train_joint_co_moving_stop_start_60_a2.npz",
+          "seed": 150113702,
+          "blocks": 22,
+          "sha256": "cdb18d10a5a29188120b8523e40d0597657c518205879b7c4a07a699328c7dd3",
+          "frame_sha256": "5639fbd526e1b4ac2247bff6b23dcf283ccc98a864c9f666e3bcfe222791002c"
+        },
+        {
+          "id": "sim_3310_m0",
+          "trajectory": "train_joint_fixed_nr_stop_start_60_a9.npz",
+          "seed": 150114659,
+          "blocks": 22,
+          "sha256": "6a09fade60ea0e786b45fadcd0bc26867774393f72a1dbc3c3c3ff26f8d77882",
+          "frame_sha256": "d99679f9458e61829569bcd60760efd2c233913b893bf24c8d2cf17e1a084bd6"
+        },
+        {
+          "id": "sim_2735_m0",
+          "trajectory": "train_joint_co_moving_brake_30_a0.5.npz",
+          "seed": 150112934,
+          "blocks": 22,
+          "sha256": "abf2779012dc680139f008f7890df377a1be0de19ea122ba226772119e6d645a",
+          "frame_sha256": "dbb67ec93b06afd044346e49abfd6d25c70b963b056724c6e744ee6e4f86d51f"
+        },
+        {
+          "id": "sim_4054_m0",
+          "trajectory": "train_joint_nominal_drone_nr_drone_ue_random_walk_u5_n0.5.npz",
+          "seed": 150116891,
+          "blocks": 22,
+          "sha256": "d64d8926ecf7aa2921156c7a96a79d7b5fc66a4ee1288bfaefe91a31d10b84e4",
+          "frame_sha256": "cb50a5ae1ec218993c2de4cc1beaa5a349bfea2430b128db645b1222b582b0c6"
+        },
+        {
+          "id": "sim_4035_m0",
+          "trajectory": "train_joint_nominal_drone_nr_drone_ue_random_walk_u0.5_n5.npz",
+          "seed": 150116834,
+          "blocks": 22,
+          "sha256": "af110552521a68f3fedaff3c7a8ccc6a6c6333e4335ce7c28f9101e5d65db701",
+          "frame_sha256": "dc8d5ae6059a49b66b47dbc66ac63c35e4974bb395225ce22471eff0befe221d"
+        },
+        {
+          "id": "sim_3044_m0",
+          "trajectory": "train_joint_co_moving_waypoints_5.0_7.npz",
+          "seed": 150113861,
+          "blocks": 22,
+          "sha256": "2d7e443f37eade55bf9069b6baedae9b3a11dbb78935fc1acf95bceebdd90d3f",
+          "frame_sha256": "7655d73a5ead2431c1734f0b75f9e2203dea4e8bfa783c78fbdf146e345d5aca"
+        },
+        {
+          "id": "sim_2889_m0",
+          "trajectory": "train_joint_co_moving_ramp_up_100_a2.npz",
+          "seed": 150113396,
+          "blocks": 22,
+          "sha256": "c225f356c84e2f5c25eea399870f220903ec889d5a4f9ed3357188ad494382e5",
+          "frame_sha256": "1174479c3614dcdce06ec6ea1882221bbc9821954b7664bf00f7342845159651"
+        },
+        {
+          "id": "sim_3763_m0",
+          "trajectory": "train_joint_hovering_nr_waypoints_100.0_7.npz",
+          "seed": 150116018,
+          "blocks": 22,
+          "sha256": "bf1a493e3cfd4f77f2b3e67c42d2a06b6ae2805059db6ba50742aedf9c8cfad1",
+          "frame_sha256": "48f8b2efb33261e4b4760c0a309c48bae9bf61de501e0b11a69523c27611e291"
+        },
+        {
+          "id": "sim_2627_m0",
+          "trajectory": "train_joint_both_independent_random_walk_0.0_8.npz",
+          "seed": 150112610,
+          "blocks": 22,
+          "sha256": "ac97c7a5d61c6c00fdabebb0b450fdb0f7ae23e7df128b12d42b7cb46b5b4729",
+          "frame_sha256": "35df4a43451e95804e889e8eaa736dfff0ce199a9baa7644a1bb2576c0364073"
+        }
+      ],
+      "validation": [
+        {
+          "capture": "BC_m0_a33_val",
+          "blocks": 132,
+          "errors": [
+            132,
+            132,
+            132,
+            132
+          ]
+        },
+        {
+          "capture": "BC_m0_a36_val",
+          "blocks": 121,
+          "errors": [
+            121,
+            121,
+            121,
+            121
+          ]
+        },
+        {
+          "capture": "BC_m0_a30_val",
+          "blocks": 132,
+          "errors": [
+            63,
+            57,
+            62,
+            56
+          ]
+        },
+        {
+          "capture": "BC_m0_a34_val",
+          "blocks": 121,
+          "errors": [
+            119,
+            116,
+            120,
+            116
+          ]
+        },
+        {
+          "capture": "BC_m0_a32_val",
+          "blocks": 132,
+          "errors": [
+            92,
+            73,
+            94,
+            76
+          ]
+        },
+        {
+          "capture": "BC_m0_a31_val",
+          "blocks": 132,
+          "errors": [
+            92,
+            75,
+            92,
+            75
+          ]
+        },
+        {
+          "capture": "BC_m0_a37_val",
+          "blocks": 121,
+          "errors": [
+            121,
+            121,
+            121,
+            121
+          ]
+        },
+        {
+          "capture": "BC_m0_a35_val",
+          "blocks": 121,
+          "errors": [
+            121,
+            121,
+            121,
+            121
+          ]
+        },
+        {
+          "capture": "CB_m0_a16_val",
+          "blocks": 187,
+          "errors": [
+            5,
+            3,
+            5,
+            3
+          ]
+        },
+        {
+          "capture": "CB_m0_a19_val",
+          "blocks": 132,
+          "errors": [
+            6,
+            6,
+            6,
+            6
+          ]
+        },
+        {
+          "capture": "CB_m0_a15_val",
+          "blocks": 132,
+          "errors": [
+            48,
+            48,
+            48,
+            48
+          ]
+        },
+        {
+          "capture": "CB_m0_a12_val",
+          "blocks": 132,
+          "errors": [
+            0,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "capture": "CB_m0_a11_val",
+          "blocks": 132,
+          "errors": [
+            2,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "capture": "CB_m0_a14_val",
+          "blocks": 132,
+          "errors": [
+            43,
+            42,
+            43,
+            42
+          ]
+        },
+        {
+          "capture": "CB_m0_a13_val",
+          "blocks": 176,
+          "errors": [
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "capture": "CB_m0_a21_val",
+          "blocks": 132,
+          "errors": [
+            2,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "capture": "CB_m0_a20_val",
+          "blocks": 132,
+          "errors": [
+            24,
+            24,
+            24,
+            24
+          ]
+        },
+        {
+          "capture": "CB_m0_a17_val",
+          "blocks": 132,
+          "errors": [
+            24,
+            24,
+            24,
+            24
+          ]
+        },
+        {
+          "capture": "CB_m0_a18_val",
+          "blocks": 132,
+          "errors": [
+            50,
+            49,
+            50,
+            49
+          ]
+        },
+        {
+          "capture": "CB_m0_a10_val",
+          "blocks": 132,
+          "errors": [
+            52,
+            52,
+            52,
+            52
+          ]
+        },
+        {
+          "capture": "strong_BC_m0_a30_val",
+          "blocks": 132,
+          "errors": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "capture": "strong_BC_m0_a31_val",
+          "blocks": 132,
+          "errors": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "capture": "strong_BC_m0_a32_val",
+          "blocks": 132,
+          "errors": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "capture": "strong_BC_m0_a33_val",
+          "blocks": 132,
+          "errors": [
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "capture": "strong_BC_m0_a34_val",
+          "blocks": 132,
+          "errors": [
+            4,
+            2,
+            5,
+            3
+          ]
+        },
+        {
+          "capture": "strong_BC_m0_a35_val",
+          "blocks": 132,
+          "errors": [
+            88,
+            77,
+            89,
+            73
+          ]
+        },
+        {
+          "capture": "strong_BC_m0_a36_val",
+          "blocks": 132,
+          "errors": [
+            119,
+            118,
+            119,
+            118
+          ]
+        },
+        {
+          "capture": "strong_BC_m0_a37_val",
+          "blocks": 132,
+          "errors": [
+            132,
+            132,
+            132,
+            132
+          ]
+        },
+        {
+          "capture": "strong_CB_m0_a6_val",
+          "blocks": 132,
+          "errors": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "capture": "strong_CB_m0_a22_val",
+          "blocks": 132,
+          "errors": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "capture": "strong_CB_m0_a23_val",
+          "blocks": 132,
+          "errors": [
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "capture": "strong_CB_m0_a24_val",
+          "blocks": 374,
+          "errors": [
+            2,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "capture": "strong_CB_m0_a25_val",
+          "blocks": 132,
+          "errors": [
+            6,
+            0,
+            6,
+            0
+          ]
+        },
+        {
+          "capture": "strong_CB_m0_a26_val",
+          "blocks": 132,
+          "errors": [
+            22,
+            14,
+            24,
+            17
+          ]
+        },
+        {
+          "capture": "strong_CB_m0_a27_val",
+          "blocks": 132,
+          "errors": [
+            52,
+            52,
+            53,
+            53
+          ]
+        }
+      ],
+      "frozen_program_sha256": "59c40ca66a5dc223819170dcdd043f98f4adf30419a5de437fb052ba0f8f1b19"
+    },
+    "1": {
+      "selected_step": 0,
+      "checkpoints": [
+        {
+          "step": 0,
+          "errors": [
+            3650,
+            3837,
+            3617
+          ]
+        },
+        {
+          "step": 4,
+          "errors": [
+            3666,
+            3834,
+            3640
+          ]
+        },
+        {
+          "step": 16,
+          "errors": [
+            3661,
+            3836,
+            3624
+          ]
+        },
+        {
+          "step": 32,
+          "errors": [
+            3649,
+            3834,
+            3630
+          ]
+        },
+        {
+          "step": 64,
+          "errors": [
+            3675,
+            3834,
+            3637
+          ]
+        }
+      ],
+      "new_train_blocks": 8280,
+      "historical_train_blocks": 1656,
+      "simulation": [
+        {
+          "id": "sim_4600_m1",
+          "trajectory": "train_joint_nominal_mast_nr_drone_ue_straight_u1_n0.npz",
+          "seed": 150118530,
+          "blocks": 46,
+          "sha256": "ab5c95a046d852e14b2afa3398215ce8effe54b61ef774e56e913d2ca6919339",
+          "frame_sha256": "2e7af37dc53712037a3a98d9b0a5f74916df6ac2eb2f355e4efcf0d40a2b530b"
+        },
+        {
+          "id": "sim_4562_m1",
+          "trajectory": "train_joint_nominal_mast_nr_drone_ue_square_u5_n0.npz",
+          "seed": 150118416,
+          "blocks": 46,
+          "sha256": "716f8c4f9e1ec04eacc18be766eed657fa2fb086d27d40f40c493adf9968fb13",
+          "frame_sha256": "bd8d8db5f3aa4ff8cf672ca0ee62c20dc64672e4673bdb0bb248f0d57a1ad679"
+        },
+        {
+          "id": "sim_3325_m1",
+          "trajectory": "train_joint_fixed_nr_stop_start_100_a5.npz",
+          "seed": 150114705,
+          "blocks": 46,
+          "sha256": "94b36d0e7d3c90d569096908744a7994765327f82bb8021261f9a238a90ed83f",
+          "frame_sha256": "6420f97d75f9db75f3515c095d094e7469ef01eb8f815898419c9333f6319e8c"
+        },
+        {
+          "id": "sim_3660_m1",
+          "trajectory": "train_joint_hovering_nr_figure8_1.0_6.npz",
+          "seed": 150115710,
+          "blocks": 46,
+          "sha256": "1c063e84566a56e1715e63d2bb3b084cbbf47f0da94d3b02cfd425200615a5ab",
+          "frame_sha256": "5aa07c92a472315c9e2402846a8e118c284ee64668128e92e61b747e033b8d43"
+        },
+        {
+          "id": "sim_4072_m1",
+          "trajectory": "train_joint_nominal_drone_nr_drone_ue_square_u0.1_n2.npz",
+          "seed": 150116946,
+          "blocks": 46,
+          "sha256": "98a92cc067806b2a781594bbb8fb35ebed3d2118f8d0bb086874418993e8c1e2",
+          "frame_sha256": "d5cc17c3e63fcc0691514f1f3ee78b010698cd8fd0eb8cef867da6c10489fb2f"
+        },
+        {
+          "id": "sim_3218_m1",
+          "trajectory": "train_joint_fixed_nr_square_30.0_4.npz",
+          "seed": 150114384,
+          "blocks": 46,
+          "sha256": "ecf585912c9e7cc1da031606ee92318463e18b5ddeab47fa4b9d2745a0bd022c",
+          "frame_sha256": "fc9b3a99a0a509922b5ed0fc34a2ef258e106b1e042de881ea2da573b0d81c3c"
+        },
+        {
+          "id": "sim_4015_m1",
+          "trajectory": "train_joint_nominal_drone_nr_drone_ue_random_walk_u0_n0.5.npz",
+          "seed": 150116775,
+          "blocks": 46,
+          "sha256": "b7ac2283b660b42a761a631d0154e401f5d6c35563298e420d5b565d27ebc1f6",
+          "frame_sha256": "48e24894e23fe8e5df52b153f6fd6cbd0af7a0f56754546a786ad80a6e4ff2fa"
+        },
+        {
+          "id": "sim_3372_m1",
+          "trajectory": "train_joint_ground_nr_accelerate_10.0_3.npz",
+          "seed": 150114846,
+          "blocks": 46,
+          "sha256": "d4ff34e006c8fff4c79ade9def55a228ad017182ae15041551afb4ddef56cf7c",
+          "frame_sha256": "80880abf9ac085ac922636b4e34676c1bcd60e3837f2745a35325fa46ab5b677"
+        },
+        {
+          "id": "sim_3700_m1",
+          "trajectory": "train_joint_hovering_nr_square_100.0_4.npz",
+          "seed": 150115830,
+          "blocks": 46,
+          "sha256": "0ec7de0032b8241cdc56c5c18a3014c6212710e3e74127a4503a875a95bcb36d",
+          "frame_sha256": "ae88e9bc76156188cfc8c2065f8a8715a4569d055ba497dedf97f3d847fd4c6b"
+        },
+        {
+          "id": "sim_4279_m1",
+          "trajectory": "train_joint_nominal_drone_nr_rover_ue_random_walk_u0_n0.5.npz",
+          "seed": 150117567,
+          "blocks": 46,
+          "sha256": "c8312a98930e364abee88e05008c98055a29b2f1838b80721026f11242e43ac6",
+          "frame_sha256": "fa7af8613d8dc61d89c70f4977706f9cef2706690a45dfe445de6120a3aedf51"
+        },
+        {
+          "id": "sim_3027_m1",
+          "trajectory": "train_joint_co_moving_straight_1.0_1.npz",
+          "seed": 150113811,
+          "blocks": 46,
+          "sha256": "b469bc07d4d03e3c3dd7dced01893007cf29e50e2537a6741b0c2af9da6ade2c",
+          "frame_sha256": "4004e9a50f926da32e96f139e46fc91bdc7bef90bdabdb165b46b9c1312401e2"
+        },
+        {
+          "id": "sim_4213_m1",
+          "trajectory": "train_joint_nominal_drone_nr_drone_ue_stop_start_u5_n0.5.npz",
+          "seed": 150117369,
+          "blocks": 46,
+          "sha256": "8fa1b94b320b3a0d64371ab62c765343e1cc9f2c486d3f113bab90d208e28cfe",
+          "frame_sha256": "2a2a2eacbe75b65ea024658983ea82dbac263ea25b19afcbc4bac5a4e65bcdfb"
+        },
+        {
+          "id": "sim_2914_m1",
+          "trajectory": "train_joint_co_moving_random_walk_100.0_8.npz",
+          "seed": 150113472,
+          "blocks": 46,
+          "sha256": "55c820320d17017c1747a5d8ea96d0deb753e83ad427e8c5d1f301fc1a7b2c08",
+          "frame_sha256": "e4035c62293ad4f44ca78b5481b1754712cf8ea01e3a7c214d11118290b402eb"
+        },
+        {
+          "id": "sim_2913_m1",
+          "trajectory": "train_joint_co_moving_random_walk_60.0_8.npz",
+          "seed": 150113469,
+          "blocks": 46,
+          "sha256": "4b4be4bd6ab31594149e5c7eced3b11199999c925c8fb74b2738008f052bc376",
+          "frame_sha256": "28babea40add055bfe0064f38d692e4b3d703e9431a9d8f60150dd78f343b3f8"
+        },
+        {
+          "id": "sim_3744_m1",
+          "trajectory": "train_joint_hovering_nr_straight_10.0_1.npz",
+          "seed": 150115962,
+          "blocks": 46,
+          "sha256": "553548346e58d2ec460786b15597892b005b8df6bcbaa15db6e556b8c4b293bd",
+          "frame_sha256": "8858ca65f9bb9095b9f2c4db2764766578c5b7ec5878a4baaa54a0c48effe1ef"
+        },
+        {
+          "id": "sim_3295_m1",
+          "trajectory": "train_joint_fixed_nr_stop_start_60_a2.npz",
+          "seed": 150114615,
+          "blocks": 46,
+          "sha256": "8ccfd16b587e6feb4c8e9e2f23cee2926b750217d42d898b5f43ddd99d4cfa04",
+          "frame_sha256": "968d5c27a0389b4eb24623336861618c7aee04d064a9ef0a58a827d589ffba45"
+        },
+        {
+          "id": "sim_3176_m1",
+          "trajectory": "train_joint_fixed_nr_ramp_up_10_a9.npz",
+          "seed": 150114258,
+          "blocks": 46,
+          "sha256": "3f35379f3f164eff3e7536123f33e42f76a00a51d1c806195572b2eee26b16a1",
+          "frame_sha256": "f480c6fd82826bfc24d76d602c7022edb2daaf95b9836697ee6f68df06e6849d"
+        },
+        {
+          "id": "sim_4738_m1",
+          "trajectory": "train_joint_opposing_circle_30.0_5.npz",
+          "seed": 150118944,
+          "blocks": 46,
+          "sha256": "5796cd1466eca38371375060de136aa2feef1db7acf0a35b561c601de0d7b294",
+          "frame_sha256": "57f837f098690e3886109b49301b07adce46850f8875ad96625df99ee166aa60"
+        },
+        {
+          "id": "sim_3376_m1",
+          "trajectory": "train_joint_ground_nr_accelerate_60.0_3.npz",
+          "seed": 150114858,
+          "blocks": 46,
+          "sha256": "861ff29141f3fbda20f0566955bc8fcd69571f1ead062bd944b1ebd4f59a5cf4",
+          "frame_sha256": "4696f971049ec280622ea6c7420f4c8a1d717050436b485d669e39656bdc8005"
+        },
+        {
+          "id": "sim_3486_m1",
+          "trajectory": "train_joint_ground_nr_waypoints_0.0_7.npz",
+          "seed": 150115188,
+          "blocks": 46,
+          "sha256": "e38d596fedcbed04382756fba0ced46d83c2b2d23f5c658bce2ee45740de9d06",
+          "frame_sha256": "f11b0e488939b20ce29bff68bd21d43fbbe0a8696646611f90a1dc94bc041da6"
+        },
+        {
+          "id": "sim_3876_m1",
+          "trajectory": "train_joint_moving_nr_random_walk_10.0_8.npz",
+          "seed": 150116358,
+          "blocks": 46,
+          "sha256": "9780e0c1de386ade742761648540bc05248df6bf57683d88e1e3c3771617c3cc",
+          "frame_sha256": "14d64c445d1d56f31d93d4b9ac1a6183eefdf1bca44f477e56613b449690539f"
+        },
+        {
+          "id": "sim_4346_m1",
+          "trajectory": "train_joint_nominal_drone_nr_rover_ue_square_u0.5_n5.npz",
+          "seed": 150117768,
+          "blocks": 46,
+          "sha256": "a301875bf376fb5eabfa8e6a2189cd3a2b0998660f92b96e696b2b231ec3bea6",
+          "frame_sha256": "8b65e4463545aa4186e9872ae39cf54b338787c8b2e355e949ee0bf92b39a180"
+        },
+        {
+          "id": "sim_3413_m1",
+          "trajectory": "train_joint_ground_nr_random_walk_5.0_8.npz",
+          "seed": 150114969,
+          "blocks": 46,
+          "sha256": "c40fc74b19b05e8261688bf92091e035755ad1d8c05b20a8755f4697dd789c1c",
+          "frame_sha256": "70c63783583838769e05471ad18db162cf9742797bdb42159fc591e617385ba9"
+        },
+        {
+          "id": "sim_2905_m1",
+          "trajectory": "train_joint_co_moving_random_walk_1.0_8.npz",
+          "seed": 150113445,
+          "blocks": 46,
+          "sha256": "ff93215b8b2d6a3f47e5425da084ef4b9798651b462a623b5366c37d6fe6a387",
+          "frame_sha256": "d2bc29a771ac1263a524051d300e5162b536f231fa9c062605e0dab901f8ce79"
+        },
+        {
+          "id": "sim_4766_m1",
+          "trajectory": "train_joint_opposing_ramp_up_10_a5.npz",
+          "seed": 150119028,
+          "blocks": 46,
+          "sha256": "51d5ea6c53706d71db0596430c1bba2e9fb5a206f9f04bf6c04c4211e0dd21a4",
+          "frame_sha256": "7d3ae40367a8fe81226584bcf657d3e0019967ba61bdbb8bb5b90e38ec402709"
+        },
+        {
+          "id": "sim_4285_m1",
+          "trajectory": "train_joint_nominal_drone_nr_rover_ue_random_walk_u0.1_n0.npz",
+          "seed": 150117585,
+          "blocks": 46,
+          "sha256": "34d315e08fdfbbd681dbd23965526d1f453cd4cf9c51915e59bced2af12428cd",
+          "frame_sha256": "53b32100d08a91256ff703198ec545435757b5c6ac42fe3cd812418f1c342b2b"
+        },
+        {
+          "id": "sim_4495_m1",
+          "trajectory": "train_joint_nominal_drone_nr_rover_ue_straight_u0_n0.5.npz",
+          "seed": 150118215,
+          "blocks": 46,
+          "sha256": "b398efbb3a1961476f7ce28e821d52417c512710a9a05171a5183a961b22c352",
+          "frame_sha256": "6c161508447155ae6d6e08489aec60cf8457d83f1ae71da1ee811edb6d3d8ceb"
+        },
+        {
+          "id": "sim_3905_m1",
+          "trajectory": "train_joint_moving_nr_stop_start_1.0_2.npz",
+          "seed": 150116445,
+          "blocks": 46,
+          "sha256": "c0ce515d16bd7e8603aee77aadb5739699b32d6dfa5e77ad21b8878e6d3c6148",
+          "frame_sha256": "6c8274de5a4101663ea9fd0fe0fc1e98a03f1fd6d3ea4165522d4c11bcb7b854"
+        },
+        {
+          "id": "sim_4678_m1",
+          "trajectory": "train_joint_opposing_accelerate_10.0_3.npz",
+          "seed": 150118764,
+          "blocks": 46,
+          "sha256": "dfa4175ac2e8c1add8031563edf972c59cb078a411cbf99848433be57a504036",
+          "frame_sha256": "41251725793293aafe2aa7ee0bdf465c2059c38c3c0b4d24e96ccdf895018363"
+        },
+        {
+          "id": "sim_3681_m1",
+          "trajectory": "train_joint_hovering_nr_random_walk_10.0_8.npz",
+          "seed": 150115773,
+          "blocks": 46,
+          "sha256": "3818109c0f1ac2555246b5e3a5f3cac5b0fbe6437b4d520fe972c7da836400e5",
+          "frame_sha256": "64e5f545c21e4f23fd206902635755deb02ab39195d80adce9abbb238325ec56"
+        },
+        {
+          "id": "sim_3651_m1",
+          "trajectory": "train_joint_hovering_nr_circle_10.0_5.npz",
+          "seed": 150115683,
+          "blocks": 46,
+          "sha256": "571a7302d676d7798c10732a94cefd5aa6a43eaf92426121c9a1c7e8a823e7b0",
+          "frame_sha256": "cbbc673f79f9a0ab8321d20a12e668d7ef5c0c44797f5962adc7472323cea1e0"
+        },
+        {
+          "id": "sim_3164_m1",
+          "trajectory": "train_joint_fixed_nr_ramp_up_10_a0.5.npz",
+          "seed": 150114222,
+          "blocks": 46,
+          "sha256": "92df6b4b41f3e82e29c43593953f7f42e7ccadd65da494abaef3987d52d46835",
+          "frame_sha256": "52c3345916b2e5088c28a6d9222cc983deb070b64bb8516293d8575779f33017"
+        },
+        {
+          "id": "sim_3032_m1",
+          "trajectory": "train_joint_co_moving_straight_10.0_1.npz",
+          "seed": 150113826,
+          "blocks": 46,
+          "sha256": "6518567043ea219b4006f9da90e04d1a81ac54812fbb0d783133d214720d0ea5",
+          "frame_sha256": "7470f01764053564ffb1314ef69b2103225f197e108cd68188087df5b8c1a338"
+        },
+        {
+          "id": "sim_3547_m1",
+          "trajectory": "train_joint_ground_ue_random_walk_1.0_8.npz",
+          "seed": 150115371,
+          "blocks": 46,
+          "sha256": "8b62a923fefff4403fe9cf78ce9161f4a83609fad4ce69469ccc7d2acf3efa80",
+          "frame_sha256": "d2b231f95cc612dc1f793a36c4576575add0ac17bc51b634cea50059e4869607"
+        },
+        {
+          "id": "sim_2864_m1",
+          "trajectory": "train_joint_co_moving_ramp_up_60_a0.5.npz",
+          "seed": 150113322,
+          "blocks": 46,
+          "sha256": "cf952ffbe9a3410bee9a5f2e8779faa6ff619ad18646abd7c69373de01230c17",
+          "frame_sha256": "08294b7a3c33053f0fd2478721e89cdba0967ccd673173c769a6d1b437f89949"
+        },
+        {
+          "id": "sim_2992_m1",
+          "trajectory": "train_joint_co_moving_stop_start_60_a2.npz",
+          "seed": 150113706,
+          "blocks": 46,
+          "sha256": "de785c13fe6d74760334864b473cf5807dfb32ffaa662fab681d835aa64e4ae4",
+          "frame_sha256": "5fe4f31be0da2f73f2a8e14e3d8977275d6fef035e6d8b2e38c5360f44878bfc"
+        },
+        {
+          "id": "sim_2711_m1",
+          "trajectory": "train_joint_co_moving_accelerate_100.0_3.npz",
+          "seed": 150112863,
+          "blocks": 46,
+          "sha256": "e603e9219e094567b74d5150e6105016c79456d7e4460705469d7c85e1cae263",
+          "frame_sha256": "26ee83bcab1eaaa4722ddc1df840083b13bdb82498523da0c70c7944e98d6109"
+        },
+        {
+          "id": "sim_3458_m1",
+          "trajectory": "train_joint_ground_nr_stop_start_30.0_2.npz",
+          "seed": 150115104,
+          "blocks": 46,
+          "sha256": "4fb359d1b74bdbf7e0b923de669b84537956ba0b19002b6fc480951defe11c3e",
+          "frame_sha256": "45f26937533ff3a9590e9a94e336e30c31ae0e753b230877fa144517eb4da255"
+        },
+        {
+          "id": "sim_4308_m1",
+          "trajectory": "train_joint_nominal_drone_nr_rover_ue_random_walk_u2_n0.npz",
+          "seed": 150117654,
+          "blocks": 46,
+          "sha256": "bc2a5e2f2eae4c1ee2819affbcbbc5efc662e0cbd7668eaae6b2d462d1fe5cc1",
+          "frame_sha256": "3df4ae97c69781441c7a5e753d45aa09b377f6dcf0a3dc21da21af37dfa745fd"
+        },
+        {
+          "id": "sim_3615_m1",
+          "trajectory": "train_joint_ground_ue_straight_10.0_1.npz",
+          "seed": 150115575,
+          "blocks": 46,
+          "sha256": "e4f39f99784cae305189d574934e0ca4a0ac18164d767ce55f7f72f5db1e6fa7",
+          "frame_sha256": "066ab74f03f5d259b51de8df04946d45f288119fca65aabfe3e9e5f723bd385e"
+        },
+        {
+          "id": "sim_2798_m1",
+          "trajectory": "train_joint_co_moving_circle_10.0_5.npz",
+          "seed": 150113124,
+          "blocks": 46,
+          "sha256": "f69cb5381f863f875dbd8698317e2192bdb5f78d8180b5056ac6f8b1fc984a13",
+          "frame_sha256": "675a65defca2ce9bf9459f89519954da322cf5ac8128113699bc8f565ec6febc"
+        },
+        {
+          "id": "sim_3534_m1",
+          "trajectory": "train_joint_ground_ue_figure8_30.0_6.npz",
+          "seed": 150115332,
+          "blocks": 46,
+          "sha256": "30dfa0097b5bfc9845af601061c2bc0d5013552be241180fed21b42e4c3f7fe4",
+          "frame_sha256": "67a6b7c2e28a7c0c57471881441e9ddc9fb36097f093720f4b5c8172fbd6f603"
+        },
+        {
+          "id": "sim_3826_m1",
+          "trajectory": "train_joint_moving_nr_circle_10.0_5.npz",
+          "seed": 150116208,
+          "blocks": 46,
+          "sha256": "2267f49f96711657407e73319ec3b251509495fa97a7337d899c9226d2102246",
+          "frame_sha256": "7d0c7f2b2dfe6806515f2bf618d0e391c489c52fd4ed0cb94d8c16ac4d5b8819"
+        },
+        {
+          "id": "sim_4246_m1",
+          "trajectory": "train_joint_nominal_drone_nr_drone_ue_straight_u0.5_n0.5.npz",
+          "seed": 150117468,
+          "blocks": 46,
+          "sha256": "2ddc54425933698486d9689aa1cb8a51b426d7ea0e6663b39816e79488fed28c",
+          "frame_sha256": "00947984e63f2898a09b193a514702e016abbb2dbba7b79372e86e3090164332"
+        },
+        {
+          "id": "sim_4651_m1",
+          "trajectory": "train_joint_nominal_mast_nr_rover_ue_stop_start_u2_n0.npz",
+          "seed": 150118683,
+          "blocks": 46,
+          "sha256": "9f13b08bff981095959d1822c6766acce2828a9855455964d3653c402b651b69",
+          "frame_sha256": "30e324412b8dd7e28cc131ba0385795c5d6b547f1b6580458801d001fbdab1ea"
+        },
+        {
+          "id": "sim_2849_m1",
+          "trajectory": "train_joint_co_moving_ramp_up_30_a2.npz",
+          "seed": 150113277,
+          "blocks": 46,
+          "sha256": "b61d5e4e2d47e190483508d23d4ca008702e2666c41bf9310ef6aec0db0b8ea2",
+          "frame_sha256": "ea6a33bb2a610c1a1e56b934b6421ec0c8791d8f41c63842ef3bb43879653862"
+        },
+        {
+          "id": "sim_4485_m1",
+          "trajectory": "train_joint_nominal_drone_nr_rover_ue_stop_start_u5_n2.npz",
+          "seed": 150118185,
+          "blocks": 46,
+          "sha256": "c8e357e1893e7d5b20deb5e249ba372bf96ee2f448235dadc85d190e2ff39740",
+          "frame_sha256": "c0bcef4c04bac3fe946fa2743b39f1d639e8d3c1b4f6a53afe84afb9e2178fd3"
+        },
+        {
+          "id": "sim_3834_m1",
+          "trajectory": "train_joint_moving_nr_figure8_0.0_6.npz",
+          "seed": 150116232,
+          "blocks": 46,
+          "sha256": "fac44c59583848b1f346f8c9da3a713cc6558a5c9725e0b65a90038bcfe5260c",
+          "frame_sha256": "fc7ca9ead572c0c5140d847cfa7e0089e047c1fd58d9a4106becc0e1c752c534"
+        },
+        {
+          "id": "sim_2684_m1",
+          "trajectory": "train_joint_both_independent_straight_5.0_1.npz",
+          "seed": 150112782,
+          "blocks": 46,
+          "sha256": "8045e648917eeb479fd64717e4dcf637e806a94ce7dfb769d8611dbe33300f92",
+          "frame_sha256": "2b62061afbea0bd43f987d3cc5ff42de7430fda59ebb2d4e2e2387e6ce3cb8d1"
+        },
+        {
+          "id": "sim_4371_m1",
+          "trajectory": "train_joint_nominal_drone_nr_rover_ue_square_u5_n5.npz",
+          "seed": 150117843,
+          "blocks": 46,
+          "sha256": "eaeaa6102076f57ced783d23b82fb16b0a75ea474e909a80897620d30f1c8275",
+          "frame_sha256": "615382cde8658481ad8fb2985d319bcd9ee61127d0911daec039799deecf452f"
+        },
+        {
+          "id": "sim_4264_m1",
+          "trajectory": "train_joint_nominal_drone_nr_drone_ue_straight_u2_n2.npz",
+          "seed": 150117522,
+          "blocks": 46,
+          "sha256": "02d6b1170b9db468ddf5138080cd4e48ede78151869fb1d8ee94adba15be0975",
+          "frame_sha256": "30ac5ccaf87a26a6b005a3bc592d23cfb2548bcd523fcbd79c98f57da5f1e66b"
+        },
+        {
+          "id": "sim_3364_m1",
+          "trajectory": "train_joint_fixed_nr_waypoints_100.0_7.npz",
+          "seed": 150114822,
+          "blocks": 46,
+          "sha256": "3cef4a32cfbc2394f98749bcf8ceda03d2c8ae54819f9cc5dcdf80648cbd121f",
+          "frame_sha256": "21541b151a2b26698e11c624b80898f07291ff787ca29195ab02acf34cf5e69b"
+        },
+        {
+          "id": "sim_2698_m1",
+          "trajectory": "train_joint_co_moving_accelerate_0.0_3.npz",
+          "seed": 150112824,
+          "blocks": 46,
+          "sha256": "9331acd9a621bb0d0590c01c258f555d8d44009f11e10d72545dfeaf3b792103",
+          "frame_sha256": "85ca4fad3bf3b193414e1395b5c17584ee539a2b4f399f9cbbd0faf685e41ba8"
+        },
+        {
+          "id": "sim_3998_m1",
+          "trajectory": "train_joint_moving_nr_waypoints_0.0_7.npz",
+          "seed": 150116724,
+          "blocks": 46,
+          "sha256": "fb7a1069bddc2b17b06695f566c532a56d58a328ce9ef16b4c9f7aa0db16be66",
+          "frame_sha256": "c4b207281d28815f735bca98658b8cc6d89a03cc989d9df9286a64aa513bf484"
+        },
+        {
+          "id": "sim_4191_m1",
+          "trajectory": "train_joint_nominal_drone_nr_drone_ue_stop_start_u2_n0.npz",
+          "seed": 150117303,
+          "blocks": 46,
+          "sha256": "c28eda5a399e0b0ea4d18d99478a5bae9e7e31965a903c1613c92abe772c4ce4",
+          "frame_sha256": "82bb9460b8a3a01ce6b8c567ea537eddffbe0cd608389cc4444ff7c362d8759a"
+        },
+        {
+          "id": "sim_4324_m1",
+          "trajectory": "train_joint_nominal_drone_nr_rover_ue_square_u0_n0.npz",
+          "seed": 150117702,
+          "blocks": 46,
+          "sha256": "a7119bafac56c4dc9649a051d0e39f88ef8b87728cdc7106005c9e292badaa73",
+          "frame_sha256": "ae7b0011b518c480755894fabde9ca23ab5aee3e23340a2b33a495978922767f"
+        },
+        {
+          "id": "sim_2584_m1",
+          "trajectory": "train_joint_both_independent_accelerate_30.0_3.npz",
+          "seed": 150112482,
+          "blocks": 46,
+          "sha256": "840ff2c9fa685c394cd53691e815005575fe13c75d960ebe70db4223d82f49d5",
+          "frame_sha256": "798244d0190f857555979ad895745c0b73ed423b7f6f9f2aa208a1ac133daf56"
+        },
+        {
+          "id": "sim_4902_m1",
+          "trajectory": "train_joint_opposing_straight_0.0_1.npz",
+          "seed": 150119436,
+          "blocks": 46,
+          "sha256": "77dfd83909052787a98de8e0fcecfbc24105b3b084109deb792e734f6f97820b",
+          "frame_sha256": "41355187b73d50ca5cb24fec21dc12294fa6693e4dc027597a5397ae0b37d7fa"
+        },
+        {
+          "id": "sim_3670_m1",
+          "trajectory": "train_joint_hovering_nr_figure8_100.0_6.npz",
+          "seed": 150115740,
+          "blocks": 46,
+          "sha256": "c0f6340a6706e1d448aa8955e26aab0b25d460403d2aee2c9a0d7a84c9fe583d",
+          "frame_sha256": "48ac975bd8abdf184dd28cc16db5e57f8473ec741cb227847fc7f915677c1b35"
+        },
+        {
+          "id": "sim_4039_m1",
+          "trajectory": "train_joint_nominal_drone_nr_drone_ue_random_walk_u1_n0.5.npz",
+          "seed": 150116847,
+          "blocks": 46,
+          "sha256": "ab58c3043b3449fea49f0aea7d7120d3d8600ba902d8c911c216645e96e8dc3a",
+          "frame_sha256": "f480e72e703821a106a657e1e8e53c222e94cc2d4f4a8d2c4fee1b28f1f50665"
+        },
+        {
+          "id": "sim_4548_m1",
+          "trajectory": "train_joint_nominal_mast_nr_drone_ue_random_walk_u2_n0.npz",
+          "seed": 150118374,
+          "blocks": 46,
+          "sha256": "cb7ea48d890a87cafe786a41ddcfbb7b5f985404815b22f85360c75f75e18b56",
+          "frame_sha256": "ac773b68c759f81192156e144cca475ea33516325832e03b0da96dfc58b16785"
+        },
+        {
+          "id": "sim_4532_m1",
+          "trajectory": "train_joint_nominal_drone_nr_rover_ue_straight_u5_n0.npz",
+          "seed": 150118326,
+          "blocks": 46,
+          "sha256": "7a96e4baf35ca380981b87abd954d890c346ca424e19f33d6ff39cae05fa151e",
+          "frame_sha256": "a971c71d81a69ca35590dfb30c7a25140ad82961d3914c51f4f9baaf1f28efb1"
+        },
+        {
+          "id": "sim_4349_m1",
+          "trajectory": "train_joint_nominal_drone_nr_rover_ue_square_u1_n0.npz",
+          "seed": 150117777,
+          "blocks": 46,
+          "sha256": "824a533e7b434cba820760daf176a8d8fefa2b1c06c1f864f7a8550ce352f29e",
+          "frame_sha256": "d5ca026b1403393749e17dc2306bcfcb460a6bc7b043e9e281f9a6090085ea69"
+        },
+        {
+          "id": "sim_3029_m1",
+          "trajectory": "train_joint_co_moving_straight_5.0_1.npz",
+          "seed": 150113817,
+          "blocks": 46,
+          "sha256": "381b82392e7723ad790ccba594642aa610f98a865c0e0f4f45025c90285386f2",
+          "frame_sha256": "5c14698e780efd344ccb0efd4f777351b73015384004d65ddf4fd1bd6f8cddbe"
+        }
+      ],
+      "validation": [
+        {
+          "capture": "BC_m1_a26_val",
+          "blocks": 391,
+          "errors": [
+            34,
+            23,
+            29,
+            20
+          ]
+        },
+        {
+          "capture": "BC_m1_a31_val",
+          "blocks": 391,
+          "errors": [
+            391,
+            391,
+            391,
+            391
+          ]
+        },
+        {
+          "capture": "BC_m1_a24_val",
+          "blocks": 276,
+          "errors": [
+            14,
+            12,
+            14,
+            12
+          ]
+        },
+        {
+          "capture": "BC_m1_a29_val",
+          "blocks": 276,
+          "errors": [
+            117,
+            120,
+            108,
+            108
+          ]
+        },
+        {
+          "capture": "BC_m1_a28_val",
+          "blocks": 276,
+          "errors": [
+            125,
+            120,
+            115,
+            108
+          ]
+        },
+        {
+          "capture": "BC_m1_a30_val",
+          "blocks": 391,
+          "errors": [
+            385,
+            378,
+            385,
+            378
+          ]
+        },
+        {
+          "capture": "BC_m1_a32_val",
+          "blocks": 276,
+          "errors": [
+            276,
+            276,
+            276,
+            276
+          ]
+        },
+        {
+          "capture": "BC_m1_a27_val",
+          "blocks": 276,
+          "errors": [
+            69,
+            70,
+            69,
+            68
+          ]
+        },
+        {
+          "capture": "BC_m1_a25_val",
+          "blocks": 276,
+          "errors": [
+            75,
+            73,
+            74,
+            73
+          ]
+        },
+        {
+          "capture": "BC_m1_a33_val",
+          "blocks": 276,
+          "errors": [
+            276,
+            276,
+            276,
+            276
+          ]
+        },
+        {
+          "capture": "CB_m1_a9_val",
+          "blocks": 391,
+          "errors": [
+            23,
+            18,
+            24,
+            17
+          ]
+        },
+        {
+          "capture": "CB_m1_a11_val",
+          "blocks": 230,
+          "errors": [
+            57,
+            53,
+            57,
+            53
+          ]
+        },
+        {
+          "capture": "CB_m1_a10_val",
+          "blocks": 391,
+          "errors": [
+            66,
+            46,
+            63,
+            45
+          ]
+        },
+        {
+          "capture": "CB_m1_a5_val",
+          "blocks": 368,
+          "errors": [
+            368,
+            368,
+            368,
+            368
+          ]
+        },
+        {
+          "capture": "CB_m1_a2_val",
+          "blocks": 782,
+          "errors": [
+            243,
+            221,
+            249,
+            221
+          ]
+        },
+        {
+          "capture": "CB_m1_a6_val",
+          "blocks": 391,
+          "errors": [
+            19,
+            21,
+            17,
+            18
+          ]
+        },
+        {
+          "capture": "CB_m1_a4_val",
+          "blocks": 736,
+          "errors": [
+            225,
+            225,
+            225,
+            224
+          ]
+        },
+        {
+          "capture": "CB_m1_a7_val",
+          "blocks": 736,
+          "errors": [
+            38,
+            32,
+            39,
+            32
+          ]
+        },
+        {
+          "capture": "CB_m1_a3_val",
+          "blocks": 736,
+          "errors": [
+            298,
+            285,
+            298,
+            284
+          ]
+        },
+        {
+          "capture": "CB_m1_a0_val",
+          "blocks": 368,
+          "errors": [
+            126,
+            68,
+            128,
+            71
+          ]
+        },
+        {
+          "capture": "CB_m1_a8_val",
+          "blocks": 782,
+          "errors": [
+            41,
+            34,
+            39,
+            34
+          ]
+        },
+        {
+          "capture": "CB_m1_a12_val",
+          "blocks": 391,
+          "errors": [
+            27,
+            20,
+            26,
+            20
+          ]
+        },
+        {
+          "capture": "CB_m1_a14_val",
+          "blocks": 276,
+          "errors": [
+            45,
+            42,
+            45,
+            42
+          ]
+        },
+        {
+          "capture": "CB_m1_a15_val",
+          "blocks": 736,
+          "errors": [
+            196,
+            181,
+            196,
+            181
+          ]
+        },
+        {
+          "capture": "CB_m1_a1_val",
+          "blocks": 782,
+          "errors": [
+            293,
+            265,
+            291,
+            266
+          ]
+        },
+        {
+          "capture": "CB_m1_a13_val",
+          "blocks": 276,
+          "errors": [
+            36,
+            32,
+            35,
+            31
+          ]
+        },
+        {
+          "capture": "strong_BC_m1_a8_val",
+          "blocks": 276,
+          "errors": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "capture": "strong_BC_m1_a12_val",
+          "blocks": 276,
+          "errors": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "capture": "strong_CB_m1_a0_val",
+          "blocks": 276,
+          "errors": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "capture": "strong_CB_m1_a4_val",
+          "blocks": 276,
+          "errors": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "frozen_program_sha256": "307ef0037be65d75c0674b202841b8b40369eb666d75af0f283b86c5300676a4"
+    },
+    "2": {
+      "selected_step": 16,
+      "checkpoints": [
+        {
+          "step": 0,
+          "errors": [
+            6257,
+            6118,
+            6283
+          ]
+        },
+        {
+          "step": 4,
+          "errors": [
+            6283,
+            6126,
+            6313
+          ]
+        },
+        {
+          "step": 16,
+          "errors": [
+            6014,
+            6122,
+            6048
+          ]
+        },
+        {
+          "step": 32,
+          "errors": [
+            6144,
+            6133,
+            6151
+          ]
+        },
+        {
+          "step": 64,
+          "errors": [
+            6051,
+            6133,
+            6072
+          ]
+        }
+      ],
+      "new_train_blocks": 9690,
+      "historical_train_blocks": 2448,
+      "simulation": [
+        {
+          "id": "sim_3354_m2",
+          "trajectory": "train_joint_fixed_nr_waypoints_1.0_7.npz",
+          "seed": 150114793,
+          "blocks": 68,
+          "sha256": "ca0c3963931d5bad1599a8883c55ba454e10d97a3711ff9b5d6c4bd443b4c512",
+          "frame_sha256": "bca6a0d9c80ab791b96abd21b769096f00934cd57467b04a5f6dcab0739cd8f8"
+        },
+        {
+          "id": "sim_3554_m2",
+          "trajectory": "train_joint_ground_ue_random_walk_30.0_8.npz",
+          "seed": 150115393,
+          "blocks": 68,
+          "sha256": "ab357ffb05ed466ccdb4b3ca7c028f11ccaf767aa6a551b1a33cae707e30759b",
+          "frame_sha256": "ffe910062c6c0bbc857825a3584a279ea658614a5a2840fecc393de9326d0b3e"
+        },
+        {
+          "id": "sim_3506_m2",
+          "trajectory": "train_joint_ground_ue_accelerate_10.0_3.npz",
+          "seed": 150115249,
+          "blocks": 68,
+          "sha256": "389c750befcad041d411de094beb3ad5d4c93811b52c7a2593a28488a9ed7c3f",
+          "frame_sha256": "50ede1111d89abbf3fa6bae02379d94cb3932c47cb13d8305122110c13be1e97"
+        },
+        {
+          "id": "sim_3737_m2",
+          "trajectory": "train_joint_hovering_nr_straight_0.0_1.npz",
+          "seed": 150115942,
+          "blocks": 68,
+          "sha256": "3bb435e43f41c7f0f300ed4c7aea139122b8f7462201dd5462c551f539ee70f7",
+          "frame_sha256": "38de59658f54bc530f102d286fb864ab5d5490b1801edccb2b69b62589287a62"
+        },
+        {
+          "id": "sim_4814_m2",
+          "trajectory": "train_joint_opposing_stop_start_1.0_2.npz",
+          "seed": 150119173,
+          "blocks": 68,
+          "sha256": "c7ba8f3a5c8ff4a560289b14edbfd160e1a103dd6fc3a5dbe93eb37a6f389c76",
+          "frame_sha256": "48428ed6bbafc661147faba17705c012e5a6f9b592b17a4afcd7f2d072e8971c"
+        },
+        {
+          "id": "sim_4230_m2",
+          "trajectory": "train_joint_nominal_drone_nr_drone_ue_straight_u0_n0.5.npz",
+          "seed": 150117421,
+          "blocks": 68,
+          "sha256": "e3120ba35431b2ce3c01c56b3c50065f6644bbc5231909ddf2cc7f4f3ab7228a",
+          "frame_sha256": "149b9ac1966bcd995d57e9fb4f70d8916d068772b6310605c216598c3a51aaba"
+        },
+        {
+          "id": "sim_4643_m2",
+          "trajectory": "train_joint_nominal_mast_nr_rover_ue_stop_start_u0.5_n0.npz",
+          "seed": 150118660,
+          "blocks": 68,
+          "sha256": "a02822739a0dbe6d120679fcc3ebfe361d13637dfa7d92f2ff54191e6972930b",
+          "frame_sha256": "a48f97fef7f9dfe014af68224201093a6843e2ac3a2176230f9a02cc858937bc"
+        },
+        {
+          "id": "sim_3491_m2",
+          "trajectory": "train_joint_ground_nr_waypoints_10.0_7.npz",
+          "seed": 150115204,
+          "blocks": 68,
+          "sha256": "bd38a898a105c35a3803093804112fc7f93f9ecea84a14d29ee4cad2266fca6f",
+          "frame_sha256": "ae6e6dcfffc9f77bfbd5fa5ff3a1211f5a2cc9491e6898ce8c4ad969002b422d"
+        },
+        {
+          "id": "sim_4750_m2",
+          "trajectory": "train_joint_opposing_figure8_10.0_6.npz",
+          "seed": 150118981,
+          "blocks": 68,
+          "sha256": "eac5d5156213fe0acc4ec804971f977508df0d8257798b7e991c2e3713e19c7d",
+          "frame_sha256": "998f79c02f0109bc9a59f0856ac5f0c99dc8bc26ed361d826f3f52e1d809833d"
+        },
+        {
+          "id": "sim_3773_m2",
+          "trajectory": "train_joint_moving_nr_accelerate_30.0_3.npz",
+          "seed": 150116050,
+          "blocks": 68,
+          "sha256": "2d8b91f97fcce98b361f1ec9b6d854c8690e5601786b7e4d6a57c1c44d960048",
+          "frame_sha256": "47dc43c513d13916cddfd7596ba31a44445370bebefa70b6e012efc9561dabd0"
+        },
+        {
+          "id": "sim_3648_m2",
+          "trajectory": "train_joint_hovering_nr_circle_5.0_5.npz",
+          "seed": 150115675,
+          "blocks": 68,
+          "sha256": "6339204ea8a96386c732118ffd9a4cd96166c61c5db172a2d5e73ac293410b62",
+          "frame_sha256": "eb53518d7bb4862d028c2c66dda1a33cba3e474d4cb1d724032d818cd66b29d3"
+        },
+        {
+          "id": "sim_4335_m2",
+          "trajectory": "train_joint_nominal_drone_nr_rover_ue_square_u0.1_n0.5.npz",
+          "seed": 150117736,
+          "blocks": 68,
+          "sha256": "9a4aed6a68e8d2c7802d6188f4a6d999442f12a26eae33751f8b5805039143b4",
+          "frame_sha256": "ce97e669667ff6dc165d4ff35e9dd709cea12ebd12beb45ddf643a0813a4670e"
+        },
+        {
+          "id": "sim_4406_m2",
+          "trajectory": "train_joint_nominal_drone_nr_rover_ue_stop_start_u0.1_n2.npz",
+          "seed": 150117949,
+          "blocks": 68,
+          "sha256": "aea541c8da7b7a8660efeed6615e8e12ab47752f8e33924024ea55bb50c7f989",
+          "frame_sha256": "96a8f8ce0e893165451fdafc8b725668370450f2f27b98f9c4047774b7e6ca4e"
+        },
+        {
+          "id": "sim_3534_m2",
+          "trajectory": "train_joint_ground_ue_figure8_30.0_6.npz",
+          "seed": 150115333,
+          "blocks": 68,
+          "sha256": "643f4577b8ae654612803cf28578f65e25c91fc29f24c39035e9061b21d22bc1",
+          "frame_sha256": "dade7ec9ee416f57d2ce88767290f120c4f9a9314a1d1f864430660978947dd7"
+        },
+        {
+          "id": "sim_2923_m2",
+          "trajectory": "train_joint_co_moving_square_10.0_4.npz",
+          "seed": 150113500,
+          "blocks": 68,
+          "sha256": "cd7328fa1e89905344139d44446c603413b0835c33a88203954db6ca327b48ed",
+          "frame_sha256": "b8d6f8dfbf40c093f5bd3d7f6a98abc85734911832cb32650909ec07e452f6d1"
+        },
+        {
+          "id": "sim_4594_m2",
+          "trajectory": "train_joint_nominal_mast_nr_drone_ue_straight_u0_n0.npz",
+          "seed": 150118513,
+          "blocks": 68,
+          "sha256": "2a3b26525bee42880b33c9743ba9290b8ce1f99e2a84e5f8a96de28c6cc07ec4",
+          "frame_sha256": "794ac9b0a3c270bd93b20e06a574f934e5ba9f82c73577b70774de5952f53abf"
+        },
+        {
+          "id": "sim_2718_m2",
+          "trajectory": "train_joint_co_moving_brake_10_a2.npz",
+          "seed": 150112885,
+          "blocks": 68,
+          "sha256": "53ec2e6f1d0089f088915c301e602408bc9d7d894d2e35516fbef4eea75224fc",
+          "frame_sha256": "b6080ce902daa41d8ff02197a46f0c2b9857a238197e5c863d5686d684940e3b"
+        },
+        {
+          "id": "sim_4547_m2",
+          "trajectory": "train_joint_nominal_mast_nr_drone_ue_random_walk_u1_n0.npz",
+          "seed": 150118372,
+          "blocks": 68,
+          "sha256": "b7656b0f02badb11a099a4cc9e19f01a963d72fade4b5c5fb2db842b6775000a",
+          "frame_sha256": "b993d2fbf013e7ceb6f7edcb4a08fdcf0821efa87d8412676ce9a843c427ea50"
+        },
+        {
+          "id": "sim_2649_m2",
+          "trajectory": "train_joint_both_independent_square_30.0_4.npz",
+          "seed": 150112678,
+          "blocks": 68,
+          "sha256": "d82705e1c1a4db1f499e784597f272969a558d0fab89e055e6118cbd65eaafb6",
+          "frame_sha256": "71a1a3cdbbcb5605e8e0ab920ba73356d190d1a6fa5e663251401449d73a24f7"
+        },
+        {
+          "id": "sim_3621_m2",
+          "trajectory": "train_joint_ground_ue_straight_100.0_1.npz",
+          "seed": 150115594,
+          "blocks": 68,
+          "sha256": "3696aa1df0055555559887066645a0c3ee2fbc2b1b4a15415d318254a2b23f5a",
+          "frame_sha256": "f38fa3b459784dc5c414937eeb0986d467061ba34bdc953dd5bc24c0c1d7f197"
+        },
+        {
+          "id": "sim_4703_m2",
+          "trajectory": "train_joint_opposing_brake_30_a2.npz",
+          "seed": 150118840,
+          "blocks": 68,
+          "sha256": "463fbbffd834e955c8daa33f4cdfc4c6875954e21b4b0a645a8176292599c3e7",
+          "frame_sha256": "ab4b1de3108ed975cc1ee254cd85bac776cb3241a17e1f7c01c9b7593c1e33f8"
+        },
+        {
+          "id": "sim_4002_m2",
+          "trajectory": "train_joint_moving_nr_waypoints_5.0_7.npz",
+          "seed": 150116737,
+          "blocks": 68,
+          "sha256": "4b41a6aaec5fe50a6a3376348a6712fe902e0e2faff9ecc03d3eac24ac2d4f5b",
+          "frame_sha256": "ea2fbc6092867606a35bd2e5cacb6fa52f0df243a86b54071cd2bf30e23e2868"
+        },
+        {
+          "id": "sim_4282_m2",
+          "trajectory": "train_joint_nominal_drone_nr_rover_ue_random_walk_u0_n5.npz",
+          "seed": 150117577,
+          "blocks": 68,
+          "sha256": "81885045282ad92f7f57a830025f3f12bf31462406f2ce170a0c5b741a0f2eef",
+          "frame_sha256": "08dec19ad452361a6aaf693e8c64056302c175aa73cb6d2b0c6c79d5ecbbb4c0"
+        },
+        {
+          "id": "sim_4553_m2",
+          "trajectory": "train_joint_nominal_mast_nr_drone_ue_square_u0_n0.npz",
+          "seed": 150118390,
+          "blocks": 68,
+          "sha256": "eafb0863b2680061b4cf43e4775e3980e37f9ad70cf8a9301b4c4182020b2ce7",
+          "frame_sha256": "f8025a75a842ae8c2922b074b30f05cbf4b85e71c81d302fd2ba7366f3ddbb9e"
+        },
+        {
+          "id": "sim_4368_m2",
+          "trajectory": "train_joint_nominal_drone_nr_rover_ue_square_u5_n2.npz",
+          "seed": 150117835,
+          "blocks": 68,
+          "sha256": "c5963b3c41da9dc3e3cca818499240a76cdd6dc0f86993a03bb6f8719165afd4",
+          "frame_sha256": "29ce97449ac00d3e4ff73c620516d3d30732c643ec28d613338a46ab15ebf512"
+        },
+        {
+          "id": "sim_3643_m2",
+          "trajectory": "train_joint_hovering_nr_accelerate_10.0_3.npz",
+          "seed": 150115660,
+          "blocks": 68,
+          "sha256": "b3c47ae70ddac087c4caa4c1644cba949fb36017ed9f2d2ee49c31ea10dc77b9",
+          "frame_sha256": "19be186f0523f5b6e3fb865f3e3dfbe0cb9d687b0982c93c28c3a03509113b7e"
+        },
+        {
+          "id": "sim_2910_m2",
+          "trajectory": "train_joint_co_moving_random_walk_30.0_8.npz",
+          "seed": 150113461,
+          "blocks": 68,
+          "sha256": "a46b1168ec91b3e28c31e4d5acb3290da85bae2f56fe639a676e5b69519008c8",
+          "frame_sha256": "0c8a869776a114c8400d604b1e504b41218b8ec3d9192ec7d13852cf7bc3d29f"
+        },
+        {
+          "id": "sim_3640_m2",
+          "trajectory": "train_joint_hovering_nr_accelerate_5.0_3.npz",
+          "seed": 150115651,
+          "blocks": 68,
+          "sha256": "517d49ecf3726239310465525a58ade36453447ff3273c16b63665b426ed3e26",
+          "frame_sha256": "c25e53ce346716553fca7349ede161d9af26f46d851ac82ca441e8543bf402f6"
+        },
+        {
+          "id": "sim_2673_m2",
+          "trajectory": "train_joint_both_independent_stop_start_10.0_2.npz",
+          "seed": 150112750,
+          "blocks": 68,
+          "sha256": "10c92d5b4d604e94444716e3cc17ea73ce2951c4c965b7c681c623f93fba9d93",
+          "frame_sha256": "39bcf674930f549d379b626ddd62f84941f436c8942fab905c33ce55047f65e5"
+        },
+        {
+          "id": "sim_3623_m2",
+          "trajectory": "train_joint_ground_ue_waypoints_0.0_7.npz",
+          "seed": 150115600,
+          "blocks": 68,
+          "sha256": "03d916c6e849b39d4d0ae3ecf425912ed2fa5834907edc672e9074460907bdb9",
+          "frame_sha256": "44a25bde5f7ead1b660a295ebbcb34552ec4437f2470b58b53564fcbce95237a"
+        },
+        {
+          "id": "sim_2742_m2",
+          "trajectory": "train_joint_co_moving_brake_30_a5.npz",
+          "seed": 150112957,
+          "blocks": 68,
+          "sha256": "c033ac60d6221d94ffbc8acc1056ca83bd12748ad2a9e43f1ad04d97939b4e25",
+          "frame_sha256": "680b50f7585ab7ab3df850245daeb8b024565c4edb2af702a791d8e529697399"
+        },
+        {
+          "id": "sim_3644_m2",
+          "trajectory": "train_joint_hovering_nr_circle_0.0_5.npz",
+          "seed": 150115663,
+          "blocks": 68,
+          "sha256": "956df5fcc2dc1bff3adb04c41abe0f389953a7fd8a2715c98bab7165abbb6da8",
+          "frame_sha256": "4789ea7da712027ef23bb62750ac3b9acaab7d671d4540c3991ae692438767f0"
+        },
+        {
+          "id": "sim_4839_m2",
+          "trajectory": "train_joint_opposing_stop_start_10.0_2.npz",
+          "seed": 150119248,
+          "blocks": 68,
+          "sha256": "92e341b4e3efbbdc36d8730556633b55710a888c8a3685c16f70299bdce8dd7e",
+          "frame_sha256": "295f26fa0df7981fd0373a5d9327157497356b6ea314b11f5622bdd0d1cf86ef"
+        },
+        {
+          "id": "sim_3221_m2",
+          "trajectory": "train_joint_fixed_nr_square_100.0_4.npz",
+          "seed": 150114394,
+          "blocks": 68,
+          "sha256": "2ed36d91131ac1b8d9c9d57437a15830b08dad02b89995dd682403c3cd5689f4",
+          "frame_sha256": "1ec9e16631537aefc2142241c1ce2ec839d806af49cb3b793a57c38ef7913ca6"
+        },
+        {
+          "id": "sim_3768_m2",
+          "trajectory": "train_joint_moving_nr_accelerate_1.0_3.npz",
+          "seed": 150116035,
+          "blocks": 68,
+          "sha256": "fbbf194c9ece4a7215bdcc18d9cfd980fc28f2b64d7c8bb97efe9f88205fd12c",
+          "frame_sha256": "f4e49f0be15793f41f167ce30fce9e67e3cefcef24b228b15b747397d4b1e75c"
+        },
+        {
+          "id": "sim_4831_m2",
+          "trajectory": "train_joint_opposing_stop_start_10_a2.npz",
+          "seed": 150119224,
+          "blocks": 68,
+          "sha256": "4d86e7fdf7fd32d669b8ef6f9a9ecbab042a551e2f24d52462270d3cdd1d3a23",
+          "frame_sha256": "f3f8dbfe9e3f552a0aab865cae0a9b44321cbfb1fa3e8415f1fba470966cc912"
+        },
+        {
+          "id": "sim_3872_m2",
+          "trajectory": "train_joint_moving_nr_random_walk_1.0_8.npz",
+          "seed": 150116347,
+          "blocks": 68,
+          "sha256": "2d1acfc7f822b39088f3318a6cc45f840e6b9042631e18d86b86c68e7c9ca5df",
+          "frame_sha256": "d914c8070855ee7658e96da4c53fdf482af0df347b57b151ee53a5f1849085bd"
+        },
+        {
+          "id": "sim_3993_m2",
+          "trajectory": "train_joint_moving_nr_straight_5.0_1.npz",
+          "seed": 150116710,
+          "blocks": 68,
+          "sha256": "a0a88354d41c0735a0361dfbf4b33a441f8869fcfcb6b11cff4122accf83d162",
+          "frame_sha256": "3a7b31237debc527c5657a2fb2ab496ba58a32469a1ed07ca3fea801b139eaea"
+        },
+        {
+          "id": "sim_4364_m2",
+          "trajectory": "train_joint_nominal_drone_nr_rover_ue_square_u5_n0.npz",
+          "seed": 150117823,
+          "blocks": 68,
+          "sha256": "48ba460032b2084f3a44da76eb6a208eb6e2821885ece6dc92705c89f0240cbe",
+          "frame_sha256": "a9bf26c731b18fff318a65b4404a2351329b5e6c34d56d05052c882bdd6f8903"
+        },
+        {
+          "id": "sim_3005_m2",
+          "trajectory": "train_joint_co_moving_stop_start_100_a0.5.npz",
+          "seed": 150113746,
+          "blocks": 68,
+          "sha256": "4b7e1846d52f40db5c6b86227013fd0b4a9fb3d4691824c0249def8b627e8948",
+          "frame_sha256": "688f3b2818037a966daac7fe093d7524f164787da40be4c814ebf1a358d2eba7"
+        },
+        {
+          "id": "sim_3101_m2",
+          "trajectory": "train_joint_fixed_nr_brake_30_a9.npz",
+          "seed": 150114034,
+          "blocks": 68,
+          "sha256": "c0fd841ef92adac266e110ee8e63c2edf28a198b89b19f4ef274b733485ec7e8",
+          "frame_sha256": "03b8f646c201d263deb1e05c9c2178efec223625cbaa77dbeb5a8107a72e9892"
+        },
+        {
+          "id": "sim_4871_m2",
+          "trajectory": "train_joint_opposing_stop_start_60_a2.npz",
+          "seed": 150119344,
+          "blocks": 68,
+          "sha256": "eebeb55be7acd2292af15efd0cfbd386fc5b2086fdbf636a38ff1273e65b5465",
+          "frame_sha256": "241a55fff9f67b3e3425c46a5b0b9b4fbe3959d47ffcec05d66f1d500a284585"
+        },
+        {
+          "id": "sim_4760_m2",
+          "trajectory": "train_joint_opposing_ramp_up_10_a0.5.npz",
+          "seed": 150119011,
+          "blocks": 68,
+          "sha256": "b5a9a46f501b89038743e49475174ab68160ad410ad2324378994b6a6bb39a43",
+          "frame_sha256": "40e6a290a4bec11b5b95e5462c0bcff28e849b46abc0916e4213ccb6e3fe2d64"
+        },
+        {
+          "id": "sim_2689_m2",
+          "trajectory": "train_joint_both_independent_straight_30.0_1.npz",
+          "seed": 150112798,
+          "blocks": 68,
+          "sha256": "0cfde1bc3caeef6763a9f467908e03f12c4cfbc82f6ac564a36821f12fc6d4ec",
+          "frame_sha256": "8ec5f75971a54e86d9aad9638f618c45b0fdfd86c05104124eb6bb17c7cd6780"
+        },
+        {
+          "id": "sim_4380_m2",
+          "trajectory": "train_joint_nominal_drone_nr_rover_ue_stop_start_u0_n0.5.npz",
+          "seed": 150117871,
+          "blocks": 68,
+          "sha256": "7b6f7ef76980332c234ecd2a0283fc62a8a9b00199db79f1cef60d55ab595949",
+          "frame_sha256": "df7d36f4b07c5fed4fe8a3c4589f087204cda21950c6d85273b60a63a4d289c9"
+        },
+        {
+          "id": "sim_3780_m2",
+          "trajectory": "train_joint_moving_nr_brake_10_a2.npz",
+          "seed": 150116071,
+          "blocks": 68,
+          "sha256": "ab6f83b38facc2e4b589f915bbb1d21e9e51eafaf7fc638095616101eece6e0e",
+          "frame_sha256": "c5f9ecbdf2a48fe1aebd72d56bdb6430b604566d31fc792418bb95045181b1a8"
+        },
+        {
+          "id": "sim_3485_m2",
+          "trajectory": "train_joint_ground_nr_waypoints_0.0_7.npz",
+          "seed": 150115186,
+          "blocks": 68,
+          "sha256": "5e3f3f97d294bf681f89f1767f89ce274a5fa0b0ade7cd59769a5dfe813911da",
+          "frame_sha256": "cb8116abedb1993c842abda7bb840a02cee960396236b752b5fde93f0e602750"
+        },
+        {
+          "id": "sim_4281_m2",
+          "trajectory": "train_joint_nominal_drone_nr_rover_ue_random_walk_u0_n2.npz",
+          "seed": 150117574,
+          "blocks": 68,
+          "sha256": "6b3babdfa66f9f2060db7bc8d6d89d1ad1a6678a16abe9e68cd4fbf7804a1c3b",
+          "frame_sha256": "f2df956f2232c19c9a4cee434f9e9f2a8885014312d4ff72d54ff62b762cc865"
+        },
+        {
+          "id": "sim_3824_m2",
+          "trajectory": "train_joint_moving_nr_circle_5.0_5.npz",
+          "seed": 150116203,
+          "blocks": 68,
+          "sha256": "829d372554a51df4fdf7e15bb662d759ead7b5b7e1c249a5fba089e8f4fd8400",
+          "frame_sha256": "d921f4949700d3a90206a8b75c887f427de25b5360179cc3a32959c4895f08e8"
+        },
+        {
+          "id": "sim_4080_m2",
+          "trajectory": "train_joint_nominal_drone_nr_drone_ue_square_u0.5_n2.npz",
+          "seed": 150116971,
+          "blocks": 68,
+          "sha256": "d8fb5581a548787e62f4f518d1366d738ce40a2790f8614f715703af08beb90c",
+          "frame_sha256": "4189d827be1b269403b57da15a6e8e744aa57946791e2c2711a097fd1b6e9d98"
+        },
+        {
+          "id": "sim_4887_m2",
+          "trajectory": "train_joint_opposing_stop_start_100_a2.npz",
+          "seed": 150119392,
+          "blocks": 68,
+          "sha256": "94b2c2b60954497213d27e4f8f74be3025dfd2fedd1c7e11f2bcd216df7a01a7",
+          "frame_sha256": "c27153ad1de6a447f9f65e17077b4abe73fb18a863bfc7a1a0580158ce97d84e"
+        },
+        {
+          "id": "sim_4801_m2",
+          "trajectory": "train_joint_opposing_square_30.0_4.npz",
+          "seed": 150119134,
+          "blocks": 68,
+          "sha256": "ef3ae408485fd085bbe15f9bc0386ac8028766956cd7f0827c390a0df98876db",
+          "frame_sha256": "1e7bc5a7c17233de3cfd7976146b3b0e86ba3bf46922404c487f2014d8b0dc6c"
+        },
+        {
+          "id": "sim_4215_m2",
+          "trajectory": "train_joint_nominal_drone_nr_drone_ue_stop_start_u5_n0.5.npz",
+          "seed": 150117376,
+          "blocks": 68,
+          "sha256": "80265ada79c0e45399c9eb6e2c31ea459567d033aa3d5fc257dc9f4fc7658b5a",
+          "frame_sha256": "1cc414b99024c33201f8a0265ee475391e4c30d05a336f2d9a28599b05f81af5"
+        },
+        {
+          "id": "sim_3849_m2",
+          "trajectory": "train_joint_moving_nr_hover_0.0_0.npz",
+          "seed": 150116278,
+          "blocks": 68,
+          "sha256": "8c4809107e4b79f8337994478729163e30395781534fb06c238f61cef8b76604",
+          "frame_sha256": "d0861a4deec9fff51733cbf6c4d529f3831e2f439f3a8e77f49349bfd78b698a"
+        },
+        {
+          "id": "sim_3425_m2",
+          "trajectory": "train_joint_ground_nr_square_1.0_4.npz",
+          "seed": 150115006,
+          "blocks": 68,
+          "sha256": "8ee4fb9512022f40ddaee7143470cadfaa2075deeaf7918b2383172574cef33a",
+          "frame_sha256": "5dc3e1de134b5f14a8876edb0baf3554e8b3d4fae0a4758a3048aa9549e23be0"
+        },
+        {
+          "id": "sim_2985_m2",
+          "trajectory": "train_joint_co_moving_stop_start_60_a0.5.npz",
+          "seed": 150113686,
+          "blocks": 68,
+          "sha256": "2442d4f5f6054599e94cfc2114b149af47ce9d6a77707844133a0b197802e2eb",
+          "frame_sha256": "e6be8879e99efcc0be101411006ce569cce85645e0762f1222fb532cf0c7eb52"
+        },
+        {
+          "id": "sim_4412_m2",
+          "trajectory": "train_joint_nominal_drone_nr_rover_ue_stop_start_u0.5_n0.npz",
+          "seed": 150117967,
+          "blocks": 68,
+          "sha256": "fef458bf930f0ece6286bd475e8cc4d144d8227550252e66066c4f6d7111ebc2",
+          "frame_sha256": "6699640414a9d198131c48ee8024fa380c4880947422f9fc3ca1517765f17f0d"
+        },
+        {
+          "id": "sim_4590_m2",
+          "trajectory": "train_joint_nominal_mast_nr_drone_ue_stop_start_u5_n0.npz",
+          "seed": 150118501,
+          "blocks": 68,
+          "sha256": "5bae8daebc4373e9cb97739148b7739521d487391b57a8f66cdd812f778db974",
+          "frame_sha256": "4d49924dbd09b2359c8b9d829d756a72e9f5a75aaa7b2d94b0ca64240b37d556"
+        },
+        {
+          "id": "sim_4916_m2",
+          "trajectory": "train_joint_opposing_waypoints_0.0_7.npz",
+          "seed": 150119479,
+          "blocks": 68,
+          "sha256": "071622e7dda74f273d736abadff64c7d815e811ae3a2873f37339695494f8e36",
+          "frame_sha256": "006568c89f0ac82e97effb9272eef9f3e94c1ba615cbc9ac2c2c3395adf77aa2"
+        },
+        {
+          "id": "sim_3166_m2",
+          "trajectory": "train_joint_fixed_nr_ramp_up_10_a2.npz",
+          "seed": 150114229,
+          "blocks": 68,
+          "sha256": "e7b25a3f17ace8a1fef61d08cdaac46428b1c013a2d67c564ca53ea92b7e249c",
+          "frame_sha256": "d25c5393c9c0652aef777f17f52d34657dc7f9d66eb383d576b58e384caff835"
+        },
+        {
+          "id": "sim_3494_m2",
+          "trajectory": "train_joint_ground_nr_waypoints_30.0_7.npz",
+          "seed": 150115213,
+          "blocks": 68,
+          "sha256": "d756906e174eae377ea7fa2ed960e3f35d34a225629c8d9d03f9233d7ab57f39",
+          "frame_sha256": "22c1aae57af776f714d2f4838e8280470a5ce6181b09a958fe5f0e6e0fa94e10"
+        },
+        {
+          "id": "sim_3259_m2",
+          "trajectory": "train_joint_fixed_nr_stop_start_10_a9.npz",
+          "seed": 150114508,
+          "blocks": 68,
+          "sha256": "6094422cb3cd9124fe44323dd427955c653ba6f8f373e1da919f7fb2d0deda90",
+          "frame_sha256": "9706818daf9e4dcf1b71cbc4743f628299dfe3cbc9129e22b38446d0a3c50bdf"
+        },
+        {
+          "id": "sim_3177_m2",
+          "trajectory": "train_joint_fixed_nr_ramp_up_10_a9.npz",
+          "seed": 150114262,
+          "blocks": 68,
+          "sha256": "64ef163a463c31cf209ee3ed017f99bf10dd74a74e12a8af03b9c81d22952137",
+          "frame_sha256": "197305741a3604a8200e22c6cba12f9c9e21f49522a040e94a39aa41eb652467"
+        },
+        {
+          "id": "sim_3152_m2",
+          "trajectory": "train_joint_fixed_nr_figure8_30.0_6.npz",
+          "seed": 150114187,
+          "blocks": 68,
+          "sha256": "5e477f2a990d654f8f5f66b22706c9c60903cba4593a7eeb4b541e69924b0140",
+          "frame_sha256": "8fc313afc07dbd2bb304ee0289e63a3ee80f17e36d00a37091fcb86f7fafd639"
+        }
+      ],
+      "validation": [
+        {
+          "capture": "BC_m2_a25_val",
+          "blocks": 408,
+          "errors": [
+            404,
+            408,
+            404,
+            408
+          ]
+        },
+        {
+          "capture": "BC_m2_a24_val",
+          "blocks": 578,
+          "errors": [
+            539,
+            576,
+            541,
+            576
+          ]
+        },
+        {
+          "capture": "BC_m2_a19_val",
+          "blocks": 578,
+          "errors": [
+            266,
+            132,
+            268,
+            133
+          ]
+        },
+        {
+          "capture": "BC_m2_a23_val",
+          "blocks": 408,
+          "errors": [
+            230,
+            251,
+            236,
+            256
+          ]
+        },
+        {
+          "capture": "BC_m2_a21_val",
+          "blocks": 408,
+          "errors": [
+            166,
+            162,
+            165,
+            162
+          ]
+        },
+        {
+          "capture": "BC_m2_a22_val",
+          "blocks": 544,
+          "errors": [
+            543,
+            544,
+            543,
+            544
+          ]
+        },
+        {
+          "capture": "BC_m2_a20_val",
+          "blocks": 578,
+          "errors": [
+            162,
+            145,
+            164,
+            146
+          ]
+        },
+        {
+          "capture": "BC_m2_a18_val",
+          "blocks": 578,
+          "errors": [
+            276,
+            137,
+            278,
+            139
+          ]
+        },
+        {
+          "capture": "BC_m2_a27_val",
+          "blocks": 578,
+          "errors": [
+            578,
+            578,
+            578,
+            578
+          ]
+        },
+        {
+          "capture": "BC_m2_a26_val",
+          "blocks": 408,
+          "errors": [
+            396,
+            408,
+            398,
+            408
+          ]
+        },
+        {
+          "capture": "CB_m2_a2_val",
+          "blocks": 1156,
+          "errors": [
+            121,
+            117,
+            119,
+            119
+          ]
+        },
+        {
+          "capture": "CB_m2_a5_val",
+          "blocks": 578,
+          "errors": [
+            235,
+            263,
+            233,
+            264
+          ]
+        },
+        {
+          "capture": "CB_m2_a6_val",
+          "blocks": 408,
+          "errors": [
+            262,
+            316,
+            261,
+            316
+          ]
+        },
+        {
+          "capture": "CB_m2_a4_val",
+          "blocks": 408,
+          "errors": [
+            150,
+            146,
+            152,
+            146
+          ]
+        },
+        {
+          "capture": "CB_m2_a8_val",
+          "blocks": 408,
+          "errors": [
+            321,
+            348,
+            321,
+            348
+          ]
+        },
+        {
+          "capture": "CB_m2_a7_val",
+          "blocks": 408,
+          "errors": [
+            191,
+            217,
+            187,
+            223
+          ]
+        },
+        {
+          "capture": "CB_m2_a1_val",
+          "blocks": 578,
+          "errors": [
+            563,
+            563,
+            565,
+            573
+          ]
+        },
+        {
+          "capture": "CB_m2_a0_val",
+          "blocks": 1088,
+          "errors": [
+            264,
+            283,
+            258,
+            289
+          ]
+        },
+        {
+          "capture": "CB_m2_a3_val",
+          "blocks": 544,
+          "errors": [
+            50,
+            37,
+            50,
+            37
+          ]
+        },
+        {
+          "capture": "CB_m2_a9_val",
+          "blocks": 1156,
+          "errors": [
+            401,
+            383,
+            401,
+            383
+          ]
+        },
+        {
+          "capture": "strong_BC_m2_a8_val",
+          "blocks": 408,
+          "errors": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "capture": "strong_BC_m2_a12_val",
+          "blocks": 408,
+          "errors": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "capture": "strong_CB_m2_a0_val",
+          "blocks": 408,
+          "errors": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "capture": "strong_CB_m2_a4_val",
+          "blocks": 408,
+          "errors": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "frozen_program_sha256": "e270a7bed6ae00717df4d475fe01d4484eb8d44962644e3aac5de0a563f11932"
+    }
+  },
+  "plane_sha256": "744823df8d47be332ecaf76f150249186aadc833b2ed352b3718574713298c84"
+}

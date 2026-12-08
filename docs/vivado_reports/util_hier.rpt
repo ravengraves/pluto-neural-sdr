@@ -1,0 +1,96 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.2 (lin64) Build 6299465 Fri Nov 14 12:34:56 MST 2025
+| Date         : Mon Dec  7 22:23:48 2026
+| Host         : omni-env running 64-bit unknown
+| Command      : report_utilization -hierarchical -hierarchical_depth 6 -file vivado/build/floorplan/util_hier.rpt
+| Design       : system_top
+| Device       : xc7z010clg225-1
+| Speed File   : -1
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++------------------------------------------------------+-------------------------------------------------------------------------------------------------+------------+------------+---------+------+-------+--------+--------+------------+
+|                       Instance                       |                                              Module                                             | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs  | RAMB36 | RAMB18 | DSP Blocks |
++------------------------------------------------------+-------------------------------------------------------------------------------------------------+------------+------------+---------+------+-------+--------+--------+------------+
+| system_top                                           |                                                                                           (top) |      14614 |      13933 |     251 |  430 | 16496 |     40 |     28 |         59 |
+|   (system_top)                                       |                                                                                           (top) |          0 |          0 |       0 |    0 |     0 |      0 |      0 |          0 |
+|   i_system_wrapper                                   |                                                                                  system_wrapper |      14614 |      13933 |     251 |  430 | 16496 |     40 |     28 |         59 |
+|     system_i                                         |                                                                                          system |      14613 |      13932 |     251 |  430 | 16496 |     40 |     28 |         59 |
+|       tx_upack                                       |                                                                               system_tx_upack_0 |         63 |         63 |       0 |    0 |    88 |      0 |      0 |          0 |
+|         inst                                         |                                                                   system_tx_upack_0_util_upack2 |         63 |         63 |       0 |    0 |    88 |      0 |      0 |          0 |
+|           i_upack                                    |                                                              system_tx_upack_0_util_upack2_impl |         63 |         63 |       0 |    0 |    88 |      0 |      0 |          0 |
+|             i_pack_shell                             |                                                                    system_tx_upack_0_pack_shell |         63 |         63 |       0 |    0 |    55 |      0 |      0 |          0 |
+|       axi_ad9361                                     |                                                                             system_axi_ad9361_0 |       1357 |       1357 |       0 |    0 |  2302 |      0 |      0 |          0 |
+|         inst                                         |                                                                  system_axi_ad9361_0_axi_ad9361 |       1357 |       1357 |       0 |    0 |  2302 |      0 |      0 |          0 |
+|           (inst)                                     |                                                                  system_axi_ad9361_0_axi_ad9361 |          0 |          0 |       0 |    0 |    61 |      0 |      0 |          0 |
+|           i_dev_if                                   |                                                          system_axi_ad9361_0_axi_ad9361_cmos_if |         37 |         37 |       0 |    0 |   134 |      0 |      0 |          0 |
+|             (i_dev_if)                               |                                                          system_axi_ad9361_0_axi_ad9361_cmos_if |         28 |         28 |       0 |    0 |   134 |      0 |      0 |          0 |
+|           i_rx                                       |                                                               system_axi_ad9361_0_axi_ad9361_rx |        401 |        401 |       0 |    0 |  1055 |      0 |      0 |          0 |
+|             (i_rx)                                   |                                                               system_axi_ad9361_0_axi_ad9361_rx |         55 |         55 |       0 |    0 |    36 |      0 |      0 |          0 |
+|             i_delay_cntrl                            |                                                              system_axi_ad9361_0_up_delay_cntrl |          3 |          3 |       0 |    0 |    95 |      0 |      0 |          0 |
+|             i_rx_channel_0                           |                                                       system_axi_ad9361_0_axi_ad9361_rx_channel |        130 |        130 |       0 |    0 |   252 |      0 |      0 |          0 |
+|             i_rx_channel_1                           |                                       system_axi_ad9361_0_axi_ad9361_rx_channel__parameterized0 |        130 |        130 |       0 |    0 |   283 |      0 |      0 |          0 |
+|             i_up_adc_common                          |                                                               system_axi_ad9361_0_up_adc_common |         85 |         85 |       0 |    0 |   389 |      0 |      0 |          0 |
+|           i_tx                                       |                                                               system_axi_ad9361_0_axi_ad9361_tx |        307 |        307 |       0 |    0 |   907 |      0 |      0 |          0 |
+|             (i_tx)                                   |                                                               system_axi_ad9361_0_axi_ad9361_tx |         47 |         47 |       0 |    0 |    53 |      0 |      0 |          0 |
+|             i_tx_channel_0                           |                                                       system_axi_ad9361_0_axi_ad9361_tx_channel |         70 |         70 |       0 |    0 |   222 |      0 |      0 |          0 |
+|             i_tx_channel_1                           |                                       system_axi_ad9361_0_axi_ad9361_tx_channel__parameterized0 |         69 |         69 |       0 |    0 |   222 |      0 |      0 |          0 |
+|             i_up_dac_common                          |                                                               system_axi_ad9361_0_up_dac_common |        124 |        124 |       0 |    0 |   410 |      0 |      0 |          0 |
+|           i_up_axi                                   |                                                                      system_axi_ad9361_0_up_axi |        619 |        619 |       0 |    0 |   145 |      0 |      0 |          0 |
+|       axi_ad9361_adc_dma                             |                                                                     system_axi_ad9361_adc_dma_0 |        391 |        359 |      32 |    0 |   660 |      1 |      0 |          0 |
+|         inst                                         |                                                            system_axi_ad9361_adc_dma_0_axi_dmac |        391 |        359 |      32 |    0 |   660 |      1 |      0 |          0 |
+|           i_regmap                                   |                                                     system_axi_ad9361_adc_dma_0_axi_dmac_regmap |        217 |        199 |      18 |    0 |   329 |      0 |      0 |          0 |
+|             (i_regmap)                               |                                                     system_axi_ad9361_adc_dma_0_axi_dmac_regmap |          1 |          1 |       0 |    0 |    73 |      0 |      0 |          0 |
+|             (i_regmap_request)                       |                                             system_axi_ad9361_adc_dma_0_axi_dmac_regmap_request |         16 |         16 |       0 |    0 |    88 |      0 |      0 |          0 |
+|             i_up_axi                                 |                                                              system_axi_ad9361_adc_dma_0_up_axi |        171 |        171 |       0 |    0 |   135 |      0 |      0 |          0 |
+|           i_transfer                                 |                                                   system_axi_ad9361_adc_dma_0_axi_dmac_transfer |        175 |        161 |      14 |    0 |   331 |      1 |      0 |          0 |
+|             i_request_arb                            |                                                         system_axi_ad9361_adc_dma_0_request_arb |        165 |        151 |      14 |    0 |   294 |      1 |      0 |          0 |
+|       axi_ad9361_dac_dma                             |                                                                     system_axi_ad9361_dac_dma_0 |        400 |        372 |      28 |    0 |   559 |      1 |      0 |          0 |
+|         inst                                         |                                                            system_axi_ad9361_dac_dma_0_axi_dmac |        400 |        372 |      28 |    0 |   559 |      1 |      0 |          0 |
+|           i_regmap                                   |                                                     system_axi_ad9361_dac_dma_0_axi_dmac_regmap |        225 |        207 |      18 |    0 |   330 |      0 |      0 |          0 |
+|             (i_regmap)                               |                                                     system_axi_ad9361_dac_dma_0_axi_dmac_regmap |          1 |          1 |       0 |    0 |    73 |      0 |      0 |          0 |
+|             (i_regmap_request)                       |                                             system_axi_ad9361_dac_dma_0_axi_dmac_regmap_request |         38 |         38 |       0 |    0 |    89 |      0 |      0 |          0 |
+|             i_up_axi                                 |                                                              system_axi_ad9361_dac_dma_0_up_axi |        154 |        154 |       0 |    0 |   135 |      0 |      0 |          0 |
+|           i_transfer                                 |                                                   system_axi_ad9361_dac_dma_0_axi_dmac_transfer |        175 |        165 |      10 |    0 |   229 |      1 |      0 |          0 |
+|             i_request_arb                            |                                                         system_axi_ad9361_dac_dma_0_request_arb |        165 |        155 |      10 |    0 |   199 |      1 |      0 |          0 |
+|       axi_gp0_interconnect                           |                                                                   system_axi_gp0_interconnect_0 |        561 |        500 |       0 |   61 |   678 |      0 |      0 |          0 |
+|         s00_couplers                                 |                                                                        s00_couplers_imp_1HZ6LU5 |        373 |        312 |       0 |   61 |   547 |      0 |      0 |          0 |
+|           auto_pc                                    |                                                       system_axi_gp0_interconnect_imp_auto_pc_0 |        373 |        312 |       0 |   61 |   547 |      0 |      0 |          0 |
+|             inst                                     | system_axi_gp0_interconnect_imp_auto_pc_0_axi_protocol_converter_v2_1_37_axi_protocol_converter |        373 |        312 |       0 |   61 |   547 |      0 |      0 |          0 |
+|         xbar                                         |                                                          system_axi_gp0_interconnect_imp_xbar_0 |        189 |        189 |       0 |    0 |   131 |      0 |      0 |          0 |
+|           inst                                       |                        system_axi_gp0_interconnect_imp_xbar_0_axi_crossbar_v2_1_38_axi_crossbar |        189 |        189 |       0 |    0 |   131 |      0 |      0 |          0 |
+|             gen_sasd.crossbar_sasd_0                 |                       system_axi_gp0_interconnect_imp_xbar_0_axi_crossbar_v2_1_38_crossbar_sasd |        189 |        189 |       0 |    0 |   131 |      0 |      0 |          0 |
+|       axi_spi                                        |                                                                                system_axi_spi_0 |        413 |        401 |      12 |    0 |   663 |      0 |      0 |          0 |
+|         U0                                           |                                                                   system_axi_spi_0_axi_quad_spi |        413 |        401 |      12 |    0 |   663 |      0 |      0 |          0 |
+|           NO_DUAL_QUAD_MODE.QSPI_NORMAL              |                                                               system_axi_spi_0_axi_quad_spi_top |        413 |        401 |      12 |    0 |   663 |      0 |      0 |          0 |
+|             QSPI_LEGACY_MD_GEN.QSPI_CORE_INTERFACE_I |                                                            system_axi_spi_0_qspi_core_interface |        326 |        314 |      12 |    0 |   592 |      0 |      0 |          0 |
+|             QSPI_LEGACY_MD_GEN.AXI_LITE_IPIF_I       |                                                                  system_axi_spi_0_axi_lite_ipif |         89 |         89 |       0 |    0 |    70 |      0 |      0 |          0 |
+|       cpack                                          |                                                                                  system_cpack_0 |        106 |        106 |       0 |    0 |   129 |      0 |      0 |          0 |
+|         inst                                         |                                                                      system_cpack_0_util_cpack2 |        106 |        106 |       0 |    0 |   129 |      0 |      0 |          0 |
+|           i_cpack                                    |                                                                 system_cpack_0_util_cpack2_impl |        106 |        106 |       0 |    0 |   129 |      0 |      0 |          0 |
+|             (i_cpack)                                |                                                                 system_cpack_0_util_cpack2_impl |          0 |          0 |       0 |    0 |    65 |      0 |      0 |          0 |
+|             i_pack_shell                             |                                                                       system_cpack_0_pack_shell |        106 |        106 |       0 |    0 |    64 |      0 |      0 |          0 |
+|       kbnn_modem                                     |                                                                             system_kbnn_modem_0 |      11314 |      10767 |     179 |  368 | 11387 |     38 |     28 |         59 |
+|         inst                                         |                                                              system_kbnn_modem_0_kbnn_modem_top |      11314 |      10767 |     179 |  368 | 11378 |     38 |     28 |         59 |
+|           (inst)                                     |                                                              system_kbnn_modem_0_kbnn_modem_top |        191 |        183 |       8 |    0 |  1170 |      0 |      0 |          3 |
+|           g_modem.u_core                             |                                                             system_kbnn_modem_0_kbnn_modem_core |       9817 |       9315 |     134 |  368 |  9277 |     38 |     27 |         56 |
+|             u_fft                                    |                                                             system_kbnn_modem_0_kbnn_fft_shared |        687 |        656 |       0 |   31 |   711 |      0 |      5 |          4 |
+|             u_rx                                     |                                                                 system_kbnn_modem_0_kbnn_rx_top |       8000 |       7537 |     126 |  337 |  7553 |     30 |     21 |         52 |
+|             u_tx                                     |                                                                 system_kbnn_modem_0_kbnn_tx_top |       1142 |       1134 |       8 |    0 |  1013 |      8 |      1 |          0 |
+|           u_agc                                      |                                                                    system_kbnn_modem_0_kbnn_agc |        308 |        300 |       8 |    0 |   209 |      0 |      0 |          0 |
+|           u_regs                                     |                                                          system_kbnn_modem_0_kbnn_axi_lite_regs |        256 |        256 |       0 |    0 |   482 |      0 |      1 |          0 |
+|           u_tdd                                      |                                                                system_kbnn_modem_0_kbnn_tdd_ctl |        777 |        748 |      29 |    0 |   240 |      0 |      0 |          0 |
++------------------------------------------------------+-------------------------------------------------------------------------------------------------+------------+------------+---------+------+-------+--------+--------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

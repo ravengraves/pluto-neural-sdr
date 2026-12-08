@@ -7,3 +7,21 @@ sim/vectors/
 *.jou
 vivado*.log
 third_party/adi-hdl/projects/pluto_kbnn_lean_full/
+
+# PDFs are ignored by default; the paper, its figures and the published plots are tracked.
+*.pdf
+!/reports/conference/paper.pdf
+!/reports/conference/figures/*.pdf
+!/reports/proposal/paper.pdf
+!/docs/neural_llr/frame_profile/*.pdf
+
+# LaTeX build intermediates (the Makefile regenerates refs_merged.bib)
+/reports/**/*.aux
+/reports/**/*.bbl
+/reports/**/*.blg
+/reports/**/*.fdb_latexmk
+/reports/**/*.fls
+/reports/**/*.log
+/reports/**/*.out
+/reports/**/*.synctex.gz
+/reports/conference/refs_merged.bib

@@ -96,7 +96,7 @@ With both bridges running, the active profile changed from 64-QAM/R4 to QPSK/R1.
 
 The 100 MHz processing domain has +0.318 ns setup slack and the radio sample domain has +0.097 ns. Their timing-model frequency estimates are 103.3 MHz and 61.8 MHz at this operating point.
 
-Routed setup slack was +0.097 ns and hold slack was +0.014 ns. Full image VERSION is `0x0007ffff`. SHA-256 is `3baa292cb4c1228225b38ab2640e1c03276d37fef47f90af518e650a8df1107e`. [Firmware image](../../../firmware/pluto_tdd_frame_profile.frm)
+Worst routed slack over all clocks was +0.097 ns setup (sample clock) and +0.014 ns hold (100 MHz clock). Per clock, setup / hold slack was +0.318 / +0.014 ns on the 100 MHz clock and +0.097 / +0.028 ns on the sample clock ([timing report](../../vivado_reports/timing.rpt), [utilization report](../../vivado_reports/utilization.rpt)). Full image VERSION is `0x0007ffff`. SHA-256 is `3baa292cb4c1228225b38ab2640e1c03276d37fef47f90af518e650a8df1107e`. [Firmware image](../../../firmware/pluto_tdd_frame_profile.frm)
 
 ## Three-radio measurements
 
@@ -172,7 +172,7 @@ During the band mismatch, the UE emitted zero nonzero DAC samples across 199,756
 
 On December 7, 2026, B transmitted to C on the approximately 2 m benchtop link with both radios running firmware `0x0007ffff`. Each cell gives mean hardware BLER (%) ± sample standard deviation (percentage points) across five runs. Each run exercised all four receiver modes with identical seeded payloads in counterbalanced order.
 
-| Modulation | TX gain (dB) | Both off | Decoder only | Plane only | Both on |
+| Modulation | TX gain (dB) | Both off | Soft demapper only | Plane only | Both on |
 |---|---:|---:|---:|---:|---:|
 | QPSK | -40 | 99.573 ± 0.100 | 99.602 ± 0.042 | 99.581 ± 0.048 | 99.597 ± 0.106 |
 | QPSK | -39 | 99.584 ± 0.051 | 99.584 ± 0.055 | 99.635 ± 0.091 | 99.635 ± 0.084 |
@@ -273,7 +273,7 @@ Across the five pairs, the mean on-minus-off aggregate difference was -0.15 Mbit
 
 Over the approximately 2 m B → C link, each receiver mode ran five times at the same gain and coding profile. The table gives mean hardware BLER (%) ± sample standard deviation (percentage points). BNN on enables both the correction plane and the soft decoder. The four-mode experiment used a fixed 906 MHz profile, full band, e20, six LDPC iterations and R1.
 
-| Modulation | TX gain (dB) | Both off | Soft decoder only | Plane only | Full (both on) |
+| Modulation | TX gain (dB) | Both off | Soft demapper only | Plane only | Both on |
 |---|---:|---:|---:|---:|---:|
 | QPSK | -34 | 58.8 ± 37.3 | 54.3 ± 29.1 | 65.1 ± 29.9 | 62.7 ± 31.7 |
 | 16-QAM | -28.75 | 42.7 ± 21.3 | 39.6 ± 36.7 | 40.5 ± 33.7 | 42.5 ± 17.6 |
@@ -285,7 +285,7 @@ Over the approximately 2 m B → C link, each receiver mode ran five times at th
 
 Two benchtop radios approximately 2 m apart used fixed frame profiles on firmware `0x0007ffff`. A baseline-only scout and two four-mode calibration passes showed the BLER transition shifting over time. A wider five-gain sweep then used five fresh runs at every gain and all four receiver modes. For each modulation the three increasing gains minimizing squared deviations from 50%, 30% and 10% mean both-off BLER were selected from that sweep. Selection used only the both-off results and retained every run and receiver mode at each chosen gain. These descriptive operating points were selected using the same measurements reported here. The table reports measured BLER (%) as mean ± sample standard deviation (percentage points) over five runs at each setting.
 
-| Modulation | Power | TX gain (dB) | Both off | Decoder only | Plane only | Both on |
+| Modulation | Power | TX gain (dB) | Both off | Soft demapper only | Plane only | Both on |
 |---|---|---:|---:|---:|---:|---:|
 | QPSK | low | -32 | 38.83 ± 36.51 | 17.84 ± 21.55 | 39.18 ± 37.52 | 24.68 ± 24.01 |
 | QPSK | medium | -31 | 19.83 ± 44.12 | 20.25 ± 43.76 | 20.04 ± 44.14 | 16.86 ± 36.59 |
@@ -315,7 +315,7 @@ Two additional five-run batches kept all nine previously selected TX gains fixed
 
 The table below uses **only the ten new runs per condition**. Entries are mean BLER (%) ± sample SD (percentage points). The final column is the mean within-run difference between both on and both off, in percentage points. Negative values favor both on. Approximate two-sided paired Student t intervals use nine degrees of freedom. The four arms shared payload seeds and occupied successive RF windows on the same bench; variation across other hardware, locations and days is outside these intervals.
 
-| Modulation | TX gain (dB) | Both off | Decoder only | Plane only | Both on | Both on − off, pp (95% CI) |
+| Modulation | TX gain (dB) | Both off | Soft demapper only | Plane only | Both on | Both on − off, pp (95% CI) |
 |---|---:|---:|---:|---:|---:|---:|
 | QPSK | -32 | 6.11 ± 9.53 | 2.17 ± 5.51 | 2.95 ± 7.04 | 1.38 ± 2.58 | -4.73 (-10.93, +1.47) |
 | QPSK | -31 | 0.13 ± 0.22 | 0.05 ± 0.14 | 0.44 ± 0.85 | 0.02 ± 0.03 | -0.12 (-0.26, +0.02) |
@@ -331,7 +331,7 @@ The table below uses **only the ten new runs per condition**. Entries are mean B
 
 The extended session added 21 complete repetitions per setting. The table combines these with the first ten fixed-gain repetitions (n = 31 per cell). The original five gain-selection runs are reported separately. Across 756 included two-second phases, the new session delivered 93,064 of 151,200 offered datagrams. The receiver counted 3,720,983 bad blocks among 14,076,199 observed blocks and 0 overruns. The radios were approximately 2 m apart at 906 MHz.
 
-| Modulation | TX gain (dB) | Both off | Decoder only | Plane only | Both on | Both on − off, pp (95% CI) |
+| Modulation | TX gain (dB) | Both off | Soft demapper only | Plane only | Both on | Both on − off, pp (95% CI) |
 |---|---:|---:|---:|---:|---:|---:|
 | QPSK | -32 | 30.84 ± 29.20 | 27.78 ± 32.93 | 28.33 ± 30.80 | 24.44 ± 28.21 | -6.41 (-11.95, -0.86) |
 | QPSK | -31 | 5.00 ± 9.18 | 3.71 ± 8.79 | 5.05 ± 9.74 | 3.40 ± 7.29 | -1.60 (-2.85, -0.34) |
@@ -346,6 +346,16 @@ The extended session added 21 complete repetitions per setting. The table combin
 Entries are mean BLER (%) ± one sample standard deviation (percentage points). The final column gives the within-repetition difference and a nominal paired Student t interval with 30 degrees of freedom. Repetitions share one bench and successive RF windows, so these intervals describe within-bench variation.
 
 In the results CSV, data rows 1–36 are the gain-selection sweep, rows 37–108 are the first ten fixed-gain repeats, and rows 109–288 are the extended fixed-gain session. Each batch has 36 rows in the same order. The `runs` column counts the populated per-run values in each row. The confidence CSV provides the original ten, the extended session alone, the combined fixed-gain repeats, and descriptive subsets including calibration. [All per-run BLER values](../../results.csv) · [Means, sample SDs and paired intervals](bler_confidence.csv)
+
+### Merged repetitions at the nine fixed gains
+
+The pilot-SNR sweeps below include the nine fixed gains, with the same two-second windows and shared payload seed across the four modes. Merging those repetitions with the 31 fixed-gain repetitions gives n = 52 for QPSK and n = 51 for 16-QAM and 64-QAM. `plot_bler_fixed_gain.py --write-confidence` writes these as subset `merged_51_52` in `bler_confidence.csv` and draws `bler_fixed_gain_replication.svg` from them. The channel was better during the SNR sweeps, so the merged means blend two operating points.
+
+| Modulation | TX gain (dB) | n | Both off | Soft demapper only | Plane only | Both on | Both on − off, pp (95% CI) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| QPSK | −32 | 52 | 21.52 | 19.21 | 20.00 | 17.37 | −4.15 (−7.50, −0.79) |
+| 16-QAM | −27 | 51 | 22.26 | 22.48 | 22.64 | 19.23 | −3.03 (−6.39, +0.32) |
+| 64-QAM | −22.5 | 51 | 24.28 | 38.73 | 25.98 | 38.68 | +14.39 (+9.07, +19.71) |
 
 ## BLER versus measured pilot SNR
 
@@ -362,7 +372,7 @@ The plotted data cover 40,535,178 hardware blocks. The first session archive als
 
 The host sampled the pilot registers every 100 ms during payload transmission. For each usable read, effective pilot SNR in dB is `10 log10(2 × RX_SIG / RX_NOISE − 1)`. The factor of two follows the equalizer register scaling and the subtraction removes the noise contribution to pilot power. The phase mean averages valid dB readings. The recorder retains the raw register values and skips an estimate if the block counters did not advance, the noise register changed across the signal read, or the powers yield an undefined logarithm. 43,771 of 43,920 reads were usable, and 0 windows lacked a valid SNR. This estimates effective SNR from pilot residuals, which also contain temporal channel variation and synchronization error.
 
-The curve groups phase-mean SNR into half-open 0.5 dB bins separately for each receiver mode and modulation. Each point is drawn at the mean phase SNR of that bin. BLER pools hardware bad blocks divided by bad, good and idle blocks. An open downward triangle marks zero observed errors at the one-block resolution (1 / observed blocks). Empty bins have no connecting line. The bin CSV gives the number of windows and blocks behind each point. [Vector PDF](bler_vs_snr.pdf) · [Plotted bins](bler_vs_snr.csv) · [Per-window SNR and BLER](bler_snr_phases.csv) · [Combined per-gain means and sample SDs](bler_snr_gains.csv) · [Session-level results](../../results.csv)
+The curve groups phase-mean SNR into half-open 0.5 dB bins separately for each receiver mode and modulation. Each point is drawn at the mean phase SNR of that bin. BLER pools hardware bad blocks divided by bad, good and idle blocks. An open downward triangle marks zero observed errors at the one-block resolution (1 / observed blocks). Empty bins have no connecting line. `plot_bler_snr_waterfall.py` in this directory draws the same bins with ±1 bootstrap standard error whiskers ([SVG](bler_snr_waterfall.svg), [PDF](bler_snr_waterfall.pdf)); it is the version used in the conference paper. The bin CSV gives the number of windows and blocks behind each point. [Vector PDF](bler_vs_snr.pdf) · [Plotted bins](bler_vs_snr.csv) · [Per-window SNR and BLER](bler_snr_phases.csv) · [Combined per-gain means and sample SDs](bler_snr_gains.csv) · [Session-level results](../../results.csv)
 
 The `campaign` column in the release results CSV identifies `pilot_snr` rows. Rows 289–396 describe the first SNR session, and rows 397 onward describe the extension. Each ledger row holds up to ten repetitions. The combined per-gain file uses every repetition for its mean and sample SD. In the per-window file, runs 1–10 are the first session and run 11 onward is the extension. Earlier campaigns retain their BLER measurements and have empty SNR fields. The `mean_rx_sig` and `mean_rx_noise` columns are raw register units.
 

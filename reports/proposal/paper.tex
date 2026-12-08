@@ -1,0 +1,67 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{url}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+
+\title{Hardware Implementation of Binary Neural Network Architecture for OFDM Symbol Nonlinear Corrections}
+\author{\IEEEauthorblockN{Raven Graves}\IEEEauthorblockA{Electrical Engineering / The University of Texas at San Antonio\\San Antonio, TX, USA\\raven.graves@my.utsa.edu}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+% Target: approximately 300 words. Highlight the problem, gap, proposed contribution,
+% and why the result matters; do not use this space as a section-by-section summary.
+In orthogonal frequency division multiplexing (OFDM) waveforms, data is orchestrated across multiple subcarrier frequencies in the frequency domain and across multiple symbol slots in the time domain. In this work, we present a binary neural network (BNN) architecture that predicts a two-dimensional symbol correction offset table for correcting nonlinear distortion at different subcarrier frequencies after quadrature amplitude modulation (QAM) equalization and symbol demodulation but prior to soft bit decoding. Our model runs on local field-programmable gate array (FPGA) resources and outputs eight correction planes, which are linearly interpolated across up to 1024 subcarrier frequencies. Training, test, and validation datasets are created using simulation at multiple speeds in Python and NumPy along with over-the-air collected data in a bench environment. Binary neural networks are a hardware-efficient alternative to standard floating-point networks, requiring significantly fewer binary resources. We assess our methodology using ADALM-Pluto software-defined radios (SDRs) configured for an OFDM waveform around a 915~MHz carrier center configured into a superframe structure with subframes configured for time division multiple access (TDMA). The BNN computation engine, timing synchronization, low-density parity-check (LDPC) correction, equalization, quadrature phase-shift keying (QPSK)/16-QAM/64-QAM encoding/decoding, fast Fourier transform (FFT)/inverse FFT (IFFT), and Analog Devices AD9363 gain and TX/RX enable for TDMA are implemented in Verilog hardware description language and executed on the embedded Xilinx\textregistered{} Zynq Z-7010 FPGA on the ADALM-Pluto. This corresponds roughly to a radio unit operating under split option 6 in the Open Radio Access Network (O-RAN) specification implemented in our SDR, with the SDR serial interface receiving and sending binary data and configuring parameters including a central carrier frequency, a bandwidth of $\sim$1--4~MHz, NR (sending time synchronization blocks) vs.\ UE (listening for time synchronization and sending subframes on a configurable mask), TDMA schedule, and transmission power.
+
+
+\end{abstract}
+
+\section{Introduction}
+
+Orthogonal frequency division multiplexing (OFDM) divides data among frequency subcarriers, but nonlinear transmitter and receiver effects such as Doppler shift can distort the received signal and degrade symbol decisions. Receiver-side compensation is useful when the transmitter or its nonlinear characteristics cannot be changed. Existing methods include iterative reconstruction and cancellation of nonlinear distortion~\cite{Dimitrov2015NonlinearCancellation} and symbol-based equalization for satellite links~\cite{Dimitrov2017SymbolEqualization}. These approaches motivate correction at the receiver while illustrating the computational work involved in modeling or reconstructing distortion.
+
+Neural receivers offer another way to account for distortion. Pihlajasalo et~al.\ use convolutional networks to receive OFDM signals affected by power-amplifier nonlinearities~\cite{Pihlajasalo2023DeepOFDM}, while Xie et~al.\ use a network to recover signals affected by clipping~\cite{Xie2022RobustOFDM}. Other work considers neural replacements for individual receiver blocks~\cite{Soltani2022NeuralOFDM} and a field-programmable gate array (FPGA) accelerator for neural OFDM detection~\cite{Brennsteiner2022RealtimeOFDM}. These studies demonstrate several ways to introduce learning into reception, including implementations intended for constrained hardware.
+
+This work places the learned component at a specific point in the receiver: after quadrature amplitude modulation (QAM) equalization and symbol demodulation and before soft bit decoding. A binary neural network (BNN) predicts a two-dimensional table of symbol correction offsets, producing eight correction planes that are linearly interpolated across up to 1024 subcarrier frequencies. The resulting in-phase/quadrature (I/Q) offsets are intended to compensate nonlinear distortion while retaining the surrounding receiver processing. The combination of a binary network, a predicted correction table, and interpolation across subcarriers is the proposed implementation's distinguishing approach among the work surveyed here.
+
+The implementation targets communications hardware with limited local resources. Binarized networks use binary representations and operations that can be mapped to FPGA logic, as demonstrated in prior work on XNOR-Net and FINN~\cite{Rastegari2016XNORNet,Umuroglu2017FINN}. Here, the BNN engine and the surrounding OFDM processing are implemented in Verilog on the Zynq Z-7010 FPGA of an ADALM-Pluto software-defined radio, alongside synchronization, equalization, modulation and decoding, and time division multiple access (TDMA) control. This arrangement enables evaluation of the correction method in the receiver hardware where it is intended to operate. Training, validation, and testing use simulated data and over-the-air bench data; their results will establish the correction's performance and implementation cost under the tested conditions.
+
+\section{Survey of Related Work}
+
+\subsection{XNOR-Net Binary Convolutions}
+Rastegari et~al.\ present binary-weight networks and XNOR-Net, approximating convolutional weights and activations with binary values and scaling factors~\cite{Rastegari2016XNORNet}. The binary operations and scaling approximation provide a foundation for a compact FPGA network, but their image-classification accuracy and speed results do not establish the precision needed for I/Q correction.
+
+\subsection{FINN for Binarized Network Inference}
+Umuroglu et~al.\ introduce FINN, a framework for mapping binarized neural networks to FPGA accelerators with configurable, layer-specific computing resources~\cite{Umuroglu2017FINN}. Its streaming architecture and binary arithmetic inform the proposed BNN engine's throughput and resource design, although the reported experiments concern image classification rather than OFDM reception.
+
+\subsection{Iterative Nonlinear Distortion Cancellation}
+Dimitrov develops an iterative receiver that reconstructs and cancels nonlinear distortion for TDMA, orthogonal frequency division multiple access (OFDMA), and single-carrier frequency division multiple access (SC-FDMA) waveforms, evaluating power and spectral efficiency under amplifier nonlinearity~\cite{Dimitrov2015NonlinearCancellation}. Its receiver-side cancellation and OFDMA results provide a model-based comparison for the proposed learned symbol correction, although the iterative reconstruction is different from a predicted correction table.
+
+\subsection{Deep Learning Receivers for Power Efficiency and Coverage}
+Pihlajasalo et~al.\ propose convolutional OFDM receivers with time-domain and frequency-domain processing to recover signals distorted by power amplifiers, including evaluation with measured amplifier characteristics~\cite{Pihlajasalo2023DeepOFDM}. Their training across channel and distortion conditions and comparison with linear receivers inform the proposed receiver's data generation and evaluation, while their networks perform receiver processing more broadly than the planned correction table.
+
+\subsection{Symbol-Based Equalization for Satellite Links}
+Dimitrov proposes a low-complexity iterative symbol-based equalizer for nonlinear satellite forward links, comparing hard-decision cancellation with soft information exchange and transmitter predistortion~\cite{Dimitrov2017SymbolEqualization}. Its treatment of constellation warping and receiver-side symbol correction motivates comparison with the proposed I/Q offsets, although its single-carrier satellite channel differs from the OFDM setting here.
+
+\subsection{A Real-Time Deep Learning OFDM Receiver}
+Brennsteiner et~al.\ develop a fully connected neural OFDM detector and an FPGA accelerator, using quantization, pruning, and weight compression to reduce implementation cost~\cite{Brennsteiner2022RealtimeOFDM}. Their hardware architecture and memory-versus-throughput tradeoffs are relevant to deploying the proposed network on the Pluto's FPGA, even though their detector directly estimates symbols rather than producing correction planes.
+
+\subsection{A Neural OFDM Receiver for Constrained Devices}
+Soltani et~al.\ replace individual channel-estimation, demapping, and decoding blocks with neural networks and study compression and FPGA emulation for resource-constrained devices~\cite{Soltani2022NeuralOFDM}. Their modular receiver design and evaluations using simulated and over-the-air data are useful precedents for inserting a learned correction stage into an otherwise conventional receiver and assessing its hardware cost.
+
+\subsection{End-to-End Reception with Nonlinear Distortion}
+Xie et~al.\ propose a one-dimensional transmit and recovery network combining convolutions and gated recurrent units to recover OFDM signals affected by nonlinear clipping~\cite{Xie2022RobustOFDM}. Their use of both local and wider signal features and their bit-error-rate comparisons provide a learned baseline for distortion mitigation, though clipping and direct signal recovery differ from the proposed correction-table approach.
+
+\subsection{Coded APSK over Nonlinear Satellite Channels}
+De Gaudenzi et~al.\ analyze turbo-coded amplitude and phase-shift keying (APSK) over nonlinear satellite channels and discuss transmitter predistortion, receiver compensation, and demodulator metrics~\cite{DeGaudenzi2006NonlinearAPSK}. Their discussion of nonlinear constellation distortion and distortion-aware demapping is relevant to how corrected I/Q points should be passed to soft decoding, while their APSK satellite scenario is distinct from this project's QAM OFDM waveform.
+
+\subsection{Demodulation from Few Pilots}
+Park et~al.\ use offline and online meta-learning to adapt neural demodulators from few pilots in channels that include device-specific impairments such as I/Q imbalance~\cite{Park2021MetaDemodulation}. Their use of prior transmissions and sparse pilot observations suggests a possible future approach to adapting correction tables as channel and hardware conditions change; the proposed BNN does not assume their meta-learning procedure.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}
