@@ -35,6 +35,10 @@ def conditions(args):
     else:
         with args.gains_csv.open() as f:
             rows = list(csv.DictReader(f))
+        # Keep the established three-power capture plan when reading a mixed
+        # release ledger. A standalone dense sweep can still supply its own grid.
+        fixed_rows = [r for r in rows if r.get('campaign') in ('gain_selection', 'fixed_gain')]
+        rows = fixed_rows or rows
         gains = [list(dict.fromkeys(float(r['tx_gain_db']) for r in rows
                                     if r['modulation'] == mod and r['receiver_mode'] == 'both_off'))
                  for mod in MODS]

@@ -4,6 +4,8 @@ import argparse
 from contextlib import ExitStack
 import hashlib
 import json
+import math
+from statistics import mean
 from pathlib import Path
 import random
 import socket
@@ -46,6 +48,22 @@ REGS = [
 
 def snapshot(client):
     return dict(zip(REGS, client.reg_get_many(REGS)))
+
+
+def read_pilot_sample(client, previous_blocks, begin):
+    counters = ['RX_OK', 'RX_BAD', 'RX_IDLE', 'RX_NOISE', 'RX_SIG', 'RX_NOISE']
+    ok, bad, idle, noise, signal, check = client.reg_get_many(counters)
+    blocks = ok + bad + idle
+    # The two pilot looks each include noise. The signal register has an
+    # extra one-bit right shift, hence estimated |H|^2/sigma^2 = 2*S/N - 1.
+    ratio = 2 * signal / noise - 1 if noise else 0
+    fresh = blocks != previous_blocks
+    snr_db = None
+    if fresh and check == noise and ratio > 0:
+        snr_db = 10 * math.log10(ratio)
+    sample = dict(elapsed_s=time.monotonic() - begin, rx_noise=noise, rx_sig=signal,
+                  rx_noise_check=check, blocks_advanced=fresh, snr_db=snr_db)
+    return sample, blocks
 
 
 def stop(proc):
@@ -226,10 +244,16 @@ def main():
                 wall_begin = time.time()
                 begin = time.monotonic()
                 count = int(args.seconds * 100)
+                pilot_samples = []
+                last_blocks = sum(a[k] for k in ('RX_OK', 'RX_BAD', 'RX_IDLE'))
                 for i in range(count):
                     data = rng.randbytes(256)
                     expected.add(data)
                     src.sendto(data, ('127.0.0.1', 6000))
+                    # One batched read per 100 ms, inside the measurement window.
+                    if i % 10 == 5:
+                        sample, last_blocks = read_pilot_sample(clients[0], last_blocks, begin)
+                        pilot_samples.append(sample)
                     time.sleep(max(0, begin + (i + 1) * 0.01 - time.monotonic()))
                     while True:
                         try:
@@ -255,7 +279,11 @@ def main():
                 total = delta['RX_OK'] + delta['RX_IDLE'] + delta['RX_BAD']
                 if not total:
                     raise RuntimeError('no observed blocks')
+                pilot_db = [sample['snr_db'] for sample in pilot_samples if sample['snr_db'] is not None]
                 row = dict(
+                    pilot_samples=pilot_samples,
+                    snr_valid_samples=len(pilot_db),
+                    mean_snr_db=mean(pilot_db) if pilot_db else None,
                     mod=model['mod'],
                     gain=float(tx.attrs['hardwaregain'].value.split()[0]),
                     plane=bool(enables & 1),
