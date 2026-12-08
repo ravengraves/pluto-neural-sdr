@@ -1,0 +1,295 @@
+{
+  "config": {
+    "name": "clip16_x1",
+    "kind": "hardclip",
+    "out_shift": 4,
+    "input_shift": 0,
+    "low": -128,
+    "high": 127
+  },
+  "mod": 2,
+  "winner": {
+    "schedule": {
+      "name": "cosine005_b256_T4",
+      "lr": 0.05,
+      "batch": 256,
+      "decay": true,
+      "temperature": 4.0,
+      "robust": false
+    },
+    "seed": 20261211,
+    "step": 32,
+    "validation": {
+      "blocks": 26112,
+      "errors": [
+        6906,
+        6906,
+        6957,
+        6957
+      ],
+      "loss_sum": [
+        41667.35866602442,
+        41667.35866602442,
+        42073.059085025125,
+        42073.059085025125
+      ]
+    },
+    "train": {
+      "blocks": 26112,
+      "errors": [
+        6981,
+        6981,
+        7035,
+        7035
+      ],
+      "loss_sum": [
+        42508.46179091058,
+        42508.46179091058,
+        42784.38001382118,
+        42784.38001382118
+      ]
+    },
+    "sat_train": {
+      "lanes": 33423360,
+      "address_clipped": 0,
+      "activation_clipped": 0,
+      "activation_at_endpoint": 0,
+      "delta_zero": 6891985,
+      "delta_abs_sum": 906616928,
+      "eq_add_clipped": 33,
+      "baseline_int8_clipped": 3792347,
+      "plane_only_signed6_endpoint": 13532242,
+      "both_on_signed6_endpoint": 13532242
+    },
+    "sat_validation": {
+      "lanes": 33423360,
+      "address_clipped": 0,
+      "activation_clipped": 0,
+      "activation_at_endpoint": 0,
+      "delta_zero": 6894499,
+      "delta_abs_sum": 907810032,
+      "eq_add_clipped": 42,
+      "baseline_int8_clipped": 3521587,
+      "plane_only_signed6_endpoint": 13189750,
+      "both_on_signed6_endpoint": 13189750
+    },
+    "finalists": [
+      {
+        "step": 0,
+        "validation": {
+          "blocks": 26112,
+          "errors": [
+            6906,
+            6906,
+            6975,
+            6975
+          ],
+          "loss_sum": [
+            41667.35866602442,
+            41667.35866602442,
+            41991.83684164221,
+            41991.83684164221
+          ]
+        }
+      },
+      {
+        "step": 32,
+        "validation": {
+          "blocks": 26112,
+          "errors": [
+            6906,
+            6906,
+            6957,
+            6957
+          ],
+          "loss_sum": [
+            41667.35866602442,
+            41667.35866602442,
+            42073.059085025125,
+            42073.059085025125
+          ]
+        }
+      },
+      {
+        "step": 48,
+        "validation": {
+          "blocks": 26112,
+          "errors": [
+            6906,
+            6906,
+            6965,
+            6965
+          ],
+          "loss_sum": [
+            41667.35866602442,
+            41667.35866602442,
+            42010.3299718519,
+            42010.3299718519
+          ]
+        }
+      },
+      {
+        "step": 128,
+        "validation": {
+          "blocks": 26112,
+          "errors": [
+            6906,
+            6906,
+            6962,
+            6962
+          ],
+          "loss_sum": [
+            41667.35866602442,
+            41667.35866602442,
+            41987.72424063579,
+            41987.72424063579
+          ]
+        }
+      }
+    ]
+  },
+  "independent_repeat": {
+    "schedule": {
+      "name": "cosine005_b256_T4",
+      "lr": 0.05,
+      "batch": 256,
+      "decay": true,
+      "temperature": 4.0,
+      "robust": false
+    },
+    "seed": 20262211,
+    "step": 0,
+    "validation": {
+      "blocks": 26112,
+      "errors": [
+        6906,
+        6906,
+        6975,
+        6975
+      ],
+      "loss_sum": [
+        41667.35866602442,
+        41667.35866602442,
+        41991.83684164221,
+        41991.83684164221
+      ]
+    },
+    "train": {
+      "blocks": 26112,
+      "errors": [
+        6981,
+        6981,
+        7009,
+        7009
+      ],
+      "loss_sum": [
+        42508.46179091058,
+        42508.46179091058,
+        42730.46674630569,
+        42730.46674630569
+      ]
+    },
+    "sat_train": {
+      "lanes": 33423360,
+      "address_clipped": 0,
+      "activation_clipped": 0,
+      "activation_at_endpoint": 0,
+      "delta_zero": 7067872,
+      "delta_abs_sum": 925748336,
+      "eq_add_clipped": 30,
+      "baseline_int8_clipped": 3789784,
+      "plane_only_signed6_endpoint": 13527689,
+      "both_on_signed6_endpoint": 13527689
+    },
+    "sat_validation": {
+      "lanes": 33423360,
+      "address_clipped": 0,
+      "activation_clipped": 0,
+      "activation_at_endpoint": 0,
+      "delta_zero": 7084216,
+      "delta_abs_sum": 926878992,
+      "eq_add_clipped": 36,
+      "baseline_int8_clipped": 3519035,
+      "plane_only_signed6_endpoint": 13185344,
+      "both_on_signed6_endpoint": 13185344
+    },
+    "finalists": [
+      {
+        "step": 0,
+        "validation": {
+          "blocks": 26112,
+          "errors": [
+            6906,
+            6906,
+            6975,
+            6975
+          ],
+          "loss_sum": [
+            41667.35866602442,
+            41667.35866602442,
+            41991.83684164221,
+            41991.83684164221
+          ]
+        }
+      },
+      {
+        "step": 8,
+        "validation": {
+          "blocks": 26112,
+          "errors": [
+            6906,
+            6906,
+            6989,
+            6989
+          ],
+          "loss_sum": [
+            41667.35866602442,
+            41667.35866602442,
+            42047.92012323514,
+            42047.92012323514
+          ]
+        }
+      },
+      {
+        "step": 16,
+        "validation": {
+          "blocks": 26112,
+          "errors": [
+            6906,
+            6906,
+            6983,
+            6983
+          ],
+          "loss_sum": [
+            41667.35866602442,
+            41667.35866602442,
+            42013.028466744916,
+            42013.028466744916
+          ]
+        }
+      },
+      {
+        "step": 128,
+        "validation": {
+          "blocks": 26112,
+          "errors": [
+            6906,
+            6906,
+            6998,
+            6998
+          ],
+          "loss_sum": [
+            41667.35866602442,
+            41667.35866602442,
+            42033.93138317077,
+            42033.93138317077
+          ]
+        }
+      }
+    ]
+  },
+  "experimental": true,
+  "test_opened": false,
+  "exact_forward_parity": true,
+  "hardware_requirements": "ROM-free hardclip build with matching shifts; not existing firmware"
+}

@@ -1,0 +1,105 @@
+{
+  "config": {
+    "name": "clip16_x1",
+    "kind": "hardclip",
+    "out_shift": 4,
+    "input_shift": 0,
+    "low": -128,
+    "high": 127
+  },
+  "mod": 2,
+  "selected_step": 32,
+  "experimental": true,
+  "test_opened": false,
+  "exact_forward_parity": true,
+  "hardware_requirements": "new build: parameterized hardclip/quantized tanh RTL or matching s16 replacement ROM; not loadable in existing KBD",
+  "validation": {
+    "blocks": 26112,
+    "errors": [
+      6906,
+      6906,
+      6972,
+      6972
+    ],
+    "loss_sum": [
+      41667.35866602442,
+      41667.35866602442,
+      42025.333388186,
+      42025.333388186
+    ]
+  },
+  "finalists": [
+    {
+      "step": 0,
+      "summary": {
+        "blocks": 26112,
+        "errors": [
+          6906,
+          6906,
+          6975,
+          6975
+        ],
+        "loss_sum": [
+          41667.35866602442,
+          41667.35866602442,
+          41991.83684164221,
+          41991.83684164221
+        ]
+      }
+    },
+    {
+      "step": 8,
+      "summary": {
+        "blocks": 26112,
+        "errors": [
+          6906,
+          6906,
+          6973,
+          6973
+        ],
+        "loss_sum": [
+          41667.35866602442,
+          41667.35866602442,
+          42040.08698688174,
+          42040.08698688174
+        ]
+      }
+    },
+    {
+      "step": 32,
+      "summary": {
+        "blocks": 26112,
+        "errors": [
+          6906,
+          6906,
+          6972,
+          6972
+        ],
+        "loss_sum": [
+          41667.35866602442,
+          41667.35866602442,
+          42025.333388186,
+          42025.333388186
+        ]
+      }
+    },
+    {
+      "step": 64,
+      "summary": {
+        "blocks": 26112,
+        "errors": [
+          6906,
+          6906,
+          6977,
+          6977
+        ],
+        "loss_sum": [
+          41667.35866602442,
+          41667.35866602442,
+          42036.33063413107,
+          42036.33063413107
+        ]
+      }
+    }
+  ]
+}

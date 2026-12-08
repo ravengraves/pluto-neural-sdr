@@ -1,0 +1,2050 @@
+{
+  "train": {
+    "score": [
+      {
+        "capture": "live8_001",
+        "blocks": 176,
+        "seed": 833659168,
+        "link": "AB",
+        "receiver": "B",
+        "cache_sha256": "6ddb0ea77cedb03839f81560f7f4d183ccb95be39827d437d703fdb576d14bdb",
+        "frame_sha256": "8efaddafe80dcf8622bf2e033ee721e5e460301c764ab4a1b85735fb5de5df3e",
+        "errors": [
+          0,
+          1,
+          1,
+          0
+        ],
+        "loss_sum": [
+          1.179264452837316,
+          4.882340950416392,
+          7.975548596006121,
+          1.0343569255510374
+        ]
+      },
+      {
+        "capture": "live8_005",
+        "blocks": 176,
+        "seed": 796855100,
+        "link": "AB",
+        "receiver": "B",
+        "cache_sha256": "2519c9c7d2afdfa3ff34567996cfa768feef201279ca499db87a41425c57c7c0",
+        "frame_sha256": "a8668fea78f504800e0fc7da14e3eb4e4b7bf36c62e71c0e6a27b0368d385382",
+        "errors": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "loss_sum": [
+          4.854419891334061,
+          0.22577105793175178,
+          4.776985655128527,
+          0.17758849854817527
+        ]
+      },
+      {
+        "capture": "live8_008",
+        "blocks": 176,
+        "seed": 285063436,
+        "link": "AB",
+        "receiver": "B",
+        "cache_sha256": "ed68730154db11be73d11bee6a05d1bef628c9979387379d8dcefa64c1c1e662",
+        "frame_sha256": "638693f6846cef1923a0e4369edcfce5baa3d5db930b4f4212066036c5e15afd",
+        "errors": [
+          43,
+          38,
+          44,
+          39
+        ],
+        "loss_sum": [
+          275.9998713628747,
+          201.95057323058427,
+          277.812309123261,
+          211.96737071791722
+        ]
+      },
+      {
+        "capture": "live8_011",
+        "blocks": 176,
+        "seed": 568370140,
+        "link": "AB",
+        "receiver": "B",
+        "cache_sha256": "6b7f443556b0b2c033dac2a132885bb01cd341c91312cfb9141baebc42f78f6a",
+        "frame_sha256": "f2a385113be00b69cd50c8cb12c9581957f3bbb2ff2aced09823359f688b1534",
+        "errors": [
+          22,
+          18,
+          19,
+          17
+        ],
+        "loss_sum": [
+          112.7419824661676,
+          81.5507211573713,
+          115.45968970531578,
+          76.95182110916357
+        ]
+      },
+      {
+        "capture": "live8_019",
+        "blocks": 176,
+        "seed": 740047860,
+        "link": "AB",
+        "receiver": "B",
+        "cache_sha256": "be1ef2b972da7301c4216c9bf0c70b90d03417b5b7e1d4ea5038702dac47cbb9",
+        "frame_sha256": "0f8dbb90aac950ff2de1ef799b3d25af5c1319a0739c91cd6a6aee14b3b7a628",
+        "errors": [
+          162,
+          159,
+          160,
+          158
+        ],
+        "loss_sum": [
+          1243.3293091306114,
+          1082.6502542292,
+          1241.4092420762754,
+          1073.1856494445237
+        ]
+      },
+      {
+        "capture": "live8_020",
+        "blocks": 176,
+        "seed": 815598220,
+        "link": "AB",
+        "receiver": "B",
+        "cache_sha256": "03a4c4c609218f92cb515d5216fa07121787e68382b669ed89927ff0dc4b68e1",
+        "frame_sha256": "d8c969a0380791b04527ef940da65b3d0349affd9ec1af076e895abbdb3615cc",
+        "errors": [
+          7,
+          6,
+          7,
+          6
+        ],
+        "loss_sum": [
+          45.8240391756259,
+          42.870434505270396,
+          48.785273658816266,
+          38.682088848416015
+        ]
+      },
+      {
+        "capture": "live8_021",
+        "blocks": 176,
+        "seed": 552179524,
+        "link": "AB",
+        "receiver": "B",
+        "cache_sha256": "09cc2d5cec62361668023efb1294d57c7a58fc89f72bc5340adc4fcc00d07c87",
+        "frame_sha256": "8b2f961a874d1bb1ce53e76ffc9ddac785b0250782969261eebd44efb5161043",
+        "errors": [
+          11,
+          7,
+          13,
+          7
+        ],
+        "loss_sum": [
+          63.437019272811256,
+          38.43446241541915,
+          66.79531908965794,
+          43.277577971202845
+        ]
+      },
+      {
+        "capture": "live8_023",
+        "blocks": 176,
+        "seed": 991877808,
+        "link": "AB",
+        "receiver": "B",
+        "cache_sha256": "5bf85aac726bc1a98670216403a1a0684ed979308838ec42e32ba4895a7d06f1",
+        "frame_sha256": "47a1883df5d88c78d8ce35b296cdfb901e93bef7a70f23438a2bd0e8186b5e58",
+        "errors": [
+          128,
+          127,
+          129,
+          127
+        ],
+        "loss_sum": [
+          932.3445519537199,
+          801.0847105160501,
+          953.1990726505028,
+          813.1360289096228
+        ]
+      },
+      {
+        "capture": "live8_072",
+        "blocks": 176,
+        "seed": 818102620,
+        "link": "BA",
+        "receiver": "A",
+        "cache_sha256": "9e6184fdd9f73ff90a307b524f1422ddd1e4e821ca57916596df7d77474e015c",
+        "frame_sha256": "ab4206b639d736a3145088ac290f5ba8d38daae2a4b3c15c83aa552aa46d3b24",
+        "errors": [
+          15,
+          6,
+          18,
+          4
+        ],
+        "loss_sum": [
+          67.04703934035206,
+          22.805484553206043,
+          76.7268469085393,
+          19.89890751970961
+        ]
+      },
+      {
+        "capture": "live8_075",
+        "blocks": 176,
+        "seed": 584376776,
+        "link": "BA",
+        "receiver": "A",
+        "cache_sha256": "23a3a0429f3ffd59337577c1799a5b9b6f413afc214d687ec91555c9500de642",
+        "frame_sha256": "f2f1c150274c4f7f218c4e14670f4fb53f173ebe32ce6aee73f3a1b92fd3b998",
+        "errors": [
+          6,
+          3,
+          5,
+          3
+        ],
+        "loss_sum": [
+          24.269015731395484,
+          14.10573424614995,
+          23.712486787386297,
+          17.157966629642033
+        ]
+      },
+      {
+        "capture": "live8_076",
+        "blocks": 176,
+        "seed": 174626388,
+        "link": "BA",
+        "receiver": "A",
+        "cache_sha256": "2e3153c66a64362ac50f97294e7e22255550358d827d55a55f7bfdfac040e464",
+        "frame_sha256": "e9d9f61b1bbc26d75a098fa80fb7978e56d7143b9143250e23016657cff21366",
+        "errors": [
+          131,
+          105,
+          133,
+          107
+        ],
+        "loss_sum": [
+          890.4262080265034,
+          602.9660650502192,
+          922.7196522850427,
+          605.5748847176437
+        ]
+      },
+      {
+        "capture": "live8_078",
+        "blocks": 176,
+        "seed": 135141872,
+        "link": "BA",
+        "receiver": "A",
+        "cache_sha256": "bfde859b97035042bf5966412c28ea217c814669e81f4dfa8f53bdfaf944d61e",
+        "frame_sha256": "337623660c27c63f5e8f9fc99da5a0eaa40f0e70158a78512b0e015f72bae94c",
+        "errors": [
+          163,
+          157,
+          163,
+          156
+        ],
+        "loss_sum": [
+          1112.7979883349617,
+          979.373890582996,
+          1116.3123006611713,
+          981.5103881834075
+        ]
+      },
+      {
+        "capture": "live8_081",
+        "blocks": 176,
+        "seed": 30517312,
+        "link": "BA",
+        "receiver": "A",
+        "cache_sha256": "0769fa18b5c03cbebdaee458f4dd4cc2be3897fe44d1ddc5e4568828221a14fc",
+        "frame_sha256": "cc32bc332889cd0b79c542e7547e1901bf3b359262f8583a11abf32d4680db85",
+        "errors": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "loss_sum": [
+          0.1225652999905833,
+          0.03107658629232901,
+          0.12943216041628602,
+          0.03169875816365675
+        ]
+      },
+      {
+        "capture": "live8_086",
+        "blocks": 176,
+        "seed": 801732008,
+        "link": "BA",
+        "receiver": "A",
+        "cache_sha256": "d16414780d88c4642c0b7bb3a40bbb5bcc456ec1a31f2739601ec4af5e0e536e",
+        "frame_sha256": "db1893da9fa04d2bed4d5cd87b1c50bd05a5a69ed84c20263431110d55a005dd",
+        "errors": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "loss_sum": [
+          2.1914569917862536,
+          0.8649491028263583,
+          2.2856073607545113,
+          0.7809793328851811
+        ]
+      },
+      {
+        "capture": "live8_087",
+        "blocks": 176,
+        "seed": 612692420,
+        "link": "BA",
+        "receiver": "A",
+        "cache_sha256": "cabded310a4f2b82bd6401a6a3bd380b5c7b6f170210f69155346fc7fae9c7f5",
+        "frame_sha256": "223d0f9ff7aa810719490c106e2ecf27adf55c043e98a92ead8af862119dfdfa",
+        "errors": [
+          67,
+          46,
+          66,
+          48
+        ],
+        "loss_sum": [
+          360.00393207943125,
+          246.43459406786133,
+          370.40531126761925,
+          246.2395609827654
+        ]
+      },
+      {
+        "capture": "live8_092",
+        "blocks": 176,
+        "seed": 890359400,
+        "link": "BA",
+        "receiver": "A",
+        "cache_sha256": "432561333ac79af06a3f2adc1dee6fd81c302a422b8207716948c1733e4ab243",
+        "frame_sha256": "b198ef2f0eecf8a0407de399360adccc5ce45ca15fc9fc91a6a0cb76e2a4aa7c",
+        "errors": [
+          12,
+          6,
+          14,
+          3
+        ],
+        "loss_sum": [
+          68.91170271689771,
+          17.120070230739657,
+          74.80960953687463,
+          15.867998422691016
+        ]
+      },
+      {
+        "capture": "live8_144",
+        "blocks": 176,
+        "seed": 491325696,
+        "link": "AC",
+        "receiver": "C",
+        "cache_sha256": "1df6faf9e58b8f1b9c30183268a09673beee7756460ac40960bed0ef980e045b",
+        "frame_sha256": "c58f0e65c255692a602db2d533523125868a23de03d32d8ea9e32a82129892df",
+        "errors": [
+          65,
+          40,
+          66,
+          40
+        ],
+        "loss_sum": [
+          359.7297415994108,
+          210.48559018818196,
+          373.7631596672727,
+          220.99143630401522
+        ]
+      },
+      {
+        "capture": "live8_148",
+        "blocks": 176,
+        "seed": 196515720,
+        "link": "AC",
+        "receiver": "C",
+        "cache_sha256": "c7e694c8a837fbe0921bbfbb4548c75df91ada167cd5d96fa3bd3c0e852410f5",
+        "frame_sha256": "77f491d432a4eabe5298ea484594680ce18947e4fe3663861427bf4b9935d778",
+        "errors": [
+          97,
+          84,
+          99,
+          84
+        ],
+        "loss_sum": [
+          575.1701368726572,
+          452.15664134867257,
+          616.9961982139794,
+          461.72788326555747
+        ]
+      },
+      {
+        "capture": "live8_152",
+        "blocks": 176,
+        "seed": 254784808,
+        "link": "AC",
+        "receiver": "C",
+        "cache_sha256": "26e762572725ed85598fd0a9584769155d393a27f2e5633229dd59bb612d10c8",
+        "frame_sha256": "7d5ff5489bef6681ab85f76f43d4ff0eaf67428c656632df5afab168736f7c31",
+        "errors": [
+          129,
+          114,
+          130,
+          116
+        ],
+        "loss_sum": [
+          788.2183674894623,
+          641.0567374908132,
+          797.5860884335998,
+          647.2524170412216
+        ]
+      },
+      {
+        "capture": "live8_154",
+        "blocks": 176,
+        "seed": 824468052,
+        "link": "AC",
+        "receiver": "C",
+        "cache_sha256": "6639fb21b8cf614cd8eca0650789832b37ace07f90b90e1b1bda9444592e3a60",
+        "frame_sha256": "f53d58725fc252d2dad9151ecef68a70cb62d07fec2a2b02b71abd706b5979d8",
+        "errors": [
+          12,
+          8,
+          14,
+          9
+        ],
+        "loss_sum": [
+          59.01496660835983,
+          38.38939115696121,
+          67.51110942903324,
+          43.883521120544174
+        ]
+      },
+      {
+        "capture": "live8_157",
+        "blocks": 176,
+        "seed": 340769172,
+        "link": "AC",
+        "receiver": "C",
+        "cache_sha256": "7aff078eb0ae7193f9f85ed7ab19c48ea04b723357e0cf5b7672e29f9652f037",
+        "frame_sha256": "402fc90383015d27cc8a35294c2bc504d0f972df0a85dc7bda83fd914f69327c",
+        "errors": [
+          1,
+          0,
+          1,
+          1
+        ],
+        "loss_sum": [
+          4.307365305656276,
+          1.223667888676573,
+          3.6039148339259555,
+          1.816682577242318
+        ]
+      },
+      {
+        "capture": "live8_161",
+        "blocks": 176,
+        "seed": 41667936,
+        "link": "AC",
+        "receiver": "C",
+        "cache_sha256": "7f6b5ca97a7c7ec18bde76980bf915a0e7b1f7419745134f327855fa34d4bf42",
+        "frame_sha256": "26a8a8e5b05c2858d910c5534ff8d0c33d65db80f14b8939850e66b0a848d305",
+        "errors": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "loss_sum": [
+          1.6472029905689851,
+          0.32910686015020474,
+          1.723167169615408,
+          0.4159540925247711
+        ]
+      },
+      {
+        "capture": "live8_163",
+        "blocks": 176,
+        "seed": 731063436,
+        "link": "AC",
+        "receiver": "C",
+        "cache_sha256": "865ad7fca65abd7a9148a00e01656a25217219592866500369f03e5c97ce180a",
+        "frame_sha256": "cd442bd859b751c4b42684edb23d4a2dea52acea73827fd6ce83233f630848e8",
+        "errors": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "loss_sum": [
+          0.7094576018535008,
+          0.263826705628162,
+          0.7151597945485264,
+          0.2443551286960428
+        ]
+      },
+      {
+        "capture": "live8_166",
+        "blocks": 176,
+        "seed": 399067528,
+        "link": "AC",
+        "receiver": "C",
+        "cache_sha256": "d7fc84239d058f1802d62197beb3f32de75faf155b161cbb7ed54482eb45a86e",
+        "frame_sha256": "ffa330d41e11d236285c9d0516f8ea6ecdfecafe67d0a65ffb895bcf2d4849d7",
+        "errors": [
+          11,
+          6,
+          12,
+          7
+        ],
+        "loss_sum": [
+          53.68595038774947,
+          27.304580825511948,
+          56.26217455921142,
+          28.151843586991163
+        ]
+      },
+      {
+        "capture": "live8_218",
+        "blocks": 176,
+        "seed": 431431796,
+        "link": "CA",
+        "receiver": "A",
+        "cache_sha256": "ec90ef2c27ba3e4b94b23c6795b103cc45fbaa2cbbbf9eeb1af1698fd0e3f841",
+        "frame_sha256": "8192133fad09e2b78cce8a939a1e46d7088647032ed354f28d7899a564a5c338",
+        "errors": [
+          52,
+          39,
+          53,
+          36
+        ],
+        "loss_sum": [
+          304.2542856472719,
+          200.0083380108772,
+          309.50159246850126,
+          196.40898981361897
+        ]
+      },
+      {
+        "capture": "live8_219",
+        "blocks": 176,
+        "seed": 814950500,
+        "link": "CA",
+        "receiver": "A",
+        "cache_sha256": "05c10fe86c5b6d8b63d861f2884af3544695bec73cb4cd22824330959bdea6ac",
+        "frame_sha256": "cb6c17487e4b6d693eeeb3b2d6079c1be119730668b048aeb074b4bfbb864c74",
+        "errors": [
+          161,
+          153,
+          161,
+          153
+        ],
+        "loss_sum": [
+          1148.1143674844643,
+          991.1883650619129,
+          1145.5775678323116,
+          993.233163394325
+        ]
+      },
+      {
+        "capture": "live8_221",
+        "blocks": 176,
+        "seed": 924413552,
+        "link": "CA",
+        "receiver": "A",
+        "cache_sha256": "d77c9bde94a766bd6c374f01f7bf45247d4a7be13e178573c7af2a4ed1d4141d",
+        "frame_sha256": "dba5156da9a47ae8ecf33116e901ffab261862d260357376590d661e89586daf",
+        "errors": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "loss_sum": [
+          0.6018301762696865,
+          0.13294191873501404,
+          0.6792043495406688,
+          0.16265409785228258
+        ]
+      },
+      {
+        "capture": "live8_223",
+        "blocks": 176,
+        "seed": 729718828,
+        "link": "CA",
+        "receiver": "A",
+        "cache_sha256": "dc6a1568283994ea18140ee5e8b8f1df361512841c15ff3e910d6bcac4201d73",
+        "frame_sha256": "2ab427adc9ae25d447f0b1d551d0977d4f6565a8450d49b4f8b4cd49c25abbbd",
+        "errors": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "loss_sum": [
+          0.649713949730085,
+          0.2805676562311419,
+          0.7426277127406138,
+          0.25603975749982055
+        ]
+      },
+      {
+        "capture": "live8_229",
+        "blocks": 176,
+        "seed": 905581168,
+        "link": "CA",
+        "receiver": "A",
+        "cache_sha256": "c0ff2b976eefb070abe68c3afde77eb4d356d0dce68df16edae9713296fc827e",
+        "frame_sha256": "a81ae02f602c90416f6e3cd56bfcb9f478602136ce01cf83d7639ecf285946ab",
+        "errors": [
+          6,
+          2,
+          7,
+          2
+        ],
+        "loss_sum": [
+          24.136156366727846,
+          15.045988672789463,
+          27.0581475815834,
+          12.787184730175795
+        ]
+      },
+      {
+        "capture": "live8_231",
+        "blocks": 176,
+        "seed": 629288224,
+        "link": "CA",
+        "receiver": "A",
+        "cache_sha256": "a024fdfe81b9ea40fc2d9c0ea5321c2c364101b4aef23bd415cd28be95c5b50f",
+        "frame_sha256": "1dda864ab52e2451743d3aac88690e48cacc4cf40d98b37335f03e568306cf24",
+        "errors": [
+          145,
+          138,
+          146,
+          140
+        ],
+        "loss_sum": [
+          1079.327779281739,
+          871.0063106116431,
+          1089.75150420946,
+          878.9774059574411
+        ]
+      },
+      {
+        "capture": "live8_233",
+        "blocks": 176,
+        "seed": 391230884,
+        "link": "CA",
+        "receiver": "A",
+        "cache_sha256": "e010be3e1c768f822746890a7715ac9dba48653f32eb28020dc72d09b3ea43a6",
+        "frame_sha256": "51b16159a228b83b23c8b8dd1cfab55e4ef480789491608d42d0e9637eb2f7bd",
+        "errors": [
+          21,
+          16,
+          22,
+          14
+        ],
+        "loss_sum": [
+          124.17042836492692,
+          71.901200591612,
+          122.58934786956524,
+          71.82671850605766
+        ]
+      },
+      {
+        "capture": "live8_237",
+        "blocks": 176,
+        "seed": 44977580,
+        "link": "CA",
+        "receiver": "A",
+        "cache_sha256": "dde94f28b14587d9ff2f40e9ad8c2a47111e75feb9393f0df770bbc5143c82fc",
+        "frame_sha256": "03d155fa899820aac6b906bcc7aa3941c9f3f7b3374dd8f2d623e7733e412c75",
+        "errors": [
+          103,
+          86,
+          104,
+          86
+        ],
+        "loss_sum": [
+          690.8126941194714,
+          478.26884612184585,
+          686.0200825496868,
+          501.446940472626
+        ]
+      },
+      {
+        "capture": "live8_289",
+        "blocks": 176,
+        "seed": 861215764,
+        "link": "BC",
+        "receiver": "C",
+        "cache_sha256": "363bcd2fe4f3e6278274a3851b87c096fcbbc5b39a346ca38083cc745e7dce55",
+        "frame_sha256": "5ccd50dd1ad9f6e9b6956f85402454e5f56c1d96b90faae90ea8c62a0be8e3ea",
+        "errors": [
+          34,
+          27,
+          39,
+          26
+        ],
+        "loss_sum": [
+          163.83561795612331,
+          106.31538281906978,
+          169.61254234638182,
+          114.24071845095023
+        ]
+      },
+      {
+        "capture": "live8_293",
+        "blocks": 176,
+        "seed": 148005000,
+        "link": "BC",
+        "receiver": "C",
+        "cache_sha256": "f357b1c2f1cc26b36ea40f1588762163775e6fb8570f5ba0cc5742a2c3a90b90",
+        "frame_sha256": "b09cf6bf3b3964d89141690f88346f67dacbab66ebc2bff67b3a4e3cd474b533",
+        "errors": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "loss_sum": [
+          0.3718783026197343,
+          0.17913313742246828,
+          0.39780087336202996,
+          0.20793719742141548
+        ]
+      },
+      {
+        "capture": "live8_296",
+        "blocks": 176,
+        "seed": 793875512,
+        "link": "BC",
+        "receiver": "C",
+        "cache_sha256": "7f4d24e5de49653e1e2d593cf2b87ac3d839dfb0339f54360caeb7d95735fb3c",
+        "frame_sha256": "ca729bc4498f1f4f5a65d9f49e6b8c94c430349003747493c6a7acf22b89cb00",
+        "errors": [
+          176,
+          176,
+          176,
+          176
+        ],
+        "loss_sum": [
+          1341.9836206436157,
+          1239.0749950408936,
+          1351.4551672935486,
+          1240.6987748146057
+        ]
+      },
+      {
+        "capture": "live8_297",
+        "blocks": 176,
+        "seed": 831138668,
+        "link": "BC",
+        "receiver": "C",
+        "cache_sha256": "0acf201de24e0200c3d5c3e644be6c0900f7f7851ce9fbf7f0e1921cab711b70",
+        "frame_sha256": "747eb0b94acf1d9534822aaabae7b1d7eaa52bee43474e37e07596ef210ab13b",
+        "errors": [
+          80,
+          58,
+          82,
+          59
+        ],
+        "loss_sum": [
+          428.49181826955464,
+          296.2549814605154,
+          445.73143710847944,
+          300.51994369292515
+        ]
+      },
+      {
+        "capture": "live8_300",
+        "blocks": 176,
+        "seed": 471576984,
+        "link": "BC",
+        "receiver": "C",
+        "cache_sha256": "6050bf5d86e8e39ffa9067946be6cb88ae0ff0fc5638436e21cbe066b08c7eba",
+        "frame_sha256": "44cb0bda0fa3f006ba8df00276224acc21b6a7763bc5560b38353f446b69a655",
+        "errors": [
+          121,
+          101,
+          121,
+          102
+        ],
+        "loss_sum": [
+          758.8755131074067,
+          564.7509922832178,
+          778.5412590111664,
+          576.3970812950574
+        ]
+      },
+      {
+        "capture": "live8_305",
+        "blocks": 176,
+        "seed": 675331040,
+        "link": "BC",
+        "receiver": "C",
+        "cache_sha256": "f25fb6ad0c991a1d0b5bf062735e3c8567a2577d99a420b56b67a5100764c535",
+        "frame_sha256": "abe91fe969e4fc575af2b437339826ac2e5e7b5faf744328d866ecb5b16787f9",
+        "errors": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "loss_sum": [
+          1.588376730462187,
+          0.32676748314406723,
+          1.6107338100591733,
+          0.2788492169165693
+        ]
+      },
+      {
+        "capture": "live8_310",
+        "blocks": 176,
+        "seed": 279005396,
+        "link": "BC",
+        "receiver": "C",
+        "cache_sha256": "c645a15f1a0950aa3a3f20627c7d4d85890114051ca885fb22ee4a8b0263a4b3",
+        "frame_sha256": "8126ec61b7e80ce5ae2039bd3381630d5a737fdeed9a081c6581a05522141732",
+        "errors": [
+          45,
+          35,
+          43,
+          31
+        ],
+        "loss_sum": [
+          246.71202658326365,
+          174.9011217456282,
+          249.86072449180938,
+          175.07988033242873
+        ]
+      },
+      {
+        "capture": "live8_311",
+        "blocks": 176,
+        "seed": 99122684,
+        "link": "BC",
+        "receiver": "C",
+        "cache_sha256": "a9658fd4e80c271768ee0bf1334358c3fd2431f4288851a698adb3804041167f",
+        "frame_sha256": "1323dbb50bb3155bf41c89a71ed59806a4c995ea9d396dcfb5fd3e4c2f79ed3b",
+        "errors": [
+          6,
+          1,
+          5,
+          0
+        ],
+        "loss_sum": [
+          22.25441789700926,
+          3.1132896607668954,
+          19.854613101862924,
+          2.3452105483447667
+        ]
+      },
+      {
+        "capture": "live8_362",
+        "blocks": 176,
+        "seed": 287904300,
+        "link": "CB",
+        "receiver": "B",
+        "cache_sha256": "7bf9ce45fd0ced2704b43d963003e7a929496309b0b950e9e2c49aa9506b4886",
+        "frame_sha256": "2252f67c613e910dec84624acdddf88a112e53dea8166e487cff7e1bfc0f859a",
+        "errors": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "loss_sum": [
+          0.7138703546770557,
+          0.1020589240724803,
+          0.7667848455798776,
+          0.10674288852078462
+        ]
+      },
+      {
+        "capture": "live8_364",
+        "blocks": 176,
+        "seed": 310180188,
+        "link": "CB",
+        "receiver": "B",
+        "cache_sha256": "57b0782491c2753c5dfe376920bbc1865821189501aee84a7d3cbd1f02a11ac9",
+        "frame_sha256": "8e570ed24afa434635917159c06b496bc4350aa4e1503f6a742f41a3f3dfaa7a",
+        "errors": [
+          36,
+          27,
+          37,
+          26
+        ],
+        "loss_sum": [
+          215.01280036826938,
+          129.94973548723647,
+          242.48590859047545,
+          143.51193185352895
+        ]
+      },
+      {
+        "capture": "live8_368",
+        "blocks": 176,
+        "seed": 227091100,
+        "link": "CB",
+        "receiver": "B",
+        "cache_sha256": "40182035d0d2b5cc006f8b81be7c2bea96dfa1a7773db4173edc013e98bbbe70",
+        "frame_sha256": "2660e32db05840e0025ce7f70e5f5ad5ea9ee1115d504faae485a446b3aa685f",
+        "errors": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "loss_sum": [
+          1.146257056356717,
+          0.1906658178422731,
+          1.1299292590167624,
+          0.20420299126271857
+        ]
+      },
+      {
+        "capture": "live8_369",
+        "blocks": 176,
+        "seed": 837156364,
+        "link": "CB",
+        "receiver": "B",
+        "cache_sha256": "24be2e7f63c7c02dbcacc571f676dcf39e592d4994e660d919a4e02906e42fea",
+        "frame_sha256": "5184cb4c94e3a2d59023280d434d174bc166431c8f9f091f49712e5c718e444f",
+        "errors": [
+          76,
+          63,
+          79,
+          66
+        ],
+        "loss_sum": [
+          541.0551887784168,
+          393.8219278377801,
+          560.5163803602554,
+          396.4377379431244
+        ]
+      },
+      {
+        "capture": "live8_373",
+        "blocks": 176,
+        "seed": 346224344,
+        "link": "CB",
+        "receiver": "B",
+        "cache_sha256": "14ff48b6a716819d51b2df6ab0159b40c85b85d47ece834c68b5dfa5079e1501",
+        "frame_sha256": "288740413ce1c880625eef39f8ed298a00ed0747a7fae055dedfdec74c87bc9a",
+        "errors": [
+          174,
+          172,
+          174,
+          171
+        ],
+        "loss_sum": [
+          1258.4925155481324,
+          1132.103574781213,
+          1266.553108125925,
+          1137.6892369152047
+        ]
+      },
+      {
+        "capture": "live8_375",
+        "blocks": 176,
+        "seed": 939988824,
+        "link": "CB",
+        "receiver": "B",
+        "cache_sha256": "b9b5d024e0cb6d11cd0dc5b8e12a1fe7fcbe5bde9ecfd03ee121d849892b4af0",
+        "frame_sha256": "0fa5dc05faa5456675711382eab4ebef862e3ace7b95a96b74b0aa5b92217c62",
+        "errors": [
+          120,
+          100,
+          118,
+          102
+        ],
+        "loss_sum": [
+          822.0578749245324,
+          654.6429227219778,
+          832.8458894329378,
+          665.8744968614483
+        ]
+      },
+      {
+        "capture": "live8_376",
+        "blocks": 176,
+        "seed": 642854180,
+        "link": "CB",
+        "receiver": "B",
+        "cache_sha256": "ec8607ab002cdfd4c27a06690f6f986f634b1bff42b01e3b567f38ad0c6c34ff",
+        "frame_sha256": "0862357b4f06096906c5f0636feaf4545d9ca151fefbe68fcea578a84b5c50d0",
+        "errors": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "loss_sum": [
+          1.073906950442506,
+          0.21402652036340442,
+          1.1242875642274157,
+          0.20519162160053384
+        ]
+      },
+      {
+        "capture": "live8_383",
+        "blocks": 176,
+        "seed": 774806248,
+        "link": "CB",
+        "receiver": "B",
+        "cache_sha256": "8fde9024a2885f3bce0d9418b90092401b1603f20b34726dff9220dd4697b349",
+        "frame_sha256": "a06b6e634ce3d60f918d251543fa5037a48224c5decc3be036ee589971784fea",
+        "errors": [
+          102,
+          86,
+          101,
+          87
+        ],
+        "loss_sum": [
+          715.879974399606,
+          557.9446461926855,
+          733.4032709491439,
+          566.3891265831189
+        ]
+      }
+    ],
+    "saturation": {
+      "lanes": 10813440,
+      "address_clipped": 0,
+      "activation_clipped": 0,
+      "activation_at_endpoint": 0,
+      "delta_zero": 872559,
+      "delta_abs_sum": 1970141696,
+      "eq_add_clipped": 41,
+      "baseline_int8_clipped": 12235,
+      "plane_only_signed6_endpoint": 2706214,
+      "both_on_signed6_endpoint": 0
+    }
+  },
+  "validation": {
+    "score": [
+      {
+        "capture": "live8_000",
+        "blocks": 176,
+        "seed": 95979712,
+        "link": "AB",
+        "receiver": "B",
+        "cache_sha256": "b76d866651991ebb22f31c110ba710093cf5d582e4ff800ebae437327a7aabfd",
+        "frame_sha256": "ad754a40c2daddf7f51cf30377d81eec7e2d0069384573c0bc9fedcadac6c8a6",
+        "errors": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "loss_sum": [
+          1.2288399843685056,
+          0.18639777849637085,
+          1.2017293336446357,
+          0.18255255538520032
+        ]
+      },
+      {
+        "capture": "live8_003",
+        "blocks": 176,
+        "seed": 879854268,
+        "link": "AB",
+        "receiver": "B",
+        "cache_sha256": "5d54a2660adcfeb04d73748f8c39925ff5d41ed1097470675be3d2076814067f",
+        "frame_sha256": "1af2b5b50f1ad9106a43604255058700c6d536ae83e26d7366e9f2326aea8558",
+        "errors": [
+          102,
+          94,
+          102,
+          93
+        ],
+        "loss_sum": [
+          859.213446982898,
+          675.1389288954997,
+          846.67426503362,
+          674.1910749890412
+        ]
+      },
+      {
+        "capture": "live8_004",
+        "blocks": 176,
+        "seed": 122819040,
+        "link": "AB",
+        "receiver": "B",
+        "cache_sha256": "ba70b9361fbc0736c62ec296591c644aaf833256f086b989d162161d248c1586",
+        "frame_sha256": "e3bf7b8837aa5de36668694983accca27a65d42e662d7f85b7d8b360ee376ef6",
+        "errors": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "loss_sum": [
+          2.9378276616818653,
+          0.6100065278299098,
+          1.4454275104190515,
+          0.460267729313955
+        ]
+      },
+      {
+        "capture": "live8_006",
+        "blocks": 176,
+        "seed": 25165508,
+        "link": "AB",
+        "receiver": "B",
+        "cache_sha256": "16e466c61883e49c76cf7e5f5a33807c8646ce062592c8920bbc369d5830118b",
+        "frame_sha256": "af71ccf3ac59c24818d18979ff8286d19bd2b8a1cc4271892665c10f4f0ed4f6",
+        "errors": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "loss_sum": [
+          0.3777958099378509,
+          0.12360259753336322,
+          0.3974953510972057,
+          0.12764361870745233
+        ]
+      },
+      {
+        "capture": "live8_009",
+        "blocks": 176,
+        "seed": 431443208,
+        "link": "AB",
+        "receiver": "B",
+        "cache_sha256": "9cf10382334193693db1abd48479f9487e6f01810fe94d19aa6d1d3635ee6731",
+        "frame_sha256": "52a32e4ad63bcf4bc446cd2e01734adf7539684319f47d26f01070b2d3ea0628",
+        "errors": [
+          84,
+          78,
+          83,
+          77
+        ],
+        "loss_sum": [
+          630.489288715331,
+          525.661568352858,
+          646.8996756614688,
+          508.3272563487517
+        ]
+      },
+      {
+        "capture": "live8_014",
+        "blocks": 176,
+        "seed": 976138128,
+        "link": "AB",
+        "receiver": "B",
+        "cache_sha256": "59b6e3af403efa87ec1768db1733468c2b5ba9148e117e8df8d187d60fd22ddd",
+        "frame_sha256": "051153abf5326ba3766996c9a1bfc72b842b2fa610448042c6f0c4f225082fd5",
+        "errors": [
+          27,
+          25,
+          27,
+          25
+        ],
+        "loss_sum": [
+          178.71625548804326,
+          145.59835517503552,
+          188.2951026548601,
+          145.0598646350254
+        ]
+      },
+      {
+        "capture": "live8_015",
+        "blocks": 176,
+        "seed": 475033952,
+        "link": "AB",
+        "receiver": "B",
+        "cache_sha256": "b514a1ed156828431bf0d3dc3f096c8f1b782fb631e8d925647ff100955759ba",
+        "frame_sha256": "ca76723deb36e9acd8a21dab82c06dffe0f85df85752415716d2d27631be7159",
+        "errors": [
+          69,
+          66,
+          71,
+          65
+        ],
+        "loss_sum": [
+          521.7906153273661,
+          421.77168717416134,
+          525.6481590175745,
+          428.3174761641458
+        ]
+      },
+      {
+        "capture": "live8_018",
+        "blocks": 176,
+        "seed": 849068492,
+        "link": "AB",
+        "receiver": "B",
+        "cache_sha256": "d67c04d1b8bfdb64e7de07177c56b535e879f7891c89bd3696221fabf87c0058",
+        "frame_sha256": "835312920d173acf72f252264c2af1651052838e2038d876ecbf7d648676989a",
+        "errors": [
+          7,
+          3,
+          7,
+          3
+        ],
+        "loss_sum": [
+          26.829870940316823,
+          15.57019085656475,
+          24.439261191879382,
+          12.366742788986812
+        ]
+      },
+      {
+        "capture": "live8_073",
+        "blocks": 176,
+        "seed": 951031424,
+        "link": "BA",
+        "receiver": "A",
+        "cache_sha256": "30a8656173bcf21660d1f5b8eb06db99c293020bfaad2288a553cabe48e98ccd",
+        "frame_sha256": "df6367b93d4ba17d803c3ece0e480b4701819363609aef42a0c8b51e41850290",
+        "errors": [
+          34,
+          26,
+          36,
+          27
+        ],
+        "loss_sum": [
+          227.55258879153553,
+          129.05369073517795,
+          231.7534847887655,
+          131.82904739152582
+        ]
+      },
+      {
+        "capture": "live8_079",
+        "blocks": 176,
+        "seed": 820269508,
+        "link": "BA",
+        "receiver": "A",
+        "cache_sha256": "8aac6e6dae76ce4064d6a77cd79b0cd45822d4c29c0169fffc2227784d194aaf",
+        "frame_sha256": "c4f7424075d347a73eb25bdf6f4ccb4174a1b46e89a306f6f3cd1cc416af36ca",
+        "errors": [
+          158,
+          150,
+          158,
+          150
+        ],
+        "loss_sum": [
+          1046.4566770368256,
+          843.0605044479016,
+          1056.7664989196928,
+          856.3465808075271
+        ]
+      },
+      {
+        "capture": "live8_080",
+        "blocks": 176,
+        "seed": 490147940,
+        "link": "BA",
+        "receiver": "A",
+        "cache_sha256": "d3ea651ba50afcba53b770c2e1f646c7dcce19eaaebc14eed706ef4e028d1e3c",
+        "frame_sha256": "f7b81411af2e9f8dafb18e90114a70dbe921bc20f299f4094d5bb997a47bcd15",
+        "errors": [
+          38,
+          23,
+          37,
+          28
+        ],
+        "loss_sum": [
+          206.77332253177883,
+          106.85207564863958,
+          211.88685344989062,
+          110.0479950364097
+        ]
+      },
+      {
+        "capture": "live8_083",
+        "blocks": 176,
+        "seed": 29012788,
+        "link": "BA",
+        "receiver": "A",
+        "cache_sha256": "7ef08326cfae852b876cd63ed8795c92feb7f7fd2b68a151c6577aa551a41f38",
+        "frame_sha256": "451a41147fcd7c3cf757bf99e9c03cc18477a69fd1ea9fdfeb894311ede79a27",
+        "errors": [
+          23,
+          9,
+          26,
+          9
+        ],
+        "loss_sum": [
+          96.86316733786953,
+          31.864946996458457,
+          97.04968359660415,
+          33.63445201309514
+        ]
+      },
+      {
+        "capture": "live8_084",
+        "blocks": 176,
+        "seed": 192413948,
+        "link": "BA",
+        "receiver": "A",
+        "cache_sha256": "299517e61952ebb94750904700b7653af0ab07cc9404139095864b5e36443ede",
+        "frame_sha256": "f6113709f9369beed517ae95c996d115d7970fccc85d692abb7b79bd08933316",
+        "errors": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "loss_sum": [
+          0.44373339478693197,
+          0.07498911732454872,
+          0.46210756079494786,
+          0.07628230404270653
+        ]
+      },
+      {
+        "capture": "live8_089",
+        "blocks": 176,
+        "seed": 977561716,
+        "link": "BA",
+        "receiver": "A",
+        "cache_sha256": "9751d11f819d2d079164f814381476a20f2bcb2b1028487cf20501a030c50f0f",
+        "frame_sha256": "f63ea5b137dc81344dd074e4742f028d70929ba5780e6aef6cf09eb408fa1d8f",
+        "errors": [
+          2,
+          0,
+          2,
+          0
+        ],
+        "loss_sum": [
+          16.12268420572218,
+          2.0887195447139675,
+          18.035072738559393,
+          1.8444743608197314
+        ]
+      },
+      {
+        "capture": "live8_093",
+        "blocks": 176,
+        "seed": 480182632,
+        "link": "BA",
+        "receiver": "A",
+        "cache_sha256": "3f046761d5d15ef3410b864c0b14d21d3ebd35fc5a08c1924d5dae0fafa83b7c",
+        "frame_sha256": "69808a3a3ad307ffe9a0af77441181cc9cd6745e478492f9f7480c55bc723099",
+        "errors": [
+          9,
+          7,
+          11,
+          9
+        ],
+        "loss_sum": [
+          51.0591853299411,
+          32.446768630630686,
+          54.08430783946824,
+          33.85160875051224
+        ]
+      },
+      {
+        "capture": "live8_095",
+        "blocks": 176,
+        "seed": 214967128,
+        "link": "BA",
+        "receiver": "A",
+        "cache_sha256": "16c1d114b60a817f3e6180ff01798517dc386a52702c4fc4c405a7c99961dd1b",
+        "frame_sha256": "a9fe292483127e2d25aec0f1546bdafdd6c8ccdfeb6ce74820b916117331b735",
+        "errors": [
+          130,
+          104,
+          129,
+          107
+        ],
+        "loss_sum": [
+          721.6509066388244,
+          512.8177210586728,
+          731.1088596435729,
+          520.2680226970406
+        ]
+      },
+      {
+        "capture": "live8_145",
+        "blocks": 176,
+        "seed": 229195516,
+        "link": "AC",
+        "receiver": "C",
+        "cache_sha256": "1f2a69d11b4b6f9d90bca9fefe11887a3584ae1665b8eb4d377982300e57727d",
+        "frame_sha256": "a1317843e27c4eb9e6f7126f58465ab264ca91f40e8888ba948f277a3941c9c9",
+        "errors": [
+          2,
+          0,
+          2,
+          0
+        ],
+        "loss_sum": [
+          7.672725751584949,
+          0.7429427010210929,
+          7.547076822296731,
+          0.47713120198204706
+        ]
+      },
+      {
+        "capture": "live8_150",
+        "blocks": 176,
+        "seed": 167512648,
+        "link": "AC",
+        "receiver": "C",
+        "cache_sha256": "655571aa7b569da3978b3a1a1a6c8172489439033eef776540dc1e63673af056",
+        "frame_sha256": "ec6056236c85bd91e5d826e77a198f06e12ce0f122d2a161c21b75e45be08aeb",
+        "errors": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "loss_sum": [
+          1.2844361432362348,
+          0.47858869034826057,
+          0.7032642827507516,
+          0.43032029648747994
+        ]
+      },
+      {
+        "capture": "live8_155",
+        "blocks": 176,
+        "seed": 635380028,
+        "link": "AC",
+        "receiver": "C",
+        "cache_sha256": "52af3a5dad2e2099e9d2d47b55090fd778c34fad5f442d6b0442cfedfd750e41",
+        "frame_sha256": "85b62e9c19c7e0154d363743edd6a03b2b541a49ed50c203672c07e763921bc3",
+        "errors": [
+          82,
+          68,
+          81,
+          66
+        ],
+        "loss_sum": [
+          476.5080927857198,
+          356.41941516211955,
+          482.1842741297005,
+          352.8366050141922
+        ]
+      },
+      {
+        "capture": "live8_158",
+        "blocks": 176,
+        "seed": 184041424,
+        "link": "AC",
+        "receiver": "C",
+        "cache_sha256": "9aa7f8cf8e5a2f25cfb5cba5100d777a0044913c89ee86156a5c2f2a32045579",
+        "frame_sha256": "1432a8684649c555c0e1310ada009d2dc5b9f885803ba25c7742cf6e80148798",
+        "errors": [
+          13,
+          8,
+          13,
+          9
+        ],
+        "loss_sum": [
+          70.55994726771314,
+          44.08306636798079,
+          70.78531223889513,
+          40.13296283784439
+        ]
+      },
+      {
+        "capture": "live8_162",
+        "blocks": 176,
+        "seed": 266506060,
+        "link": "AC",
+        "receiver": "C",
+        "cache_sha256": "35d4e9d5c084289e4d5a81158f4260e071fcccad53d60127a019ca11e4a1c59b",
+        "frame_sha256": "d8dec17f9271ad2fae02269e72eff61f3c8b85134afb6ad1d3e3d62b6003a541",
+        "errors": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "loss_sum": [
+          0.8150088947313634,
+          0.22982522883648926,
+          0.9383069539380813,
+          0.20627082702776534
+        ]
+      },
+      {
+        "capture": "live8_164",
+        "blocks": 176,
+        "seed": 995578008,
+        "link": "AC",
+        "receiver": "C",
+        "cache_sha256": "a942d8581f40da15ccce7af62cc84f63c53465933f0475d4d7413344fdf936de",
+        "frame_sha256": "a365d26a913e952d68a283a2fbc1e56cb6ecb54736c19ec22db02c16e94eba7d",
+        "errors": [
+          7,
+          8,
+          9,
+          8
+        ],
+        "loss_sum": [
+          49.82719345203441,
+          41.01582479804347,
+          54.593982892594795,
+          37.37070815743209
+        ]
+      },
+      {
+        "capture": "live8_165",
+        "blocks": 176,
+        "seed": 209791280,
+        "link": "AC",
+        "receiver": "C",
+        "cache_sha256": "65ebc7472378cdc5906fc5697c5c6271a701be3f67d20e8517bd66b92e4cc751",
+        "frame_sha256": "08f6b27830f0034efe13b484deb30856de25f8d59b01e97c342bbfdf3de86ba0",
+        "errors": [
+          3,
+          4,
+          3,
+          5
+        ],
+        "loss_sum": [
+          17.443654428418085,
+          14.679740671490435,
+          19.951662151885103,
+          17.75411735378293
+        ]
+      },
+      {
+        "capture": "live8_167",
+        "blocks": 176,
+        "seed": 223779936,
+        "link": "AC",
+        "receiver": "C",
+        "cache_sha256": "14d3b205e25bf93c38c20a5407a7bc049bd6dcec58f4b4e04ee8851a933cb271",
+        "frame_sha256": "aca04fc69f8361324deffbfb27f85d333134553c06b208a37d2ba5b4dc848024",
+        "errors": [
+          84,
+          64,
+          86,
+          66
+        ],
+        "loss_sum": [
+          430.1139509151981,
+          306.33030418897397,
+          455.3797180785623,
+          320.46647231301176
+        ]
+      },
+      {
+        "capture": "live8_217",
+        "blocks": 176,
+        "seed": 989360960,
+        "link": "CA",
+        "receiver": "A",
+        "cache_sha256": "a83a084b2033f79b34e6dc3efbe581d9226c1a2933f91b38dd8c0ee07af7d181",
+        "frame_sha256": "98f1b9cad0fe82d8d18954c3e0f32d9b2a04267ae055b0ed08e51f8137bf3eed",
+        "errors": [
+          134,
+          121,
+          136,
+          125
+        ],
+        "loss_sum": [
+          917.3945934379153,
+          732.5331799602718,
+          925.5303140483156,
+          736.8284289644507
+        ]
+      },
+      {
+        "capture": "live8_220",
+        "blocks": 176,
+        "seed": 327295576,
+        "link": "CA",
+        "receiver": "A",
+        "cache_sha256": "1fa0b6fe7cb5d61569c621b7e72fc330f728c3cd0839120df35e40355cbe727b",
+        "frame_sha256": "4c195d943c2e1009c06878eeb097f2fe015bc2cf7634132abbac73e3f2cbf995",
+        "errors": [
+          78,
+          66,
+          81,
+          63
+        ],
+        "loss_sum": [
+          457.37584514906484,
+          332.5146377522178,
+          480.55804636461835,
+          327.34814871670824
+        ]
+      },
+      {
+        "capture": "live8_224",
+        "blocks": 176,
+        "seed": 871607240,
+        "link": "CA",
+        "receiver": "A",
+        "cache_sha256": "ebcc46951aeed2505cc7a89a0d9a3a77697bee1a15282b63cc0315f80077e1e9",
+        "frame_sha256": "49ec34cbce49fba583f1b06da3f7a9ac4ef80a9d638f38a83db86dcf5b58c245",
+        "errors": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "loss_sum": [
+          9.0299882917177,
+          3.787011757543951,
+          8.056033685040347,
+          3.050343664076536
+        ]
+      },
+      {
+        "capture": "live8_226",
+        "blocks": 176,
+        "seed": 541332884,
+        "link": "CA",
+        "receiver": "A",
+        "cache_sha256": "bdc2fec165a3152afadf0c6dad584c296d85b7fd7a3e510fd31bbd3a525ac2f6",
+        "frame_sha256": "530fb5bfffc931cf3a598731c489b24273d0070d0463a19d17fd1705f9f65b1e",
+        "errors": [
+          133,
+          120,
+          133,
+          122
+        ],
+        "loss_sum": [
+          901.3703065394657,
+          701.5881444131373,
+          908.2544284988835,
+          719.6392278688145
+        ]
+      },
+      {
+        "capture": "live8_228",
+        "blocks": 176,
+        "seed": 673496004,
+        "link": "CA",
+        "receiver": "A",
+        "cache_sha256": "0393ee92ca0a7eb9c9a503f35b278da6b85e422493a84a6f3de6c306a38268f0",
+        "frame_sha256": "9f391785c2d32ec236d395ddb3ad66601bbbdfd1e85a7daa6296a7459e59ea56",
+        "errors": [
+          11,
+          8,
+          11,
+          7
+        ],
+        "loss_sum": [
+          88.30022098124664,
+          46.62041626228165,
+          91.51518538811251,
+          43.804555908893235
+        ]
+      },
+      {
+        "capture": "live8_230",
+        "blocks": 176,
+        "seed": 55535976,
+        "link": "CA",
+        "receiver": "A",
+        "cache_sha256": "27c47cccc82e449844415d6bb5149e14d0cac0d0a2d9ce2a1d7029d876ab70da",
+        "frame_sha256": "b0633e19d24413def72fd7eddc4d6be40fa5367aac72f6b3b0cb472411e98378",
+        "errors": [
+          66,
+          53,
+          72,
+          53
+        ],
+        "loss_sum": [
+          394.49509291622235,
+          265.7549249466392,
+          409.36429408201,
+          270.8408872631044
+        ]
+      },
+      {
+        "capture": "live8_235",
+        "blocks": 176,
+        "seed": 138846952,
+        "link": "CA",
+        "receiver": "A",
+        "cache_sha256": "7b4505eba37227d48896bef392ce2e61ca0841ce7ccef944e2034bb0096a77fd",
+        "frame_sha256": "f2a1ac19eee3cf5f53e7d2733ef93676496e5f26812bf9f5da4f95b5581979fe",
+        "errors": [
+          55,
+          38,
+          55,
+          40
+        ],
+        "loss_sum": [
+          336.2306314527377,
+          216.79142304338893,
+          354.3272199969215,
+          223.1886359933269
+        ]
+      },
+      {
+        "capture": "live8_239",
+        "blocks": 176,
+        "seed": 211733104,
+        "link": "CA",
+        "receiver": "A",
+        "cache_sha256": "ba1cac0c1051f1391dcea7beb7a53f68e31d5be325c73b2e6a2c8bb97bff93e3",
+        "frame_sha256": "28d83dfe7accfaf57ada51be9182fad54b8293ea993a519c424cff4e1b16a470",
+        "errors": [
+          15,
+          13,
+          17,
+          12
+        ],
+        "loss_sum": [
+          127.24943140802316,
+          90.05602658306452,
+          114.85384607046217,
+          81.4067773398092
+        ]
+      },
+      {
+        "capture": "live8_288",
+        "blocks": 176,
+        "seed": 74536112,
+        "link": "BC",
+        "receiver": "C",
+        "cache_sha256": "db48eb1b7b815a6ed0b8c8c15b305e53e1402f9f884a80846c3161c1c1ee479a",
+        "frame_sha256": "964056e2153b0449addb9fb553ec8e969969a2692d192e34387d150c41c54bd6",
+        "errors": [
+          99,
+          84,
+          103,
+          85
+        ],
+        "loss_sum": [
+          580.9054549494322,
+          428.0260736910859,
+          588.849812859451,
+          434.7079305440566
+        ]
+      },
+      {
+        "capture": "live8_294",
+        "blocks": 176,
+        "seed": 991561364,
+        "link": "BC",
+        "receiver": "C",
+        "cache_sha256": "0979a4c6d202d9da551e31661cdfc95bad9a71ca568177a3f399d3d1d4a12328",
+        "frame_sha256": "d8841404936b000c9851ff750cfff1c3a839323f47591e53447bc506e5742e2c",
+        "errors": [
+          11,
+          6,
+          14,
+          8
+        ],
+        "loss_sum": [
+          58.8612799631228,
+          33.85516488479334,
+          63.536052342591574,
+          35.76218327903189
+        ]
+      },
+      {
+        "capture": "live8_295",
+        "blocks": 176,
+        "seed": 191171556,
+        "link": "BC",
+        "receiver": "C",
+        "cache_sha256": "d79f741ad3e8e933c9a61a65bf6c464c46d55c0b18194281b9d3c83e57aee66d",
+        "frame_sha256": "0b451ca0c9d302a57a49054c9b2d32c8d7bc25b7cda1b00ec31b23cab53486f7",
+        "errors": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "loss_sum": [
+          1.4169599670904063,
+          0.2725877624907298,
+          1.3991468213516782,
+          0.25495746885280823
+        ]
+      },
+      {
+        "capture": "live8_302",
+        "blocks": 176,
+        "seed": 425698576,
+        "link": "BC",
+        "receiver": "C",
+        "cache_sha256": "d4fb0e92d37caeaa62371533c92b70395a9d2b4de364a0f7882b9eacacb234f1",
+        "frame_sha256": "9987fcee1153ab836c1830c6c5e108b7e08636e7ce2ead200e57f90d0143d97a",
+        "errors": [
+          143,
+          130,
+          145,
+          126
+        ],
+        "loss_sum": [
+          954.1221667732461,
+          705.4213948526012,
+          960.4608752630302,
+          722.5941607013519
+        ]
+      },
+      {
+        "capture": "live8_304",
+        "blocks": 176,
+        "seed": 947875208,
+        "link": "BC",
+        "receiver": "C",
+        "cache_sha256": "5019ad19a10f1a6150931b7042c0994092865d0956c9d789126776a3f4096712",
+        "frame_sha256": "d3b70b690a76143ebb9d49d61be8c72a6f5fb5ce7f1866d1bb9ea7c7d084a499",
+        "errors": [
+          154,
+          146,
+          156,
+          146
+        ],
+        "loss_sum": [
+          1095.4031135860132,
+          923.8115368345752,
+          1106.7704153011437,
+          940.0304773352109
+        ]
+      },
+      {
+        "capture": "live8_306",
+        "blocks": 176,
+        "seed": 500621696,
+        "link": "BC",
+        "receiver": "C",
+        "cache_sha256": "1e18c31a355718fc026e96d5011b41b6413233bc85d51cc4ddfb42939a365caf",
+        "frame_sha256": "b82c6b4c8adea0c33fbde324831494800e153791a54c8dd454be00858d0d398d",
+        "errors": [
+          57,
+          44,
+          57,
+          45
+        ],
+        "loss_sum": [
+          276.5532714289584,
+          208.56218472120236,
+          303.52191553833836,
+          203.42045021314698
+        ]
+      },
+      {
+        "capture": "live8_308",
+        "blocks": 176,
+        "seed": 601062632,
+        "link": "BC",
+        "receiver": "C",
+        "cache_sha256": "22edb4d7c2d62f2c7fa423d8badb8afd0c46fbb75b40df4be859523704d3c056",
+        "frame_sha256": "880c7d5984ced01caa64cb94dc742170c763a88586e2a0c2573de0b7b4e2c165",
+        "errors": [
+          6,
+          3,
+          8,
+          3
+        ],
+        "loss_sum": [
+          27.180256052000914,
+          15.853142424937687,
+          32.77432426118321,
+          17.159750006401737
+        ]
+      },
+      {
+        "capture": "live8_309",
+        "blocks": 176,
+        "seed": 248947908,
+        "link": "BC",
+        "receiver": "C",
+        "cache_sha256": "2f2fa2a372d3b46eff3e8be2e7cc969f86f01a9f9a059d217a0edc3cab3ba6ff",
+        "frame_sha256": "cd2e0637438f51fbb6e25e160e9dcab0b85bf714258866a6bfa6761850c936a1",
+        "errors": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "loss_sum": [
+          0.5246439556249243,
+          0.36966640281752916,
+          0.46600629613385536,
+          0.4270499018166447
+        ]
+      },
+      {
+        "capture": "live8_360",
+        "blocks": 176,
+        "seed": 561785736,
+        "link": "CB",
+        "receiver": "B",
+        "cache_sha256": "7a66ba16c9051ea89632e6ab5d22751c212556731c3ffcf2a96261504b55a9b0",
+        "frame_sha256": "f46883e75dfb0330783177251e596dcdd7e8bd3b60b2ff11a525ae5982f77ca8",
+        "errors": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "loss_sum": [
+          1.2121670587594053,
+          0.2062128212837706,
+          1.3151873171445914,
+          0.20216861964399868
+        ]
+      },
+      {
+        "capture": "live8_365",
+        "blocks": 176,
+        "seed": 34672924,
+        "link": "CB",
+        "receiver": "B",
+        "cache_sha256": "3be228bb04e0aa432b454be29b85ba4bd9fa845b93be4c03f09877f23429d63c",
+        "frame_sha256": "d598711af6495bf1f3d7bcfff6ff2a0aa8575a90d4600981dff74d44b5a772ee",
+        "errors": [
+          167,
+          155,
+          167,
+          155
+        ],
+        "loss_sum": [
+          1246.5981827005744,
+          1005.1606548482087,
+          1259.4594360291958,
+          1011.7118605948053
+        ]
+      },
+      {
+        "capture": "live8_366",
+        "blocks": 176,
+        "seed": 208808272,
+        "link": "CB",
+        "receiver": "B",
+        "cache_sha256": "433ad31836bfea2b10e0040719fafa2182b0127949d849b30703d4ea2f6675b6",
+        "frame_sha256": "503c00f605fcc4c5735b396ff49d57d1ac191805eba60439eba68c27f5e55b39",
+        "errors": [
+          79,
+          76,
+          81,
+          77
+        ],
+        "loss_sum": [
+          567.6161108622291,
+          459.1233329322931,
+          577.1685260421655,
+          468.02735035692604
+        ]
+      },
+      {
+        "capture": "live8_370",
+        "blocks": 176,
+        "seed": 316549812,
+        "link": "CB",
+        "receiver": "B",
+        "cache_sha256": "3ade3529e3666d1a0e00df8260dfc72bb8921a16f4d7b104163177169eaf5b27",
+        "frame_sha256": "553b65e960f449beb1214d2daa8e5cb7ca818da9714a9a3fb6e19eeb242a9938",
+        "errors": [
+          112,
+          100,
+          112,
+          102
+        ],
+        "loss_sum": [
+          823.3998281360837,
+          632.9671747654938,
+          830.0550722225016,
+          638.0084496786003
+        ]
+      },
+      {
+        "capture": "live8_372",
+        "blocks": 176,
+        "seed": 81500268,
+        "link": "CB",
+        "receiver": "B",
+        "cache_sha256": "bcf357c730b35405ba0053a75a48d7459fbd31669ee635de6b08008feeadcd2d",
+        "frame_sha256": "1c735f1030bd24642fbe9177e16f10119cfb13bb47ad1bd9d17cf6cb9307aa1e",
+        "errors": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "loss_sum": [
+          0.22125435317633446,
+          0.04448854300790117,
+          0.23483203367493388,
+          0.04311979919066289
+        ]
+      },
+      {
+        "capture": "live8_374",
+        "blocks": 176,
+        "seed": 550534620,
+        "link": "CB",
+        "receiver": "B",
+        "cache_sha256": "4073c16257c0a3f2e2eb161948f6ffc42237e646760483c9a38779b1527e12b8",
+        "frame_sha256": "0314c14f2ac08c8ab094e4ae50b3d3f1b4fcc4c0eb85b2c0ede6e990d88dd9d1",
+        "errors": [
+          155,
+          137,
+          155,
+          139
+        ],
+        "loss_sum": [
+          1151.4960750627797,
+          897.916913212568,
+          1159.1062113889493,
+          916.0892845498747
+        ]
+      },
+      {
+        "capture": "live8_380",
+        "blocks": 176,
+        "seed": 633703836,
+        "link": "CB",
+        "receiver": "B",
+        "cache_sha256": "df5e50edee13ec36cf1450aead0795c94b61a30e855f075b2ced80192e913f31",
+        "frame_sha256": "679b004fa8c809f81a202e6fafe431992953fda82626d4cfad91f1077d8d6497",
+        "errors": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "loss_sum": [
+          1.2172771635612207,
+          0.2141244420199655,
+          1.4798697620263965,
+          0.21687057435792667
+        ]
+      },
+      {
+        "capture": "live8_382",
+        "blocks": 176,
+        "seed": 723600016,
+        "link": "CB",
+        "receiver": "B",
+        "cache_sha256": "144eaebd095f66e3fff7da9d8f84453c6c2691ab69ed5a2a1569a4c12ff397d6",
+        "frame_sha256": "c6bac384752d9e5258b70557170dd64dc5b6e05ee2f33b20907a71a68a5b0b31",
+        "errors": [
+          46,
+          37,
+          45,
+          34
+        ],
+        "loss_sum": [
+          284.0064756584543,
+          172.0674778375178,
+          291.2843397770557,
+          174.57997767290362
+        ]
+      }
+    ],
+    "saturation": {
+      "lanes": 10813440,
+      "address_clipped": 0,
+      "activation_clipped": 0,
+      "activation_at_endpoint": 0,
+      "delta_zero": 863276,
+      "delta_abs_sum": 1955932608,
+      "eq_add_clipped": 81,
+      "baseline_int8_clipped": 17016,
+      "plane_only_signed6_endpoint": 2726638,
+      "both_on_signed6_endpoint": 0
+    }
+  }
+}

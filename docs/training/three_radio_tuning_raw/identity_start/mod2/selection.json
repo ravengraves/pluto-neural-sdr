@@ -1,0 +1,198 @@
+{
+  "trial": "identity_lr005",
+  "step": 8,
+  "validation": {
+    "blocks": 26112,
+    "errors": [
+      6906,
+      6906,
+      7082,
+      7082
+    ],
+    "loss_sum": [
+      41667.35866602442,
+      41667.35866602442,
+      42700.62662406235,
+      42700.62662406235
+    ]
+  },
+  "config": {
+    "name": "identity_lr005",
+    "lr": 0.05,
+    "threshold_lr": 0.0,
+    "temperature": 4.0
+  },
+  "finalists": [
+    {
+      "trial": "identity_start",
+      "step": 0,
+      "validation": {
+        "blocks": 26112,
+        "errors": [
+          6906,
+          6906,
+          7083,
+          7083
+        ],
+        "loss_sum": [
+          41667.35866602442,
+          41667.35866602442,
+          42699.84051125285,
+          42699.84051125285
+        ]
+      },
+      "config": null
+    },
+    {
+      "trial": "identity_lr005",
+      "step": 8,
+      "validation": {
+        "blocks": 26112,
+        "errors": [
+          6906,
+          6906,
+          7082,
+          7082
+        ],
+        "loss_sum": [
+          41667.35866602442,
+          41667.35866602442,
+          42700.62662406235,
+          42700.62662406235
+        ]
+      },
+      "config": {
+        "name": "identity_lr005",
+        "lr": 0.05,
+        "threshold_lr": 0.0,
+        "temperature": 4.0
+      }
+    },
+    {
+      "trial": "identity_lr005",
+      "step": 16,
+      "validation": {
+        "blocks": 26112,
+        "errors": [
+          6906,
+          6905,
+          7092,
+          7092
+        ],
+        "loss_sum": [
+          41667.35866602442,
+          41670.89839242451,
+          42716.19032646306,
+          42715.71436210865
+        ]
+      },
+      "config": {
+        "name": "identity_lr005",
+        "lr": 0.05,
+        "threshold_lr": 0.0,
+        "temperature": 4.0
+      }
+    },
+    {
+      "trial": "identity_lr005",
+      "step": 128,
+      "validation": {
+        "blocks": 26112,
+        "errors": [
+          6906,
+          7461,
+          7051,
+          7563
+        ],
+        "loss_sum": [
+          41667.35866602442,
+          53376.56876495334,
+          42599.65338845455,
+          54241.54292122773
+        ]
+      },
+      "config": {
+        "name": "identity_lr005",
+        "lr": 0.05,
+        "threshold_lr": 0.0,
+        "temperature": 4.0
+      }
+    },
+    {
+      "trial": "identity_lr010",
+      "step": 16,
+      "validation": {
+        "blocks": 26112,
+        "errors": [
+          6906,
+          7074,
+          7049,
+          7199
+        ],
+        "loss_sum": [
+          41667.35866602442,
+          45421.931054665525,
+          42482.39665912397,
+          46255.565843039985
+        ]
+      },
+      "config": {
+        "name": "identity_lr010",
+        "lr": 0.1,
+        "threshold_lr": 0.0,
+        "temperature": 8.0
+      }
+    },
+    {
+      "trial": "identity_lr010",
+      "step": 8,
+      "validation": {
+        "blocks": 26112,
+        "errors": [
+          6906,
+          7087,
+          7051,
+          7228
+        ],
+        "loss_sum": [
+          41667.35866602442,
+          45912.853240177574,
+          42537.31023922711,
+          46652.002236090295
+        ]
+      },
+      "config": {
+        "name": "identity_lr010",
+        "lr": 0.1,
+        "threshold_lr": 0.0,
+        "temperature": 8.0
+      }
+    },
+    {
+      "trial": "identity_lr010",
+      "step": 128,
+      "validation": {
+        "blocks": 26112,
+        "errors": [
+          6906,
+          9320,
+          7037,
+          9459
+        ],
+        "loss_sum": [
+          41667.35866602442,
+          79715.09360382844,
+          42550.247523441256,
+          81356.39958196304
+        ]
+      },
+      "config": {
+        "name": "identity_lr010",
+        "lr": 0.1,
+        "threshold_lr": 0.0,
+        "temperature": 8.0
+      }
+    }
+  ],
+  "export_parity": true
+}

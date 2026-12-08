@@ -1,0 +1,233 @@
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:81:24: Operator VAR 'FEAT_BASE' expects 32 bits on the Initial value, but Initial value's CONST '16'h220' generates 16 bits.
+                                          : ... note: In instance 'kbnn_bnn_dec'
+   81 |     localparam integer FEAT_BASE = 16'h0220, OUT_BASE = 16'h0420, AFF_BASE = 16'h0500;
+      |                        ^~~~~~~~~
+                      ... For warning description see https://verilator.org/warn/WIDTHEXPAND?v=5.032
+                      ... Use "/* verilator lint_off WIDTHEXPAND */" and lint_on around source to disable this message.
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:81:46: Operator VAR 'OUT_BASE' expects 32 bits on the Initial value, but Initial value's CONST '16'h420' generates 16 bits.
+                                          : ... note: In instance 'kbnn_bnn_dec'
+   81 |     localparam integer FEAT_BASE = 16'h0220, OUT_BASE = 16'h0420, AFF_BASE = 16'h0500;
+      |                                              ^~~~~~~~
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:81:67: Operator VAR 'AFF_BASE' expects 32 bits on the Initial value, but Initial value's CONST '16'h500' generates 16 bits.
+                                          : ... note: In instance 'kbnn_bnn_dec'
+   81 |     localparam integer FEAT_BASE = 16'h0220, OUT_BASE = 16'h0420, AFF_BASE = 16'h0500;
+      |                                                                   ^~~~~~~~
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:82:24: Operator VAR 'PROG_ABASE' expects 32 bits on the Initial value, but Initial value's CONST '16'h4' generates 16 bits.
+                                          : ... note: In instance 'kbnn_bnn_dec'
+   82 |     localparam integer PROG_ABASE = 16'h0004, PROG_WBASE3 = 16'h001B, HEAD_ROW0 = 576, HEAD_STRIDE = 128;
+      |                        ^~~~~~~~~~
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:82:47: Operator VAR 'PROG_WBASE3' expects 32 bits on the Initial value, but Initial value's CONST '16'h1b' generates 16 bits.
+                                          : ... note: In instance 'kbnn_bnn_dec'
+   82 |     localparam integer PROG_ABASE = 16'h0004, PROG_WBASE3 = 16'h001B, HEAD_ROW0 = 576, HEAD_STRIDE = 128;
+      |                                               ^~~~~~~~~~~
+%Warning-WIDTHEXPAND: ../../pluto_waterfall_abc8_live_20261208/release/rtl/xnor/kbnn_bnn_dense.v:164:47: Operator ADD expects 32 bits on the LHS, but LHS's REPLICATE generates 17 bits.
+                                                                                                       : ... note: In instance 'kbnn_bnn_dec.u_eng'
+  164 |     wire [16:0]    nin_round = {1'b0, nx_nin} + (VW - 1);
+      |                                               ^
+%Warning-WIDTHTRUNC: ../../pluto_waterfall_abc8_live_20261208/release/rtl/xnor/kbnn_bnn_dense.v:164:30: Operator ASSIGNW expects 17 bits on the Assign RHS, but Assign RHS's ADD generates 32 bits.
+                                                                                                      : ... note: In instance 'kbnn_bnn_dec.u_eng'
+  164 |     wire [16:0]    nin_round = {1'b0, nx_nin} + (VW - 1);
+      |                              ^
+%Warning-WIDTHTRUNC: ../../pluto_waterfall_abc8_live_20261208/release/rtl/xnor/kbnn_bnn_dense.v:178:27: Operator ASSIGNW expects 4 bits on the Assign RHS, but Assign RHS's SUB generates 5 bits.
+                                                                                                      : ... note: In instance 'kbnn_bnn_dec.u_eng'
+  178 |     wire [WB:0]    fill_j = fc - 5'd5;
+      |                           ^
+%Warning-WIDTHEXPAND: ../../pluto_waterfall_abc8_live_20261208/release/rtl/xnor/kbnn_bnn_dense.v:180:56: Operator LT expects 8 bits on the LHS, but LHS's SEL generates 3 bits.
+                                                                                                       : ... note: In instance 'kbnn_bnn_dec.u_eng'
+  180 |     wire [31:0]    piece = (rem == 0 || fill_j[WB-1:0] < (rem >> 5)) ? 32'hFFFF_FFFF :
+      |                                                        ^
+%Warning-WIDTHEXPAND: ../../pluto_waterfall_abc8_live_20261208/release/rtl/xnor/kbnn_bnn_dense.v:181:44: Operator EQ expects 8 bits on the LHS, but LHS's SEL generates 3 bits.
+                                                                                                       : ... note: In instance 'kbnn_bnn_dec.u_eng'
+  181 |                            (fill_j[WB-1:0] == (rem >> 5)) ? rem_part : 32'd0;
+      |                                            ^~
+%Warning-WIDTHEXPAND: ../../pluto_waterfall_abc8_live_20261208/release/rtl/xnor/kbnn_bnn_dense.v:199:49: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'mcnt' generates 3 bits.
+                                                                                                       : ... note: In instance 'kbnn_bnn_dec.u_eng'
+  199 |     wire grp_push  = grp_th | (push_bit & (mcnt == G - 1)) | grp_pad;
+      |                                                 ^~
+%Warning-WIDTHEXPAND: ../../pluto_waterfall_abc8_live_20261208/release/rtl/xnor/kbnn_bnn_dense.v:201:39: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'gcnt' generates 7 bits.
+                                                                                                       : ... note: In instance 'kbnn_bnn_dec.u_eng'
+  201 |     wire grp_done  = grp_push & (gcnt == NG - 1);
+      |                                       ^~
+%Warning-WIDTHEXPAND: ../../pluto_waterfall_abc8_live_20261208/release/rtl/xnor/kbnn_bnn_dense.v:219:42: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'fc' generates 5 bits.
+                                                                                                       : ... note: In instance 'kbnn_bnn_dec.u_eng'
+  219 |         if (fetching && fc >= 5'd5 && fc < 5 + NW) mreg <= {piece, mreg[VW-1:32]};
+      |                                          ^
+%Warning-WIDTHEXPAND: ../../pluto_waterfall_abc8_live_20261208/release/rtl/xnor/kbnn_bnn_dense.v:245:26: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'mcnt' generates 3 bits.
+                                                                                                       : ... note: In instance 'kbnn_bnn_dec.u_eng'
+  245 |                 if (mcnt == G - 1) begin mini <= {G{1'b0}}; mcnt <= 0; end
+      |                          ^~
+%Warning-WIDTHEXPAND: ../../pluto_waterfall_abc8_live_20261208/release/rtl/xnor/kbnn_bnn_dense.v:283:24: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'fc' generates 5 bits.
+                                                                                                       : ... note: In instance 'kbnn_bnn_dec.u_eng'
+  283 |                 if (fc == FETCH_END) begin fetching <= 1'b0; fetched <= 1'b1; end
+      |                        ^~
+%Warning-WIDTHEXPAND: ../../pluto_waterfall_abc8_live_20261208/release/rtl/xnor/kbnn_bnn_dense.v:336:35: Operator ADD expects 32 bits on the RHS, but RHS's VARREF 'in_feat_idx' generates 10 bits.
+                                                                                                       : ... note: In instance 'kbnn_bnn_dec.u_eng'
+  336 |                 xb_addr <= IN_OFF + in_feat_idx;
+      |                                   ^
+%Warning-WIDTHTRUNC: ../../pluto_waterfall_abc8_live_20261208/release/rtl/xnor/kbnn_bnn_dense.v:336:25: Operator ASSIGNDLY expects 11 bits on the Assign RHS, but Assign RHS's ADD generates 32 bits.
+                                                                                                      : ... note: In instance 'kbnn_bnn_dec.u_eng'
+  336 |                 xb_addr <= IN_OFF + in_feat_idx;
+      |                         ^~
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:172:42: Operator ADD expects 8 bits on the RHS, but RHS's REPLICATE generates 6 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  172 |     wire [CAW-1:0] tb_raddr = {cg, 4'd0} + {cg, 3'd0} + {cg, 1'b0} + cj;      
+      |                                          ^
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:172:55: Operator ADD expects 8 bits on the RHS, but RHS's REPLICATE generates 4 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  172 |     wire [CAW-1:0] tb_raddr = {cg, 4'd0} + {cg, 3'd0} + {cg, 1'b0} + cj;      
+      |                                                       ^
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:172:68: Operator ADD expects 8 bits on the RHS, but RHS's VARREF 'cj' generates 5 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  172 |     wire [CAW-1:0] tb_raddr = {cg, 4'd0} + {cg, 3'd0} + {cg, 1'b0} + cj;      
+      |                                                                    ^
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:202:25: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'wre' generates 7 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  202 |                 if (wre == GSC - 1) begin wre <= 7'd0; wgrp <= wgrp + 1'b1; end else wre <= wre + 1'b1;
+      |                         ^~
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:224:71: Operator COND expects 32 bits on the Conditional True, but Conditional True's CONST '4'h0' generates 4 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  224 |                 if (!found && m[b]) begin found = 1; kexp = (b >= 14) ? 4'd0 : 4'd14 - b; end
+      |                                                                       ^
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:224:86: Operator SUB expects 32 bits on the LHS, but LHS's CONST '4'he' generates 4 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  224 |                 if (!found && m[b]) begin found = 1; kexp = (b >= 14) ? 4'd0 : 4'd14 - b; end
+      |                                                                                      ^
+%Warning-WIDTHTRUNC: kbnn_bnn_dec.v:224:59: Operator ASSIGN expects 4 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                          : ... note: In instance 'kbnn_bnn_dec'
+  224 |                 if (!found && m[b]) begin found = 1; kexp = (b >= 14) ? 4'd0 : 4'd14 - b; end
+      |                                                           ^
+%Warning-WIDTHTRUNC: kbnn_bnn_dec.v:239:62: Operator ASSIGN expects 6 bits on the Assign RHS, but Assign RHS's VARREF 'b' generates 32 bits.
+                                          : ... note: In instance 'kbnn_bnn_dec'
+  239 |                 if (!found && w[b]) begin found = 1; ilog2p1 = b; end
+      |                                                              ^
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:295:41: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'mj' generates 5 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  295 |             mx_v <= hv1; mx_last <= (mj == GCOMB - 1); mx_g <= mg;
+      |                                         ^~
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:314:33: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'm_issue' generates 8 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  314 |                     if (m_issue == NCOMB - 1) issue_more <= 1'b0; else m_issue <= m_issue + 1'b1;
+      |                                 ^~
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:318:28: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'mj' generates 5 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  318 |                     if (mj == GCOMB - 1) begin mj <= 5'd0; mg <= mg + 1'b1; end else mj <= mj + 1'b1;
+      |                            ^~
+%Warning-WIDTHTRUNC: kbnn_bnn_dec.v:320:79: Operator ASSIGNDLY expects 16 bits on the Assign RHS, but Assign RHS's VARREF 'FEAT_BASE' generates 32 bits.
+                                          : ... note: In instance 'kbnn_bnn_dec'
+  320 |                         st <= S_CAPW; cg <= 3'd0; cj <= 5'd0; cph <= 1'b0; fa <= FEAT_BASE; wtim <= 5'd0; wc <= 6'd0; wd <= 3'd0;
+      |                                                                               ^~
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:319:30: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'm_wr' generates 8 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  319 |                     if (m_wr == NCOMB - 1) begin
+      |                              ^~
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:339:35: Operator NEQ expects 32 bits on the LHS, but LHS's VARREF 'cj' generates 5 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  339 |                     if (cph && cj != GCOMB) cj <= cj + 1'b1;
+      |                                   ^~
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:340:48: Operator NEQ expects 32 bits on the LHS, but LHS's VARREF 'cj' generates 5 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  340 |                     wd <= {wd[1:0], ~cph & (cj != GCOMB)};
+      |                                                ^~
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:344:32: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'wc' generates 6 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  344 |                         if (wc == 2 * GCOMB - 1) begin st <= S_CAPS; cs <= 4'd0; wd <= 3'd0; end
+      |                                ^~
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:352:28: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'cg' generates 3 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  352 |                     if (cg == GROUPS - 1) begin st <= S_PATCHW; grp <= 3'd0; end
+      |                            ^~
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:358:50: Operator ADD expects 32 bits on the LHS, but LHS's CONST '16'h1000' generates 16 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  358 |                 s_we <= 1'b1; s_addr <= 16'h1000 + PROG_WBASE3; s_wdata <= HEAD_ROW0 + HEAD_STRIDE * bmod;
+      |                                                  ^
+%Warning-WIDTHTRUNC: kbnn_bnn_dec.v:358:38: Operator ASSIGNDLY expects 16 bits on the Assign RHS, but Assign RHS's ADD generates 32 bits.
+                                          : ... note: In instance 'kbnn_bnn_dec'
+  358 |                 s_we <= 1'b1; s_addr <= 16'h1000 + PROG_WBASE3; s_wdata <= HEAD_ROW0 + HEAD_STRIDE * bmod;
+      |                                      ^~
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:363:50: Operator ADD expects 32 bits on the LHS, but LHS's CONST '16'h1000' generates 16 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  363 |                 s_we <= 1'b1; s_addr <= 16'h1000 + PROG_ABASE; s_wdata <= FEAT_BASE + NFEAT * grp;
+      |                                                  ^
+%Warning-WIDTHTRUNC: kbnn_bnn_dec.v:363:38: Operator ASSIGNDLY expects 16 bits on the Assign RHS, but Assign RHS's ADD generates 32 bits.
+                                          : ... note: In instance 'kbnn_bnn_dec'
+  363 |                 s_we <= 1'b1; s_addr <= 16'h1000 + PROG_ABASE; s_wdata <= FEAT_BASE + NFEAT * grp;
+      |                                      ^~
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:377:58: Operator ADD expects 32 bits on the LHS, but LHS's CONST '16'h1000' generates 16 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  377 |                         s_we <= 1'b1; s_addr <= 16'h1000 + PROG_ABASE; s_wdata <= FEAT_BASE + NFEAT * (grp + 1);
+      |                                                          ^
+%Warning-WIDTHTRUNC: kbnn_bnn_dec.v:377:46: Operator ASSIGNDLY expects 16 bits on the Assign RHS, but Assign RHS's ADD generates 32 bits.
+                                          : ... note: In instance 'kbnn_bnn_dec'
+  377 |                         s_we <= 1'b1; s_addr <= 16'h1000 + PROG_ABASE; s_wdata <= FEAT_BASE + NFEAT * (grp + 1);
+      |                                              ^~
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:377:108: Operator ADD expects 32 bits on the LHS, but LHS's VARREF 'grp' generates 3 bits.
+                                            : ... note: In instance 'kbnn_bnn_dec'
+  377 |                         s_we <= 1'b1; s_addr <= 16'h1000 + PROG_ABASE; s_wdata <= FEAT_BASE + NFEAT * (grp + 1);
+      |                                                                                                            ^
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:376:29: Operator NEQ expects 32 bits on the LHS, but LHS's VARREF 'grp' generates 3 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  376 |                     if (grp != GROUPS - 1) begin
+      |                             ^~
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:386:48: Operator ADD expects 32 bits on the LHS, but LHS's CONST '16'h1000' generates 16 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  386 |                 2'd0: begin s_addr <= 16'h1000 + OUT_BASE + {9'd0, n_rd}; rphase <= 2'd1; end
+      |                                                ^
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:386:59: Operator ADD expects 32 bits on the RHS, but RHS's REPLICATE generates 16 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  386 |                 2'd0: begin s_addr <= 16'h1000 + OUT_BASE + {9'd0, n_rd}; rphase <= 2'd1; end
+      |                                                           ^
+%Warning-WIDTHTRUNC: kbnn_bnn_dec.v:386:36: Operator ASSIGNDLY expects 16 bits on the Assign RHS, but Assign RHS's ADD generates 32 bits.
+                                          : ... note: In instance 'kbnn_bnn_dec'
+  386 |                 2'd0: begin s_addr <= 16'h1000 + OUT_BASE + {9'd0, n_rd}; rphase <= 2'd1; end
+      |                                    ^~
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:387:48: Operator ADD expects 32 bits on the LHS, but LHS's CONST '16'h1000' generates 16 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  387 |                 2'd1: begin s_addr <= 16'h1000 + AFF_BASE + {6'd0, bmod, 8'd0} + {8'd0, n_rd, 1'b0}; rphase <= 2'd2; end
+      |                                                ^
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:387:59: Operator ADD expects 32 bits on the RHS, but RHS's REPLICATE generates 16 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  387 |                 2'd1: begin s_addr <= 16'h1000 + AFF_BASE + {6'd0, bmod, 8'd0} + {8'd0, n_rd, 1'b0}; rphase <= 2'd2; end
+      |                                                           ^
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:387:80: Operator ADD expects 32 bits on the RHS, but RHS's REPLICATE generates 16 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  387 |                 2'd1: begin s_addr <= 16'h1000 + AFF_BASE + {6'd0, bmod, 8'd0} + {8'd0, n_rd, 1'b0}; rphase <= 2'd2; end
+      |                                                                                ^
+%Warning-WIDTHTRUNC: kbnn_bnn_dec.v:387:36: Operator ASSIGNDLY expects 16 bits on the Assign RHS, but Assign RHS's ADD generates 32 bits.
+                                          : ... note: In instance 'kbnn_bnn_dec'
+  387 |                 2'd1: begin s_addr <= 16'h1000 + AFF_BASE + {6'd0, bmod, 8'd0} + {8'd0, n_rd, 1'b0}; rphase <= 2'd2; end
+      |                                    ^~
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:389:40: Operator ADD expects 32 bits on the LHS, but LHS's CONST '16'h1000' generates 16 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  389 |                     s_addr <= 16'h1000 + AFF_BASE + {6'd0, bmod, 8'd0} + {8'd0, n_rd, 1'b1}; rphase <= 2'd0;
+      |                                        ^
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:389:51: Operator ADD expects 32 bits on the RHS, but RHS's REPLICATE generates 16 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  389 |                     s_addr <= 16'h1000 + AFF_BASE + {6'd0, bmod, 8'd0} + {8'd0, n_rd, 1'b1}; rphase <= 2'd0;
+      |                                                   ^
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:389:72: Operator ADD expects 32 bits on the RHS, but RHS's REPLICATE generates 16 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  389 |                     s_addr <= 16'h1000 + AFF_BASE + {6'd0, bmod, 8'd0} + {8'd0, n_rd, 1'b1}; rphase <= 2'd0;
+      |                                                                        ^
+%Warning-WIDTHTRUNC: kbnn_bnn_dec.v:389:28: Operator ASSIGNDLY expects 16 bits on the Assign RHS, but Assign RHS's ADD generates 32 bits.
+                                          : ... note: In instance 'kbnn_bnn_dec'
+  389 |                     s_addr <= 16'h1000 + AFF_BASE + {6'd0, bmod, 8'd0} + {8'd0, n_rd, 1'b1}; rphase <= 2'd0;
+      |                            ^~
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:391:37: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'rgrp_rd' generates 3 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  391 |                         if (rgrp_rd == GROUPS - 1) begin st <= S_FLUSH; wtim <= 5'd0; end else st <= S_WAIT;
+      |                                     ^~
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:390:30: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'n_rd' generates 7 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  390 |                     if (n_rd == NOUT - 1) begin
+      |                              ^~
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:480:25: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'rre' generates 7 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  480 |                 if (rre == GSC - 1) begin rre <= 7'd0; rgrp_e <= rgrp_e + 1'b1; end else rre <= rre + 1'b1;
+      |                         ^~
+%Warning-WIDTHEXPAND: kbnn_bnn_dec.v:481:24: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'ru' generates 16 bits.
+                                           : ... note: In instance 'kbnn_bnn_dec'
+  481 |                 if (ru == USED - 1) begin est <= E_DRAIN; egap <= 5'd0; end
+      |                        ^~
+- V e r i l a t i o n   R e p o r t: Verilator 5.032 2025-01-01 rev (Debian 5.032-1+b2)
+- Verilator: Built from 0.230 MB sources in 7 modules, into 0.335 MB in 5 C++ files needing 0.000 MB
+- Verilator: Walltime 0.036 s (elab=0.004, cvt=0.021, bld=0.000); cpu 0.036 s on 1 threads; alloced 16.172 MB

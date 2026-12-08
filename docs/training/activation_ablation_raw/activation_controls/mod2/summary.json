@@ -1,0 +1,230 @@
+{
+  "mod": 2,
+  "configs": [
+    {
+      "name": "legacy16",
+      "kind": "legacy",
+      "out_shift": 0,
+      "input_shift": 0,
+      "low": -32768,
+      "high": 32767
+    },
+    {
+      "name": "clip16_x1",
+      "kind": "hardclip",
+      "out_shift": 4,
+      "input_shift": 0,
+      "low": -128,
+      "high": 127
+    },
+    {
+      "name": "qtanh32",
+      "kind": "qtanh",
+      "out_shift": 5,
+      "input_shift": 0,
+      "low": -128,
+      "high": 127
+    }
+  ],
+  "refits": [
+    {
+      "config": {
+        "name": "legacy16",
+        "kind": "legacy",
+        "out_shift": 0,
+        "input_shift": 0,
+        "low": -32768,
+        "high": 32767
+      },
+      "step": 48,
+      "validation": {
+        "blocks": 26112,
+        "errors": [
+          6906,
+          6906,
+          7076,
+          7076
+        ],
+        "loss_sum": [
+          41667.35866602442,
+          41667.35866602442,
+          42602.30688738282,
+          42602.30688738282
+        ]
+      },
+      "train": {
+        "blocks": 26112,
+        "errors": [
+          6981,
+          6981,
+          7124,
+          7124
+        ],
+        "loss_sum": [
+          42508.46179091058,
+          42508.46179091058,
+          43325.520184786845,
+          43325.520184786845
+        ]
+      },
+      "sat_train": {
+        "lanes": 33423360,
+        "address_clipped": 0,
+        "activation_clipped": 0,
+        "activation_at_endpoint": 0,
+        "delta_zero": 7993108,
+        "delta_abs_sum": 2074043972,
+        "eq_add_clipped": 33,
+        "baseline_int8_clipped": 3761265,
+        "plane_only_signed6_endpoint": 13483685,
+        "both_on_signed6_endpoint": 13483685
+      },
+      "sat_validation": {
+        "lanes": 33423360,
+        "address_clipped": 0,
+        "activation_clipped": 0,
+        "activation_at_endpoint": 0,
+        "delta_zero": 8013372,
+        "delta_abs_sum": 2075741980,
+        "eq_add_clipped": 42,
+        "baseline_int8_clipped": 3491787,
+        "plane_only_signed6_endpoint": 13143244,
+        "both_on_signed6_endpoint": 13143244
+      },
+      "variant": "variant_legacy16"
+    },
+    {
+      "config": {
+        "name": "clip16_x1",
+        "kind": "hardclip",
+        "out_shift": 4,
+        "input_shift": 0,
+        "low": -128,
+        "high": 127
+      },
+      "step": 32,
+      "validation": {
+        "blocks": 26112,
+        "errors": [
+          6906,
+          6906,
+          6972,
+          6972
+        ],
+        "loss_sum": [
+          41667.35866602442,
+          41667.35866602442,
+          42025.333388186,
+          42025.333388186
+        ]
+      },
+      "train": {
+        "blocks": 26112,
+        "errors": [
+          6981,
+          6981,
+          7018,
+          7018
+        ],
+        "loss_sum": [
+          42508.46179091058,
+          42508.46179091058,
+          42781.813080548935,
+          42781.813080548935
+        ]
+      },
+      "sat_train": {
+        "lanes": 33423360,
+        "address_clipped": 0,
+        "activation_clipped": 0,
+        "activation_at_endpoint": 0,
+        "delta_zero": 7445906,
+        "delta_abs_sum": 902819792,
+        "eq_add_clipped": 33,
+        "baseline_int8_clipped": 3791934,
+        "plane_only_signed6_endpoint": 13531360,
+        "both_on_signed6_endpoint": 13531360
+      },
+      "sat_validation": {
+        "lanes": 33423360,
+        "address_clipped": 0,
+        "activation_clipped": 0,
+        "activation_at_endpoint": 0,
+        "delta_zero": 7461230,
+        "delta_abs_sum": 903770512,
+        "eq_add_clipped": 48,
+        "baseline_int8_clipped": 3521344,
+        "plane_only_signed6_endpoint": 13188918,
+        "both_on_signed6_endpoint": 13188918
+      },
+      "variant": "variant_clip16_x1"
+    },
+    {
+      "config": {
+        "name": "qtanh32",
+        "kind": "qtanh",
+        "out_shift": 5,
+        "input_shift": 0,
+        "low": -128,
+        "high": 127
+      },
+      "step": 48,
+      "validation": {
+        "blocks": 26112,
+        "errors": [
+          6906,
+          6906,
+          7037,
+          7037
+        ],
+        "loss_sum": [
+          41667.35866602442,
+          41667.35866602442,
+          42487.49383142386,
+          42487.49383142386
+        ]
+      },
+      "train": {
+        "blocks": 26112,
+        "errors": [
+          6981,
+          6981,
+          7095,
+          7095
+        ],
+        "loss_sum": [
+          42508.46179091058,
+          42508.46179091058,
+          43310.041273664654,
+          43310.041273664654
+        ]
+      },
+      "sat_train": {
+        "lanes": 33423360,
+        "address_clipped": 0,
+        "activation_clipped": 0,
+        "activation_at_endpoint": 0,
+        "delta_zero": 8106904,
+        "delta_abs_sum": 1936672864,
+        "eq_add_clipped": 33,
+        "baseline_int8_clipped": 3763302,
+        "plane_only_signed6_endpoint": 13486622,
+        "both_on_signed6_endpoint": 13486622
+      },
+      "sat_validation": {
+        "lanes": 33423360,
+        "address_clipped": 0,
+        "activation_clipped": 0,
+        "activation_at_endpoint": 0,
+        "delta_zero": 8126381,
+        "delta_abs_sum": 1938310432,
+        "eq_add_clipped": 42,
+        "baseline_int8_clipped": 3494007,
+        "plane_only_signed6_endpoint": 13145687,
+        "both_on_signed6_endpoint": 13145687
+      },
+      "variant": "variant_qtanh32"
+    }
+  ],
+  "test_opened": false
+}

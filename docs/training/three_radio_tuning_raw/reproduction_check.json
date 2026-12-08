@@ -1,0 +1,12 @@
+{
+  "directory": "/home/omni/code/data/pluto_abc8_tune_20261208_repro_check",
+  "canonical_script_sha256": "7a29092c2e31a304c4e8a316b2f2f7f8fcb67bf8711f4b1bce22e5152858bf0f",
+  "reruns": [
+    {"mod": 0, "branch": "incumbent_start", "gpu": 0, "trial": "head_lr005", "step": 96, "both_on_validation_errors": 2076},
+    {"mod": 2, "branch": "identity_start", "gpu": 1, "trial": "identity_lr005", "step": 8, "both_on_validation_errors": 7082}
+  ],
+  "byte_identical_for_both_reruns": ["curves.csv", "selection.json", "selected/program.json", "selected/plane.kbd", "baseline.json", "mod*.log"],
+  "test_data_opened": false,
+  "frozen_models_changed": false,
+  "focused_cpu_parity_tests": {"passed": 3, "failed": 0}
+}

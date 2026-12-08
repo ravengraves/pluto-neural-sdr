@@ -1,0 +1,41 @@
+{
+  "trunk_unchanged": true,
+  "mods": [
+    {
+      "mod": 0,
+      "thermometer_thresholds": 20,
+      "threshold_changes": 0,
+      "head_weight_changes": 40,
+      "head_bias_changes": 2,
+      "affine_words_changed": 252,
+      "lut_addresses_changed": 322,
+      "lut_addresses": 1024,
+      "identity_lut_addresses": 14,
+      "packed_table_roundtrip": true
+    },
+    {
+      "mod": 1,
+      "thermometer_thresholds": 20,
+      "threshold_changes": 16,
+      "head_weight_changes": 81,
+      "head_bias_changes": 5,
+      "affine_words_changed": 255,
+      "lut_addresses_changed": 1264,
+      "lut_addresses": 2048,
+      "identity_lut_addresses": 22,
+      "packed_table_roundtrip": true
+    },
+    {
+      "mod": 2,
+      "thermometer_thresholds": 39,
+      "threshold_changes": 0,
+      "head_weight_changes": 342,
+      "head_bias_changes": 9,
+      "affine_words_changed": 235,
+      "lut_addresses_changed": 2285,
+      "lut_addresses": 3072,
+      "identity_lut_addresses": 3072,
+      "packed_table_roundtrip": true
+    }
+  ]
+}

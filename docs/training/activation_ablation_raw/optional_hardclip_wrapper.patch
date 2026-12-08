@@ -1,0 +1,46 @@
+--- a/rtl/xnor/kbnn_bnn_dec.v
++++ b/rtl/xnor/kbnn_bnn_dec.v
+@@ -139,7 +139,7 @@
+     reg signed [31:0] p_prod, p_b; reg p_v; reg [6:0] p_n; reg [2:0] p_g;
+     reg signed [32:0] acc; reg a_v; reg [6:0] a_n; reg [2:0] a_g;
+     reg [9:0]  y_idx; reg y_v; reg [6:0] y_n; reg [2:0] y_g;
+-    reg [15:0] rom_q; reg r_v; reg [6:0] r_n; reg [2:0] r_g;
++    wire signed [15:0] rom_q; reg r_v; reg [6:0] r_n; reg [2:0] r_g;
+     reg signed [15:0] d_i;
+     // delay buffer / table / replay
+     reg [9:0]  wcnt, rcnt;
+@@ -417,15 +417,20 @@
+             endcase
+         end
+     end
+-    (* rom_style = "block" *) reg [15:0] tanh_rom [0:1023];
+-    initial $readmemh(TANH_FILE, tanh_rom);
++    // EXPERIMENTAL hardclip output; requires matching hardclip affine image.
++    kbnn_plane_activation #(
++        .MODE(1), .OUTPUT_SHIFT(4), .PER_MOD_SHIFT(1),
++        .INPUT_SHIFT_M0(2'd1), .INPUT_SHIFT_M1(2'd2), .INPUT_SHIFT_M2(2'd0)
++    ) u_activation (
++        .clk(clk), .addr(y_idx), .delta(rom_q), .mod_code(bmod)
++    );
+     wire signed [32:0] acc_sh = acc >>> 12;
+     always @(posedge clk) begin
+         p_prod <= f_dot * f_a; p_v <= f_v & ~srst; p_n <= f_n; p_g <= f_g;
+         acc <= p_prod + p_b; a_v <= p_v; a_n <= p_n; a_g <= p_g;
+         y_idx <= (acc_sh > 33'sd511) ? 10'd1023 : (acc_sh < -33'sd512) ? 10'd0 : (acc_sh[9:0] + 10'd512);
+         y_v <= a_v; y_n <= a_n; y_g <= a_g;
+-        rom_q <= tanh_rom[y_idx]; r_v <= y_v; r_n <= y_n; r_g <= y_g;
++        r_v <= y_v; r_n <= y_n; r_g <= y_g;
+         if (r_v && !r_n[0]) d_i <= rom_q;
+     end
+     (* ram_style = "block" *) reg [31:0] table_ram [0:511];
+--- a/vivado/pluto_modem/gen_project.py
++++ b/vivado/pluto_modem/gen_project.py
+@@ -34,7 +34,7 @@
+     "rtl/fft/kbnn_fft_mem.v", "rtl/fft/kbnn_fft_shared.v", "rtl/ofdm/kbnn_cp_insert.v", "rtl/modem/kbnn_tx_top.v",
+     "rtl/ofdm/kbnn_cp_remove.v", "rtl/ofdm/kbnn_chan_eq.v", "rtl/sync/kbnn_cordic_atan.v", "rtl/sync/kbnn_nco_mixer.v",
+     "rtl/sync/kbnn_sincos.v", "rtl/sync/kbnn_sc_sync.v", "rtl/mod/kbnn_llr_demap.v", "rtl/mod/kbnn_neural_llr.v", "rtl/modem/kbnn_rx_deframer.v",
+-    "rtl/xnor/kbnn_popcnt_pipe.v", "rtl/xnor/kbnn_dense_dot.v", "rtl/xnor/kbnn_thermo_enc.v", "rtl/xnor/kbnn_bnn_dense.v", "rtl/xnor/kbnn_bnn_dec.v",
++    "rtl/xnor/kbnn_popcnt_pipe.v", "rtl/xnor/kbnn_dense_dot.v", "rtl/xnor/kbnn_thermo_enc.v", "rtl/xnor/kbnn_bnn_dense.v", "rtl/xnor/kbnn_plane_activation.v", "rtl/xnor/kbnn_bnn_dec.v",
+     "rtl/modem/kbnn_rx_top.v", "rtl/modem/kbnn_modem_core.v", "rtl/modem/kbnn_tdd_ctl.v",
+ ]
+ 

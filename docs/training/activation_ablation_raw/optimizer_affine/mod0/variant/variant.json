@@ -1,0 +1,259 @@
+{
+  "config": {
+    "name": "clip16_x2",
+    "kind": "hardclip",
+    "out_shift": 4,
+    "input_shift": 1,
+    "low": -128,
+    "high": 127
+  },
+  "mod": 0,
+  "winner": {
+    "schedule": {
+      "name": "cosine010_b128_T4",
+      "lr": 0.1,
+      "batch": 128,
+      "decay": true,
+      "temperature": 4.0,
+      "robust": false
+    },
+    "seed": 20261209,
+    "step": 96,
+    "validation": {
+      "blocks": 8448,
+      "errors": [
+        2398,
+        2065,
+        2429,
+        2072
+      ],
+      "loss_sum": [
+        15944.911843663365,
+        11709.594730384963,
+        16193.617964283274,
+        11814.646622123773
+      ]
+    },
+    "train": {
+      "blocks": 8448,
+      "errors": [
+        2541,
+        2210,
+        2553,
+        2214
+      ],
+      "loss_sum": [
+        16939.576468344105,
+        13042.867477992848,
+        17208.279971312353,
+        13121.065665606104
+      ]
+    },
+    "sat_train": {
+      "lanes": 10813440,
+      "address_clipped": 0,
+      "activation_clipped": 9611,
+      "activation_at_endpoint": 10349,
+      "delta_zero": 860719,
+      "delta_abs_sum": 1784622032,
+      "eq_add_clipped": 46,
+      "baseline_int8_clipped": 12947,
+      "plane_only_signed6_endpoint": 2760756,
+      "both_on_signed6_endpoint": 0
+    },
+    "sat_validation": {
+      "lanes": 10813440,
+      "address_clipped": 0,
+      "activation_clipped": 8997,
+      "activation_at_endpoint": 9746,
+      "delta_zero": 849742,
+      "delta_abs_sum": 1777116368,
+      "eq_add_clipped": 83,
+      "baseline_int8_clipped": 18078,
+      "plane_only_signed6_endpoint": 2780109,
+      "both_on_signed6_endpoint": 0
+    },
+    "finalists": [
+      {
+        "step": 0,
+        "validation": {
+          "blocks": 8448,
+          "errors": [
+            2398,
+            2065,
+            2430,
+            2092
+          ],
+          "loss_sum": [
+            15944.911843663365,
+            11709.594730384963,
+            16144.507353744044,
+            11796.85897877384
+          ]
+        }
+      },
+      {
+        "step": 128,
+        "validation": {
+          "blocks": 8448,
+          "errors": [
+            2398,
+            2065,
+            2423,
+            2073
+          ],
+          "loss_sum": [
+            15944.911843663365,
+            11709.594730384963,
+            16219.44341769639,
+            11820.118871730187
+          ]
+        }
+      },
+      {
+        "step": 96,
+        "validation": {
+          "blocks": 8448,
+          "errors": [
+            2398,
+            2065,
+            2429,
+            2072
+          ],
+          "loss_sum": [
+            15944.911843663365,
+            11709.594730384963,
+            16193.617964283274,
+            11814.646622123773
+          ]
+        }
+      }
+    ]
+  },
+  "independent_repeat": {
+    "schedule": {
+      "name": "cosine010_b128_T4",
+      "lr": 0.1,
+      "batch": 128,
+      "decay": true,
+      "temperature": 4.0,
+      "robust": false
+    },
+    "seed": 20262209,
+    "step": 96,
+    "validation": {
+      "blocks": 8448,
+      "errors": [
+        2398,
+        2065,
+        2426,
+        2080
+      ],
+      "loss_sum": [
+        15944.911843663365,
+        11709.594730384963,
+        16170.371333922412,
+        11832.504284105897
+      ]
+    },
+    "train": {
+      "blocks": 8448,
+      "errors": [
+        2541,
+        2210,
+        2537,
+        2207
+      ],
+      "loss_sum": [
+        16939.576468344105,
+        13042.867477992848,
+        17148.652226657665,
+        13081.827733130034
+      ]
+    },
+    "sat_train": {
+      "lanes": 10813440,
+      "address_clipped": 0,
+      "activation_clipped": 9719,
+      "activation_at_endpoint": 9862,
+      "delta_zero": 874006,
+      "delta_abs_sum": 1724669056,
+      "eq_add_clipped": 45,
+      "baseline_int8_clipped": 12805,
+      "plane_only_signed6_endpoint": 2746001,
+      "both_on_signed6_endpoint": 0
+    },
+    "sat_validation": {
+      "lanes": 10813440,
+      "address_clipped": 0,
+      "activation_clipped": 9085,
+      "activation_at_endpoint": 9236,
+      "delta_zero": 857547,
+      "delta_abs_sum": 1715521056,
+      "eq_add_clipped": 82,
+      "baseline_int8_clipped": 17881,
+      "plane_only_signed6_endpoint": 2765746,
+      "both_on_signed6_endpoint": 0
+    },
+    "finalists": [
+      {
+        "step": 0,
+        "validation": {
+          "blocks": 8448,
+          "errors": [
+            2398,
+            2065,
+            2430,
+            2092
+          ],
+          "loss_sum": [
+            15944.911843663365,
+            11709.594730384963,
+            16144.507353744044,
+            11796.85897877384
+          ]
+        }
+      },
+      {
+        "step": 96,
+        "validation": {
+          "blocks": 8448,
+          "errors": [
+            2398,
+            2065,
+            2426,
+            2080
+          ],
+          "loss_sum": [
+            15944.911843663365,
+            11709.594730384963,
+            16170.371333922412,
+            11832.504284105897
+          ]
+        }
+      },
+      {
+        "step": 128,
+        "validation": {
+          "blocks": 8448,
+          "errors": [
+            2398,
+            2065,
+            2426,
+            2084
+          ],
+          "loss_sum": [
+            15944.911843663365,
+            11709.594730384963,
+            16221.218938462576,
+            11823.74144149415
+          ]
+        }
+      }
+    ]
+  },
+  "experimental": true,
+  "test_opened": false,
+  "exact_forward_parity": true,
+  "hardware_requirements": "ROM-free hardclip build with matching shifts; not existing firmware"
+}

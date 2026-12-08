@@ -1,0 +1,222 @@
+{
+  "trials": [
+    {
+      "config": {
+        "name": "clip16_x1",
+        "kind": "hardclip",
+        "out_shift": 4,
+        "input_shift": 0,
+        "low": -128,
+        "high": 127
+      },
+      "probe": {
+        "blocks": 576,
+        "errors": [
+          161,
+          161
+        ],
+        "loss_sum": [
+          969.9414439188879,
+          969.9414439188879
+        ]
+      },
+      "full_train": {
+        "blocks": 26112,
+        "errors": [
+          7009,
+          7009
+        ],
+        "loss_sum": [
+          42730.46674630569,
+          42730.46674630569
+        ]
+      }
+    },
+    {
+      "config": {
+        "name": "clip16_x2",
+        "kind": "hardclip",
+        "out_shift": 4,
+        "input_shift": 1,
+        "low": -128,
+        "high": 127
+      },
+      "probe": {
+        "blocks": 576,
+        "errors": [
+          164,
+          164
+        ],
+        "loss_sum": [
+          979.0989374671226,
+          979.0989374671226
+        ]
+      },
+      "full_train": {
+        "blocks": 26112,
+        "errors": [
+          7080,
+          7080
+        ],
+        "loss_sum": [
+          43207.59058195139,
+          43207.59058195139
+        ]
+      }
+    },
+    {
+      "config": {
+        "name": "clip16_x4",
+        "kind": "hardclip",
+        "out_shift": 4,
+        "input_shift": 2,
+        "low": -128,
+        "high": 127
+      },
+      "probe": {
+        "blocks": 576,
+        "errors": [
+          166,
+          166
+        ],
+        "loss_sum": [
+          999.8546468863362,
+          999.8546468863362
+        ]
+      }
+    },
+    {
+      "config": {
+        "name": "clip32_x1",
+        "kind": "hardclip",
+        "out_shift": 5,
+        "input_shift": 0,
+        "low": -77,
+        "high": 77
+      },
+      "probe": {
+        "blocks": 576,
+        "errors": [
+          164,
+          164
+        ],
+        "loss_sum": [
+          979.0989374671226,
+          979.0989374671226
+        ]
+      }
+    },
+    {
+      "config": {
+        "name": "clip32_x2",
+        "kind": "hardclip",
+        "out_shift": 5,
+        "input_shift": 1,
+        "low": -77,
+        "high": 77
+      },
+      "probe": {
+        "blocks": 576,
+        "errors": [
+          166,
+          166
+        ],
+        "loss_sum": [
+          999.8984512785548,
+          999.8984512785548
+        ]
+      }
+    },
+    {
+      "config": {
+        "name": "qtanh16",
+        "kind": "qtanh",
+        "out_shift": 4,
+        "input_shift": 0,
+        "low": -128,
+        "high": 127
+      },
+      "probe": {
+        "blocks": 576,
+        "errors": [
+          162,
+          162
+        ],
+        "loss_sum": [
+          989.1533417537343,
+          989.1533417537343
+        ]
+      },
+      "full_train": {
+        "blocks": 26112,
+        "errors": [
+          7134,
+          7134
+        ],
+        "loss_sum": [
+          43377.971346161874,
+          43377.971346161874
+        ]
+      }
+    },
+    {
+      "config": {
+        "name": "qtanh32",
+        "kind": "qtanh",
+        "out_shift": 5,
+        "input_shift": 0,
+        "low": -128,
+        "high": 127
+      },
+      "probe": {
+        "blocks": 576,
+        "errors": [
+          167,
+          167
+        ],
+        "loss_sum": [
+          983.0597302854845,
+          983.0597302854845
+        ]
+      },
+      "full_train": {
+        "blocks": 26112,
+        "errors": [
+          7120,
+          7120
+        ],
+        "loss_sum": [
+          43344.551548596435,
+          43344.551548596435
+        ]
+      }
+    }
+  ],
+  "selected": [
+    {
+      "name": "legacy16",
+      "kind": "legacy",
+      "out_shift": 0,
+      "input_shift": 0,
+      "low": -32768,
+      "high": 32767
+    },
+    {
+      "name": "clip16_x1",
+      "kind": "hardclip",
+      "out_shift": 4,
+      "input_shift": 0,
+      "low": -128,
+      "high": 127
+    },
+    {
+      "name": "qtanh32",
+      "kind": "qtanh",
+      "out_shift": 5,
+      "input_shift": 0,
+      "low": -128,
+      "high": 127
+    }
+  ],
+  "split": "train"
+}

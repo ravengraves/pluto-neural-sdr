@@ -1,0 +1,105 @@
+{
+  "config": {
+    "name": "qtanh16",
+    "kind": "qtanh",
+    "out_shift": 4,
+    "input_shift": 0,
+    "low": -128,
+    "high": 127
+  },
+  "mod": 0,
+  "selected_step": 0,
+  "experimental": true,
+  "test_opened": false,
+  "exact_forward_parity": true,
+  "hardware_requirements": "new build: parameterized hardclip/quantized tanh RTL or matching s16 replacement ROM; not loadable in existing KBD",
+  "validation": {
+    "blocks": 8448,
+    "errors": [
+      2398,
+      2065,
+      2422,
+      2081
+    ],
+    "loss_sum": [
+      15944.911843663365,
+      11709.594730384963,
+      16153.172444158798,
+      11843.76204833257
+    ]
+  },
+  "finalists": [
+    {
+      "step": 0,
+      "summary": {
+        "blocks": 8448,
+        "errors": [
+          2398,
+          2065,
+          2422,
+          2081
+        ],
+        "loss_sum": [
+          15944.911843663365,
+          11709.594730384963,
+          16153.172444158798,
+          11843.76204833257
+        ]
+      }
+    },
+    {
+      "step": 48,
+      "summary": {
+        "blocks": 8448,
+        "errors": [
+          2398,
+          2065,
+          2431,
+          2081
+        ],
+        "loss_sum": [
+          15944.911843663365,
+          11709.594730384963,
+          16207.11791484913,
+          11843.03960470519
+        ]
+      }
+    },
+    {
+      "step": 8,
+      "summary": {
+        "blocks": 8448,
+        "errors": [
+          2398,
+          2065,
+          2431,
+          2086
+        ],
+        "loss_sum": [
+          15944.911843663365,
+          11709.594730384963,
+          16175.390491769389,
+          11821.503458004245
+        ]
+      }
+    },
+    {
+      "step": 64,
+      "summary": {
+        "blocks": 8448,
+        "errors": [
+          2398,
+          2065,
+          2427,
+          2093
+        ],
+        "loss_sum": [
+          15944.911843663365,
+          11709.594730384963,
+          16209.301308470112,
+          11853.336237314717
+        ]
+      }
+    }
+  ]
+}

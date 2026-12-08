@@ -1,0 +1,4 @@
+modulation,trial,display_trial,selected_step,blocks,previous_errors,selected_errors
+QPSK,head_lr005,head_lr005,96,8448,2090,2076
+16-QAM,binary_lr010,binary_lr010,48,17664,5664,5464
+64-QAM,identity_lr005,identity_lr005,8,26112,9769,7082

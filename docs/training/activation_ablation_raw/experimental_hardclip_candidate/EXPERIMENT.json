@@ -1,0 +1,58 @@
+{
+  "test_opened": false,
+  "compatible_with_legacy_firmware": false,
+  "requirements": "Apply optional hardclip wrapper patch, build matching RTL and measure before deployment. Existing TANH_FILE bitstream cannot load activation code from KBD.",
+  "per_mod_input_shift": [
+    1,
+    2,
+    0
+  ],
+  "output_shift": 4,
+  "source_frozen_sha256": "090fdb93ee9a8aaa90f87c55c561313edea86c7c127d0ad40c950d3b33a56e56",
+  "selection": [
+    {
+      "mod": 0,
+      "branch": "affine",
+      "schedule": {
+        "name": "cosine010_b128_T4",
+        "lr": 0.1,
+        "batch": 128,
+        "decay": true,
+        "temperature": 4.0,
+        "robust": false
+      },
+      "seed": 20261209,
+      "step": 96
+    },
+    {
+      "mod": 1,
+      "branch": "joint",
+      "schedule": {
+        "name": "joint_binary",
+        "lr": 0.1,
+        "head_lr": 0.04,
+        "threshold_lr": 0.025,
+        "batch": 256,
+        "decay": true,
+        "temperature": 4.0,
+        "robust": false
+      },
+      "seed": 20261210,
+      "step": 96
+    },
+    {
+      "mod": 2,
+      "branch": "affine",
+      "schedule": {
+        "name": "cosine005_b256_T4",
+        "lr": 0.05,
+        "batch": 256,
+        "decay": true,
+        "temperature": 4.0,
+        "robust": false
+      },
+      "seed": 20261211,
+      "step": 32
+    }
+  ]
+}

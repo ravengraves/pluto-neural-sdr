@@ -1,0 +1,155 @@
+
+-- Running command `read_verilog kbnn_plane_activation.v; chparam -set MODE 1 -set PER_MOD_SHIFT 1 kbnn_plane_activation; hierarchy -top kbnn_plane_activation; proc; opt; check; stat' --
+
+1. Executing Verilog-2005 frontend: kbnn_plane_activation.v
+Parsing Verilog input from `kbnn_plane_activation.v' to AST representation.
+Generating RTLIL representation for module `\kbnn_plane_activation'.
+Successfully finished Verilog frontend.
+Parameter \MODE = 1
+Parameter \PER_MOD_SHIFT = 1
+
+2. Executing AST frontend in derive mode using pre-parsed AST for module `\kbnn_plane_activation'.
+Parameter \MODE = 1
+Parameter \PER_MOD_SHIFT = 1
+Generating RTLIL representation for module `$paramod$e493a2c141829fd03a462e5ed12b1b36786f03ad\kbnn_plane_activation'.
+
+3. Executing HIERARCHY pass (managing design hierarchy).
+
+3.1. Analyzing design hierarchy..
+Top module:  \kbnn_plane_activation
+
+3.2. Analyzing design hierarchy..
+Top module:  \kbnn_plane_activation
+Removed 0 unused modules.
+
+4. Executing PROC pass (convert processes to netlists).
+
+4.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+4.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed a total of 0 dead cases.
+
+4.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 1 assignment to connection.
+
+4.4. Executing PROC_INIT pass (extract init attributes).
+
+4.5. Executing PROC_ARST pass (detect async resets in processes).
+
+4.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+
+4.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\kbnn_plane_activation.$proc$kbnn_plane_activation.v:44$24'.
+
+4.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+4.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\kbnn_plane_activation.\clipped.code_q' using process `\kbnn_plane_activation.$proc$kbnn_plane_activation.v:44$24'.
+  created $dff cell `$procdff$26' with positive edge clock.
+
+4.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+4.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Removing empty process `kbnn_plane_activation.$proc$kbnn_plane_activation.v:44$24'.
+Cleaned up 0 empty switches.
+
+4.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module kbnn_plane_activation.
+<suppressed ~5 debug messages>
+
+5. Executing OPT pass (performing simple optimizations).
+
+5.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module kbnn_plane_activation.
+
+5.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\kbnn_plane_activation'.
+Removed a total of 0 cells.
+
+5.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \kbnn_plane_activation..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~3 debug messages>
+
+5.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \kbnn_plane_activation.
+Performed a total of 0 changes.
+
+5.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\kbnn_plane_activation'.
+Removed a total of 0 cells.
+
+5.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding SRST signal on $procdff$26 ($dff) from module kbnn_plane_activation (D = $ternary$kbnn_plane_activation.v:42$22_Y, Q = \clipped.code_q, rval = 8'10000000).
+
+5.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \kbnn_plane_activation..
+Removed 1 unused cells and 9 unused wires.
+<suppressed ~3 debug messages>
+
+5.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module kbnn_plane_activation.
+
+5.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \kbnn_plane_activation..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~3 debug messages>
+
+5.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \kbnn_plane_activation.
+Performed a total of 0 changes.
+
+5.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\kbnn_plane_activation'.
+Removed a total of 0 cells.
+
+5.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \kbnn_plane_activation..
+
+5.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module kbnn_plane_activation.
+
+5.16. Finished OPT passes. (There is nothing left to do.)
+
+6. Executing CHECK pass (checking for obvious problems).
+Checking module kbnn_plane_activation...
+Found and reported 0 problems.
+
+7. Printing statistics.
+
+=== kbnn_plane_activation ===
+
+   Number of wires:                 18
+   Number of wire bits:            105
+   Number of public wires:           9
+   Number of public wire bits:      76
+   Number of ports:                  4
+   Number of port bits:             29
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 13
+     $eq                             2
+     $gt                             1
+     $logic_not                      2
+     $lt                             1
+     $mux                            5
+     $sdff                           1
+     $sub                            1
+
+End of script. Logfile hash: 39e64b9f90, CPU: user 0.01s system 0.00s, MEM: 12.19 MB peak
+Yosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)
+Time spent: 32% 4x opt_expr (0 sec), 14% 2x read_verilog (0 sec), ...

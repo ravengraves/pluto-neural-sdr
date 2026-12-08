@@ -1,0 +1,348 @@
+{
+  "trial": "binary_lr010",
+  "step": 48,
+  "validation": {
+    "blocks": 17664,
+    "errors": [
+      5877,
+      5744,
+      5598,
+      5464
+    ],
+    "loss_sum": [
+      40098.63399301408,
+      32875.42698898523,
+      37619.68269863313,
+      31261.85184755044
+    ]
+  },
+  "config": {
+    "name": "binary_lr010",
+    "lr": 0.1,
+    "threshold_lr": 0.09,
+    "temperature": 8.0
+  },
+  "finalists": [
+    {
+      "trial": "incumbent",
+      "step": 0,
+      "validation": {
+        "blocks": 17664,
+        "errors": [
+          5877,
+          5874,
+          5655,
+          5664
+        ],
+        "loss_sum": [
+          40098.63399301408,
+          31973.47062360786,
+          37827.52090012663,
+          30643.48416176477
+        ]
+      },
+      "config": null
+    },
+    {
+      "trial": "ref_lr020",
+      "step": 96,
+      "validation": {
+        "blocks": 17664,
+        "errors": [
+          5877,
+          5695,
+          5567,
+          5548
+        ],
+        "loss_sum": [
+          40098.63399301408,
+          31212.223311419217,
+          37449.8872674945,
+          30209.25319823774
+        ]
+      },
+      "config": {
+        "name": "ref_lr020",
+        "lr": 0.2,
+        "threshold_lr": 0.0,
+        "temperature": 4.0
+      }
+    },
+    {
+      "trial": "ref_lr020",
+      "step": 32,
+      "validation": {
+        "blocks": 17664,
+        "errors": [
+          5877,
+          5719,
+          5624,
+          5588
+        ],
+        "loss_sum": [
+          40098.63399301408,
+          31573.663147613115,
+          37720.10382688974,
+          30669.680433333884
+        ]
+      },
+      "config": {
+        "name": "ref_lr020",
+        "lr": 0.2,
+        "threshold_lr": 0.0,
+        "temperature": 4.0
+      }
+    },
+    {
+      "trial": "ref_lr020",
+      "step": 128,
+      "validation": {
+        "blocks": 17664,
+        "errors": [
+          5877,
+          5947,
+          5583,
+          5702
+        ],
+        "loss_sum": [
+          40098.63399301408,
+          32361.45092566661,
+          37359.916953549415,
+          30814.84853929123
+        ]
+      },
+      "config": {
+        "name": "ref_lr020",
+        "lr": 0.2,
+        "threshold_lr": 0.0,
+        "temperature": 4.0
+      }
+    },
+    {
+      "trial": "head_lr005",
+      "step": 32,
+      "validation": {
+        "blocks": 17664,
+        "errors": [
+          5877,
+          5885,
+          5639,
+          5640
+        ],
+        "loss_sum": [
+          40098.63399301408,
+          32001.101327513952,
+          37904.47500093642,
+          30614.65114674162
+        ]
+      },
+      "config": {
+        "name": "head_lr005",
+        "lr": 0.05,
+        "threshold_lr": 0.0,
+        "temperature": 4.0
+      }
+    },
+    {
+      "trial": "head_lr005",
+      "step": 64,
+      "validation": {
+        "blocks": 17664,
+        "errors": [
+          5877,
+          5905,
+          5627,
+          5695
+        ],
+        "loss_sum": [
+          40098.63399301408,
+          32570.862061867854,
+          37815.09403949865,
+          31335.63743689128
+        ]
+      },
+      "config": {
+        "name": "head_lr005",
+        "lr": 0.05,
+        "threshold_lr": 0.0,
+        "temperature": 4.0
+      }
+    },
+    {
+      "trial": "head_lr005",
+      "step": 128,
+      "validation": {
+        "blocks": 17664,
+        "errors": [
+          5877,
+          5824,
+          5615,
+          5607
+        ],
+        "loss_sum": [
+          40098.63399301408,
+          31618.61554229931,
+          37743.98402198414,
+          30486.552143056004
+        ]
+      },
+      "config": {
+        "name": "head_lr005",
+        "lr": 0.05,
+        "threshold_lr": 0.0,
+        "temperature": 4.0
+      }
+    },
+    {
+      "trial": "binary_lr010",
+      "step": 48,
+      "validation": {
+        "blocks": 17664,
+        "errors": [
+          5877,
+          5744,
+          5598,
+          5464
+        ],
+        "loss_sum": [
+          40098.63399301408,
+          32875.42698898523,
+          37619.68269863313,
+          31261.85184755044
+        ]
+      },
+      "config": {
+        "name": "binary_lr010",
+        "lr": 0.1,
+        "threshold_lr": 0.09,
+        "temperature": 8.0
+      }
+    },
+    {
+      "trial": "binary_lr010",
+      "step": 16,
+      "validation": {
+        "blocks": 17664,
+        "errors": [
+          5877,
+          5760,
+          5641,
+          5535
+        ],
+        "loss_sum": [
+          40098.63399301408,
+          32084.286852118552,
+          37832.87109484209,
+          30713.475503137426
+        ]
+      },
+      "config": {
+        "name": "binary_lr010",
+        "lr": 0.1,
+        "threshold_lr": 0.09,
+        "temperature": 8.0
+      }
+    },
+    {
+      "trial": "binary_lr010",
+      "step": 128,
+      "validation": {
+        "blocks": 17664,
+        "errors": [
+          5877,
+          5812,
+          5541,
+          5525
+        ],
+        "loss_sum": [
+          40098.63399301408,
+          37608.68409463953,
+          37379.24573569776,
+          35826.10907094279
+        ]
+      },
+      "config": {
+        "name": "binary_lr010",
+        "lr": 0.1,
+        "threshold_lr": 0.09,
+        "temperature": 8.0
+      }
+    },
+    {
+      "trial": "binary_lr030",
+      "step": 96,
+      "validation": {
+        "blocks": 17664,
+        "errors": [
+          5877,
+          5960,
+          5548,
+          5620
+        ],
+        "loss_sum": [
+          40098.63399301408,
+          33283.91161594167,
+          37272.915302610854,
+          31359.527355261358
+        ]
+      },
+      "config": {
+        "name": "binary_lr030",
+        "lr": 0.3,
+        "threshold_lr": 0.18,
+        "temperature": 4.0
+      }
+    },
+    {
+      "trial": "binary_lr030",
+      "step": 64,
+      "validation": {
+        "blocks": 17664,
+        "errors": [
+          5877,
+          5906,
+          5561,
+          5625
+        ],
+        "loss_sum": [
+          40098.63399301408,
+          32759.98044764725,
+          37471.0927620115,
+          30942.743112769178
+        ]
+      },
+      "config": {
+        "name": "binary_lr030",
+        "lr": 0.3,
+        "threshold_lr": 0.18,
+        "temperature": 4.0
+      }
+    },
+    {
+      "trial": "binary_lr030",
+      "step": 128,
+      "validation": {
+        "blocks": 17664,
+        "errors": [
+          5877,
+          6103,
+          5525,
+          5754
+        ],
+        "loss_sum": [
+          40098.63399301408,
+          33691.51258285263,
+          37243.74573998582,
+          31510.17842885428
+        ]
+      },
+      "config": {
+        "name": "binary_lr030",
+        "lr": 0.3,
+        "threshold_lr": 0.18,
+        "temperature": 4.0
+      }
+    }
+  ],
+  "export_parity": true
+}

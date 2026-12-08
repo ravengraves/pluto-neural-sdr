@@ -1,0 +1,7 @@
+# Tuned and previous tanh-plane programs on the same firmware
+
+Five repetitions per modulation, nine TX gains at 0.5 dB spacing, four enable modes and two model bundles produced 1,080 two-second windows and 20,103,687 observed blocks. Radios B and C were approximately 2 m apart on a 906 MHz benchtop link. Both used firmware 0x0007ffff before the multicast update. The host reliability predictor was off. All four modes used the same seeded UDP sequence within a gain, model and repetition. The same seeds and gain order were reused across model bundles. Each bundle ran separately and the order alternated. Gain grids were selected in a separate baseline-only scout.
+
+For each comparison in paired_results.csv, a repetition contributes one difference averaged equally across its nine TX gains. Intervals are paired, two-sided 95% Student t intervals over the five repetitions; they describe this bench session. Columns ending in pp are percentage points. The difference relative to each model's own off windows helps account for between-trial channel drift. on_air_phases.csv includes raw counter totals, pilot SNR, hashes and time for every window. The plan records the predetermined order and model hashes.
+
+To reproduce the analysis and figures with Python, NumPy, SciPy and Matplotlib, run `python3 paired_analysis.py on_air_phases.csv output` in this directory. Bins pool block counters from at least three windows. Triangles mark bins with zero observed errors at one block in the bin total.

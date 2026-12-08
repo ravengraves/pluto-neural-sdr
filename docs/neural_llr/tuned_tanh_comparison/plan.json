@@ -1,0 +1,692 @@
+[
+  {
+    "run": 1,
+    "mod": 0,
+    "label": "selected",
+    "gains": [
+      -33.5,
+      -34.5,
+      -36.5,
+      -35.0,
+      -36.0,
+      -35.5,
+      -33.0,
+      -34.0,
+      -37.0
+    ],
+    "seed": 372150000,
+    "model_hashes": {
+      "joint_plane.kbd": "090fdb93ee9a8aaa90f87c55c561313edea86c7c127d0ad40c950d3b33a56e56",
+      "mod0.json": "c8ae3bbaf3a3860a4754824b89a39112cd3d0789fc6f95f8ae12b0732ac79f89",
+      "mod1.json": "76bcb8d5097c57d16547619e00cd0cffced8a37cb76c4db503534907c65e397d",
+      "mod2.json": "391962688588dd078c6e28e5974da9070f12e3f5d06d0350a23a0fbdf333af31"
+    }
+  },
+  {
+    "run": 1,
+    "mod": 0,
+    "label": "incumbent",
+    "gains": [
+      -33.5,
+      -34.5,
+      -36.5,
+      -35.0,
+      -36.0,
+      -35.5,
+      -33.0,
+      -34.0,
+      -37.0
+    ],
+    "seed": 372150000,
+    "model_hashes": {
+      "joint_plane.kbd": "744823df8d47be332ecaf76f150249186aadc833b2ed352b3718574713298c84",
+      "mod0.json": "59c40ca66a5dc223819170dcdd043f98f4adf30419a5de437fb052ba0f8f1b19",
+      "mod1.json": "307ef0037be65d75c0674b202841b8b40369eb666d75af0f283b86c5300676a4",
+      "mod2.json": "e270a7bed6ae00717df4d475fe01d4484eb8d44962644e3aac5de0a563f11932"
+    }
+  },
+  {
+    "run": 1,
+    "mod": 1,
+    "label": "incumbent",
+    "gains": [
+      -31.0,
+      -28.5,
+      -30.5,
+      -30.0,
+      -29.0,
+      -29.5,
+      -31.5,
+      -32.0,
+      -28.0
+    ],
+    "seed": 372151000,
+    "model_hashes": {
+      "joint_plane.kbd": "744823df8d47be332ecaf76f150249186aadc833b2ed352b3718574713298c84",
+      "mod0.json": "59c40ca66a5dc223819170dcdd043f98f4adf30419a5de437fb052ba0f8f1b19",
+      "mod1.json": "307ef0037be65d75c0674b202841b8b40369eb666d75af0f283b86c5300676a4",
+      "mod2.json": "e270a7bed6ae00717df4d475fe01d4484eb8d44962644e3aac5de0a563f11932"
+    }
+  },
+  {
+    "run": 1,
+    "mod": 1,
+    "label": "selected",
+    "gains": [
+      -31.0,
+      -28.5,
+      -30.5,
+      -30.0,
+      -29.0,
+      -29.5,
+      -31.5,
+      -32.0,
+      -28.0
+    ],
+    "seed": 372151000,
+    "model_hashes": {
+      "joint_plane.kbd": "090fdb93ee9a8aaa90f87c55c561313edea86c7c127d0ad40c950d3b33a56e56",
+      "mod0.json": "c8ae3bbaf3a3860a4754824b89a39112cd3d0789fc6f95f8ae12b0732ac79f89",
+      "mod1.json": "76bcb8d5097c57d16547619e00cd0cffced8a37cb76c4db503534907c65e397d",
+      "mod2.json": "391962688588dd078c6e28e5974da9070f12e3f5d06d0350a23a0fbdf333af31"
+    }
+  },
+  {
+    "run": 1,
+    "mod": 2,
+    "label": "selected",
+    "gains": [
+      -24.0,
+      -23.5,
+      -26.5,
+      -25.0,
+      -24.5,
+      -27.0,
+      -23.0,
+      -26.0,
+      -25.5
+    ],
+    "seed": 372152000,
+    "model_hashes": {
+      "joint_plane.kbd": "090fdb93ee9a8aaa90f87c55c561313edea86c7c127d0ad40c950d3b33a56e56",
+      "mod0.json": "c8ae3bbaf3a3860a4754824b89a39112cd3d0789fc6f95f8ae12b0732ac79f89",
+      "mod1.json": "76bcb8d5097c57d16547619e00cd0cffced8a37cb76c4db503534907c65e397d",
+      "mod2.json": "391962688588dd078c6e28e5974da9070f12e3f5d06d0350a23a0fbdf333af31"
+    }
+  },
+  {
+    "run": 1,
+    "mod": 2,
+    "label": "incumbent",
+    "gains": [
+      -24.0,
+      -23.5,
+      -26.5,
+      -25.0,
+      -24.5,
+      -27.0,
+      -23.0,
+      -26.0,
+      -25.5
+    ],
+    "seed": 372152000,
+    "model_hashes": {
+      "joint_plane.kbd": "744823df8d47be332ecaf76f150249186aadc833b2ed352b3718574713298c84",
+      "mod0.json": "59c40ca66a5dc223819170dcdd043f98f4adf30419a5de437fb052ba0f8f1b19",
+      "mod1.json": "307ef0037be65d75c0674b202841b8b40369eb666d75af0f283b86c5300676a4",
+      "mod2.json": "e270a7bed6ae00717df4d475fe01d4484eb8d44962644e3aac5de0a563f11932"
+    }
+  },
+  {
+    "run": 2,
+    "mod": 1,
+    "label": "selected",
+    "gains": [
+      -31.5,
+      -28.5,
+      -29.5,
+      -28.0,
+      -32.0,
+      -30.0,
+      -30.5,
+      -31.0,
+      -29.0
+    ],
+    "seed": 372161000,
+    "model_hashes": {
+      "joint_plane.kbd": "090fdb93ee9a8aaa90f87c55c561313edea86c7c127d0ad40c950d3b33a56e56",
+      "mod0.json": "c8ae3bbaf3a3860a4754824b89a39112cd3d0789fc6f95f8ae12b0732ac79f89",
+      "mod1.json": "76bcb8d5097c57d16547619e00cd0cffced8a37cb76c4db503534907c65e397d",
+      "mod2.json": "391962688588dd078c6e28e5974da9070f12e3f5d06d0350a23a0fbdf333af31"
+    }
+  },
+  {
+    "run": 2,
+    "mod": 1,
+    "label": "incumbent",
+    "gains": [
+      -31.5,
+      -28.5,
+      -29.5,
+      -28.0,
+      -32.0,
+      -30.0,
+      -30.5,
+      -31.0,
+      -29.0
+    ],
+    "seed": 372161000,
+    "model_hashes": {
+      "joint_plane.kbd": "744823df8d47be332ecaf76f150249186aadc833b2ed352b3718574713298c84",
+      "mod0.json": "59c40ca66a5dc223819170dcdd043f98f4adf30419a5de437fb052ba0f8f1b19",
+      "mod1.json": "307ef0037be65d75c0674b202841b8b40369eb666d75af0f283b86c5300676a4",
+      "mod2.json": "e270a7bed6ae00717df4d475fe01d4484eb8d44962644e3aac5de0a563f11932"
+    }
+  },
+  {
+    "run": 2,
+    "mod": 2,
+    "label": "incumbent",
+    "gains": [
+      -25.5,
+      -26.0,
+      -25.0,
+      -26.5,
+      -24.5,
+      -23.5,
+      -27.0,
+      -24.0,
+      -23.0
+    ],
+    "seed": 372162000,
+    "model_hashes": {
+      "joint_plane.kbd": "744823df8d47be332ecaf76f150249186aadc833b2ed352b3718574713298c84",
+      "mod0.json": "59c40ca66a5dc223819170dcdd043f98f4adf30419a5de437fb052ba0f8f1b19",
+      "mod1.json": "307ef0037be65d75c0674b202841b8b40369eb666d75af0f283b86c5300676a4",
+      "mod2.json": "e270a7bed6ae00717df4d475fe01d4484eb8d44962644e3aac5de0a563f11932"
+    }
+  },
+  {
+    "run": 2,
+    "mod": 2,
+    "label": "selected",
+    "gains": [
+      -25.5,
+      -26.0,
+      -25.0,
+      -26.5,
+      -24.5,
+      -23.5,
+      -27.0,
+      -24.0,
+      -23.0
+    ],
+    "seed": 372162000,
+    "model_hashes": {
+      "joint_plane.kbd": "090fdb93ee9a8aaa90f87c55c561313edea86c7c127d0ad40c950d3b33a56e56",
+      "mod0.json": "c8ae3bbaf3a3860a4754824b89a39112cd3d0789fc6f95f8ae12b0732ac79f89",
+      "mod1.json": "76bcb8d5097c57d16547619e00cd0cffced8a37cb76c4db503534907c65e397d",
+      "mod2.json": "391962688588dd078c6e28e5974da9070f12e3f5d06d0350a23a0fbdf333af31"
+    }
+  },
+  {
+    "run": 2,
+    "mod": 0,
+    "label": "incumbent",
+    "gains": [
+      -35.5,
+      -37.0,
+      -33.5,
+      -34.0,
+      -35.0,
+      -36.0,
+      -33.0,
+      -36.5,
+      -34.5
+    ],
+    "seed": 372160000,
+    "model_hashes": {
+      "joint_plane.kbd": "744823df8d47be332ecaf76f150249186aadc833b2ed352b3718574713298c84",
+      "mod0.json": "59c40ca66a5dc223819170dcdd043f98f4adf30419a5de437fb052ba0f8f1b19",
+      "mod1.json": "307ef0037be65d75c0674b202841b8b40369eb666d75af0f283b86c5300676a4",
+      "mod2.json": "e270a7bed6ae00717df4d475fe01d4484eb8d44962644e3aac5de0a563f11932"
+    }
+  },
+  {
+    "run": 2,
+    "mod": 0,
+    "label": "selected",
+    "gains": [
+      -35.5,
+      -37.0,
+      -33.5,
+      -34.0,
+      -35.0,
+      -36.0,
+      -33.0,
+      -36.5,
+      -34.5
+    ],
+    "seed": 372160000,
+    "model_hashes": {
+      "joint_plane.kbd": "090fdb93ee9a8aaa90f87c55c561313edea86c7c127d0ad40c950d3b33a56e56",
+      "mod0.json": "c8ae3bbaf3a3860a4754824b89a39112cd3d0789fc6f95f8ae12b0732ac79f89",
+      "mod1.json": "76bcb8d5097c57d16547619e00cd0cffced8a37cb76c4db503534907c65e397d",
+      "mod2.json": "391962688588dd078c6e28e5974da9070f12e3f5d06d0350a23a0fbdf333af31"
+    }
+  },
+  {
+    "run": 3,
+    "mod": 2,
+    "label": "selected",
+    "gains": [
+      -25.0,
+      -24.5,
+      -26.5,
+      -26.0,
+      -24.0,
+      -23.5,
+      -27.0,
+      -23.0,
+      -25.5
+    ],
+    "seed": 372172000,
+    "model_hashes": {
+      "joint_plane.kbd": "090fdb93ee9a8aaa90f87c55c561313edea86c7c127d0ad40c950d3b33a56e56",
+      "mod0.json": "c8ae3bbaf3a3860a4754824b89a39112cd3d0789fc6f95f8ae12b0732ac79f89",
+      "mod1.json": "76bcb8d5097c57d16547619e00cd0cffced8a37cb76c4db503534907c65e397d",
+      "mod2.json": "391962688588dd078c6e28e5974da9070f12e3f5d06d0350a23a0fbdf333af31"
+    }
+  },
+  {
+    "run": 3,
+    "mod": 2,
+    "label": "incumbent",
+    "gains": [
+      -25.0,
+      -24.5,
+      -26.5,
+      -26.0,
+      -24.0,
+      -23.5,
+      -27.0,
+      -23.0,
+      -25.5
+    ],
+    "seed": 372172000,
+    "model_hashes": {
+      "joint_plane.kbd": "744823df8d47be332ecaf76f150249186aadc833b2ed352b3718574713298c84",
+      "mod0.json": "59c40ca66a5dc223819170dcdd043f98f4adf30419a5de437fb052ba0f8f1b19",
+      "mod1.json": "307ef0037be65d75c0674b202841b8b40369eb666d75af0f283b86c5300676a4",
+      "mod2.json": "e270a7bed6ae00717df4d475fe01d4484eb8d44962644e3aac5de0a563f11932"
+    }
+  },
+  {
+    "run": 3,
+    "mod": 0,
+    "label": "selected",
+    "gains": [
+      -33.0,
+      -36.0,
+      -33.5,
+      -35.0,
+      -34.0,
+      -35.5,
+      -34.5,
+      -37.0,
+      -36.5
+    ],
+    "seed": 372170000,
+    "model_hashes": {
+      "joint_plane.kbd": "090fdb93ee9a8aaa90f87c55c561313edea86c7c127d0ad40c950d3b33a56e56",
+      "mod0.json": "c8ae3bbaf3a3860a4754824b89a39112cd3d0789fc6f95f8ae12b0732ac79f89",
+      "mod1.json": "76bcb8d5097c57d16547619e00cd0cffced8a37cb76c4db503534907c65e397d",
+      "mod2.json": "391962688588dd078c6e28e5974da9070f12e3f5d06d0350a23a0fbdf333af31"
+    }
+  },
+  {
+    "run": 3,
+    "mod": 0,
+    "label": "incumbent",
+    "gains": [
+      -33.0,
+      -36.0,
+      -33.5,
+      -35.0,
+      -34.0,
+      -35.5,
+      -34.5,
+      -37.0,
+      -36.5
+    ],
+    "seed": 372170000,
+    "model_hashes": {
+      "joint_plane.kbd": "744823df8d47be332ecaf76f150249186aadc833b2ed352b3718574713298c84",
+      "mod0.json": "59c40ca66a5dc223819170dcdd043f98f4adf30419a5de437fb052ba0f8f1b19",
+      "mod1.json": "307ef0037be65d75c0674b202841b8b40369eb666d75af0f283b86c5300676a4",
+      "mod2.json": "e270a7bed6ae00717df4d475fe01d4484eb8d44962644e3aac5de0a563f11932"
+    }
+  },
+  {
+    "run": 3,
+    "mod": 1,
+    "label": "incumbent",
+    "gains": [
+      -30.0,
+      -28.5,
+      -28.0,
+      -31.0,
+      -30.5,
+      -32.0,
+      -29.0,
+      -29.5,
+      -31.5
+    ],
+    "seed": 372171000,
+    "model_hashes": {
+      "joint_plane.kbd": "744823df8d47be332ecaf76f150249186aadc833b2ed352b3718574713298c84",
+      "mod0.json": "59c40ca66a5dc223819170dcdd043f98f4adf30419a5de437fb052ba0f8f1b19",
+      "mod1.json": "307ef0037be65d75c0674b202841b8b40369eb666d75af0f283b86c5300676a4",
+      "mod2.json": "e270a7bed6ae00717df4d475fe01d4484eb8d44962644e3aac5de0a563f11932"
+    }
+  },
+  {
+    "run": 3,
+    "mod": 1,
+    "label": "selected",
+    "gains": [
+      -30.0,
+      -28.5,
+      -28.0,
+      -31.0,
+      -30.5,
+      -32.0,
+      -29.0,
+      -29.5,
+      -31.5
+    ],
+    "seed": 372171000,
+    "model_hashes": {
+      "joint_plane.kbd": "090fdb93ee9a8aaa90f87c55c561313edea86c7c127d0ad40c950d3b33a56e56",
+      "mod0.json": "c8ae3bbaf3a3860a4754824b89a39112cd3d0789fc6f95f8ae12b0732ac79f89",
+      "mod1.json": "76bcb8d5097c57d16547619e00cd0cffced8a37cb76c4db503534907c65e397d",
+      "mod2.json": "391962688588dd078c6e28e5974da9070f12e3f5d06d0350a23a0fbdf333af31"
+    }
+  },
+  {
+    "run": 4,
+    "mod": 0,
+    "label": "incumbent",
+    "gains": [
+      -33.0,
+      -35.0,
+      -36.5,
+      -34.0,
+      -33.5,
+      -36.0,
+      -34.5,
+      -35.5,
+      -37.0
+    ],
+    "seed": 372180000,
+    "model_hashes": {
+      "joint_plane.kbd": "744823df8d47be332ecaf76f150249186aadc833b2ed352b3718574713298c84",
+      "mod0.json": "59c40ca66a5dc223819170dcdd043f98f4adf30419a5de437fb052ba0f8f1b19",
+      "mod1.json": "307ef0037be65d75c0674b202841b8b40369eb666d75af0f283b86c5300676a4",
+      "mod2.json": "e270a7bed6ae00717df4d475fe01d4484eb8d44962644e3aac5de0a563f11932"
+    }
+  },
+  {
+    "run": 4,
+    "mod": 0,
+    "label": "selected",
+    "gains": [
+      -33.0,
+      -35.0,
+      -36.5,
+      -34.0,
+      -33.5,
+      -36.0,
+      -34.5,
+      -35.5,
+      -37.0
+    ],
+    "seed": 372180000,
+    "model_hashes": {
+      "joint_plane.kbd": "090fdb93ee9a8aaa90f87c55c561313edea86c7c127d0ad40c950d3b33a56e56",
+      "mod0.json": "c8ae3bbaf3a3860a4754824b89a39112cd3d0789fc6f95f8ae12b0732ac79f89",
+      "mod1.json": "76bcb8d5097c57d16547619e00cd0cffced8a37cb76c4db503534907c65e397d",
+      "mod2.json": "391962688588dd078c6e28e5974da9070f12e3f5d06d0350a23a0fbdf333af31"
+    }
+  },
+  {
+    "run": 4,
+    "mod": 2,
+    "label": "incumbent",
+    "gains": [
+      -23.5,
+      -25.5,
+      -23.0,
+      -27.0,
+      -24.5,
+      -26.5,
+      -26.0,
+      -24.0,
+      -25.0
+    ],
+    "seed": 372182000,
+    "model_hashes": {
+      "joint_plane.kbd": "744823df8d47be332ecaf76f150249186aadc833b2ed352b3718574713298c84",
+      "mod0.json": "59c40ca66a5dc223819170dcdd043f98f4adf30419a5de437fb052ba0f8f1b19",
+      "mod1.json": "307ef0037be65d75c0674b202841b8b40369eb666d75af0f283b86c5300676a4",
+      "mod2.json": "e270a7bed6ae00717df4d475fe01d4484eb8d44962644e3aac5de0a563f11932"
+    }
+  },
+  {
+    "run": 4,
+    "mod": 2,
+    "label": "selected",
+    "gains": [
+      -23.5,
+      -25.5,
+      -23.0,
+      -27.0,
+      -24.5,
+      -26.5,
+      -26.0,
+      -24.0,
+      -25.0
+    ],
+    "seed": 372182000,
+    "model_hashes": {
+      "joint_plane.kbd": "090fdb93ee9a8aaa90f87c55c561313edea86c7c127d0ad40c950d3b33a56e56",
+      "mod0.json": "c8ae3bbaf3a3860a4754824b89a39112cd3d0789fc6f95f8ae12b0732ac79f89",
+      "mod1.json": "76bcb8d5097c57d16547619e00cd0cffced8a37cb76c4db503534907c65e397d",
+      "mod2.json": "391962688588dd078c6e28e5974da9070f12e3f5d06d0350a23a0fbdf333af31"
+    }
+  },
+  {
+    "run": 4,
+    "mod": 1,
+    "label": "selected",
+    "gains": [
+      -30.5,
+      -30.0,
+      -32.0,
+      -31.0,
+      -29.5,
+      -31.5,
+      -28.5,
+      -28.0,
+      -29.0
+    ],
+    "seed": 372181000,
+    "model_hashes": {
+      "joint_plane.kbd": "090fdb93ee9a8aaa90f87c55c561313edea86c7c127d0ad40c950d3b33a56e56",
+      "mod0.json": "c8ae3bbaf3a3860a4754824b89a39112cd3d0789fc6f95f8ae12b0732ac79f89",
+      "mod1.json": "76bcb8d5097c57d16547619e00cd0cffced8a37cb76c4db503534907c65e397d",
+      "mod2.json": "391962688588dd078c6e28e5974da9070f12e3f5d06d0350a23a0fbdf333af31"
+    }
+  },
+  {
+    "run": 4,
+    "mod": 1,
+    "label": "incumbent",
+    "gains": [
+      -30.5,
+      -30.0,
+      -32.0,
+      -31.0,
+      -29.5,
+      -31.5,
+      -28.5,
+      -28.0,
+      -29.0
+    ],
+    "seed": 372181000,
+    "model_hashes": {
+      "joint_plane.kbd": "744823df8d47be332ecaf76f150249186aadc833b2ed352b3718574713298c84",
+      "mod0.json": "59c40ca66a5dc223819170dcdd043f98f4adf30419a5de437fb052ba0f8f1b19",
+      "mod1.json": "307ef0037be65d75c0674b202841b8b40369eb666d75af0f283b86c5300676a4",
+      "mod2.json": "e270a7bed6ae00717df4d475fe01d4484eb8d44962644e3aac5de0a563f11932"
+    }
+  },
+  {
+    "run": 5,
+    "mod": 1,
+    "label": "incumbent",
+    "gains": [
+      -28.0,
+      -31.5,
+      -29.0,
+      -30.5,
+      -30.0,
+      -28.5,
+      -31.0,
+      -32.0,
+      -29.5
+    ],
+    "seed": 372191000,
+    "model_hashes": {
+      "joint_plane.kbd": "744823df8d47be332ecaf76f150249186aadc833b2ed352b3718574713298c84",
+      "mod0.json": "59c40ca66a5dc223819170dcdd043f98f4adf30419a5de437fb052ba0f8f1b19",
+      "mod1.json": "307ef0037be65d75c0674b202841b8b40369eb666d75af0f283b86c5300676a4",
+      "mod2.json": "e270a7bed6ae00717df4d475fe01d4484eb8d44962644e3aac5de0a563f11932"
+    }
+  },
+  {
+    "run": 5,
+    "mod": 1,
+    "label": "selected",
+    "gains": [
+      -28.0,
+      -31.5,
+      -29.0,
+      -30.5,
+      -30.0,
+      -28.5,
+      -31.0,
+      -32.0,
+      -29.5
+    ],
+    "seed": 372191000,
+    "model_hashes": {
+      "joint_plane.kbd": "090fdb93ee9a8aaa90f87c55c561313edea86c7c127d0ad40c950d3b33a56e56",
+      "mod0.json": "c8ae3bbaf3a3860a4754824b89a39112cd3d0789fc6f95f8ae12b0732ac79f89",
+      "mod1.json": "76bcb8d5097c57d16547619e00cd0cffced8a37cb76c4db503534907c65e397d",
+      "mod2.json": "391962688588dd078c6e28e5974da9070f12e3f5d06d0350a23a0fbdf333af31"
+    }
+  },
+  {
+    "run": 5,
+    "mod": 2,
+    "label": "selected",
+    "gains": [
+      -25.0,
+      -25.5,
+      -24.5,
+      -24.0,
+      -27.0,
+      -26.5,
+      -23.0,
+      -26.0,
+      -23.5
+    ],
+    "seed": 372192000,
+    "model_hashes": {
+      "joint_plane.kbd": "090fdb93ee9a8aaa90f87c55c561313edea86c7c127d0ad40c950d3b33a56e56",
+      "mod0.json": "c8ae3bbaf3a3860a4754824b89a39112cd3d0789fc6f95f8ae12b0732ac79f89",
+      "mod1.json": "76bcb8d5097c57d16547619e00cd0cffced8a37cb76c4db503534907c65e397d",
+      "mod2.json": "391962688588dd078c6e28e5974da9070f12e3f5d06d0350a23a0fbdf333af31"
+    }
+  },
+  {
+    "run": 5,
+    "mod": 2,
+    "label": "incumbent",
+    "gains": [
+      -25.0,
+      -25.5,
+      -24.5,
+      -24.0,
+      -27.0,
+      -26.5,
+      -23.0,
+      -26.0,
+      -23.5
+    ],
+    "seed": 372192000,
+    "model_hashes": {
+      "joint_plane.kbd": "744823df8d47be332ecaf76f150249186aadc833b2ed352b3718574713298c84",
+      "mod0.json": "59c40ca66a5dc223819170dcdd043f98f4adf30419a5de437fb052ba0f8f1b19",
+      "mod1.json": "307ef0037be65d75c0674b202841b8b40369eb666d75af0f283b86c5300676a4",
+      "mod2.json": "e270a7bed6ae00717df4d475fe01d4484eb8d44962644e3aac5de0a563f11932"
+    }
+  },
+  {
+    "run": 5,
+    "mod": 0,
+    "label": "selected",
+    "gains": [
+      -37.0,
+      -36.5,
+      -35.5,
+      -33.5,
+      -35.0,
+      -34.0,
+      -33.0,
+      -34.5,
+      -36.0
+    ],
+    "seed": 372190000,
+    "model_hashes": {
+      "joint_plane.kbd": "090fdb93ee9a8aaa90f87c55c561313edea86c7c127d0ad40c950d3b33a56e56",
+      "mod0.json": "c8ae3bbaf3a3860a4754824b89a39112cd3d0789fc6f95f8ae12b0732ac79f89",
+      "mod1.json": "76bcb8d5097c57d16547619e00cd0cffced8a37cb76c4db503534907c65e397d",
+      "mod2.json": "391962688588dd078c6e28e5974da9070f12e3f5d06d0350a23a0fbdf333af31"
+    }
+  },
+  {
+    "run": 5,
+    "mod": 0,
+    "label": "incumbent",
+    "gains": [
+      -37.0,
+      -36.5,
+      -35.5,
+      -33.5,
+      -35.0,
+      -34.0,
+      -33.0,
+      -34.5,
+      -36.0
+    ],
+    "seed": 372190000,
+    "model_hashes": {
+      "joint_plane.kbd": "744823df8d47be332ecaf76f150249186aadc833b2ed352b3718574713298c84",
+      "mod0.json": "59c40ca66a5dc223819170dcdd043f98f4adf30419a5de437fb052ba0f8f1b19",
+      "mod1.json": "307ef0037be65d75c0674b202841b8b40369eb666d75af0f283b86c5300676a4",
+      "mod2.json": "e270a7bed6ae00717df4d475fe01d4484eb8d44962644e3aac5de0a563f11932"
+    }
+  }
+]

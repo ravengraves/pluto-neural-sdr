@@ -1,0 +1,87 @@
+{
+  "config": {
+    "name": "clip16_x2",
+    "kind": "hardclip",
+    "out_shift": 4,
+    "input_shift": 1,
+    "low": -128,
+    "high": 127
+  },
+  "mod": 0,
+  "selected_step": 48,
+  "experimental": true,
+  "test_opened": false,
+  "exact_forward_parity": true,
+  "hardware_requirements": "new build: parameterized hardclip/quantized tanh RTL or matching s16 replacement ROM; not loadable in existing KBD",
+  "validation": {
+    "blocks": 8448,
+    "errors": [
+      2398,
+      2065,
+      2413,
+      2088
+    ],
+    "loss_sum": [
+      15944.911843663365,
+      11709.594730384963,
+      16130.922575415685,
+      11821.916798216142
+    ]
+  },
+  "finalists": [
+    {
+      "step": 0,
+      "summary": {
+        "blocks": 8448,
+        "errors": [
+          2398,
+          2065,
+          2430,
+          2092
+        ],
+        "loss_sum": [
+          15944.911843663365,
+          11709.594730384963,
+          16144.507353744044,
+          11796.85897877384
+        ]
+      }
+    },
+    {
+      "step": 48,
+      "summary": {
+        "blocks": 8448,
+        "errors": [
+          2398,
+          2065,
+          2413,
+          2088
+        ],
+        "loss_sum": [
+          15944.911843663365,
+          11709.594730384963,
+          16130.922575415685,
+          11821.916798216142
+        ]
+      }
+    },
+    {
+      "step": 64,
+      "summary": {
+        "blocks": 8448,
+        "errors": [
+          2398,
+          2065,
+          2423,
+          2090
+        ],
+        "loss_sum": [
+          15944.911843663365,
+          11709.594730384963,
+          16140.738478947504,
+          11835.790705264846
+        ]
+      }
+    }
+  ]
+}

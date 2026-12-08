@@ -1,0 +1,15 @@
+68f4ddd20e1ca4155fb4990d31764ad88d907619f5ede9e6f53765f928e2ed13  ../../..//nn/activation_ablation.py
+634db202d7c9221c59083c45f2169c772d752fdfddc63d478a317a3ec0816ece  ../../..//nn/train_hardclip_receiver.py
+fa94fc78e41959a8b68033ac072b77d7ace26eb6367407e2c36071e00f91fcf1  ../../..//nn/train_joint_hardclip_receiver.py
+a4154d1b0f25a612bed88c7fd433a671192d893dfdce839a2341d993e21d5190  ../../../rtl/xnor/kbnn_plane_activation.v
+7796ecaf7bc8bcdf07000d2f0597bebe7c57ced665d161b5aa53054c46fc64f7  ../../../sim/tb/tb_plane_activation.v
+ca9679a5b9e7ca34028b64d45ee08f9b334dccb9669638b5af2c670dc7b13365  ../../../tests/test_plane_activation.py
+52cbd1c9b6519ced4fdd36a4f2b117211d991ab08223a66e5af4780e57860d80  optional_hardclip_wrapper.patch
+34b956b3b61cc3b4791930ea3d0f106df9aa20418f315ce58e1480fb8b1dc0d6  summarize_hardclip.py
+43714145afaed4a3f8924e8f17ee78ebecb40fa48b56432a121fc674ab355fb0  plot_hardclip_training.py
+6a28276d13d2dbe9c34fe1cc8ff436441e6404595a7383b000127901c3f3a0fe  hardclip_summary.json
+2a25623e0bae11a4a059d1825d60d972f493e0173d0888641d0c00367ef4d6a2  hardclip_summary.csv
+22235ea6f49d07019f7ac470b2964662ecabb22aff0a1cc7acec9ea20aef257d  hardclip_curves.csv
+ea43474e8c32b5fc56e94350aec57505d7ab3f3dd4e0eab601789a29fed2a685  hardclip_training.pdf
+4d533d4d9ebf11eaf6fce62518b947d7a45ba8aa2f5fd16f53ddbd3a41eaf162  experimental_hardclip_candidate/SHA256SUMS
+af811dbe63c34a1f31f228deca653265daec5719eb62f35834dd20910370dbe2  README.md
