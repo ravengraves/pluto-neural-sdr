@@ -50,6 +50,16 @@ def checked_bundle(models: Path, version: int, capability: int):
     return hdr, programs, hashes
 
 
+def check_canonical_selector_words(client, models):
+    # The legacy daemon's image verifier tolerates a runtime-rewritten A_BASE
+    # word; provisioning must instead confirm exact canonical program selectors.
+    _,_,aux=read_kbd(Path(models)/'joint_plane.kbd')
+    for addr in (4,0x1b):
+        actual=client.bus_read(0x1000+addr,1)[0]&0xffff
+        if actual!=(aux[addr]&0xffff):
+            raise RuntimeError(f'noncanonical plane program selector AUX[{addr:#x}]')
+
+
 def provision(client, models=DEFAULT_MODELS, *, enable_plane=False, enable_decoder=False):
     ident, version, mode = client.reg_get_many([0,1,2])
     if ident != 0x4B424E4E or mode:
@@ -63,6 +73,7 @@ def provision(client, models=DEFAULT_MODELS, *, enable_plane=False, enable_decod
     result=client.swap(slot,verify=True,rows=0,load_only=True)
     if result['mismatches']:
         raise RuntimeError('full plane readback mismatch')
+    check_canonical_selector_words(client,models)
     load_many(client,programs) # verifies all 1024 packed rows per modulation
     requested=0xf00 | (1 if enable_plane else 0) | (4 if enable_decoder else 0)
     client.reg_set('BNN_CTRL',requested)
@@ -71,7 +82,7 @@ def provision(client, models=DEFAULT_MODELS, *, enable_plane=False, enable_decod
         raise RuntimeError(f'provision readback mismatch ctrl={ctrl:#x} status={status:#x}')
     return dict(version=f'0x{version:08x}', plane_activation=f'0x{capability:08x}',
                 model_sha256=hashes, session_counters=bool(client.reg_get(39)&(1<<14)), plane_readback=result,
-                decoder_rows_verified=3072,ctrl=f'0x{ctrl:08x}',status=f'0x{status:08x}')
+                canonical_selector_words_verified=True,decoder_rows_verified=3072,ctrl=f'0x{ctrl:08x}',status=f'0x{status:08x}')
 
 
 def verify_resident(client, models=DEFAULT_MODELS):
@@ -88,13 +99,14 @@ def verify_resident(client, models=DEFAULT_MODELS):
     verification=client.verify(3,rows=0)
     if verification['mismatches']:
         raise RuntimeError('resident plane readback mismatch')
+    check_canonical_selector_words(client,models)
     from neural_llr import pack_rows
     for mod,p in enumerate(programs):
         want=pack_rows(p).tolist()
         if client.bus_read(0x7000+1024*mod,1024)!=want:
             raise RuntimeError(f'resident decoder {mod} readback mismatch')
     return dict(version=f'0x{version:08x}',plane_activation=f'0x{capability:08x}',
-                model_sha256=hashes,session_counters=bool(client.reg_get(39)&(1<<14)),plane_readback=verification,decoder_rows_verified=3072,
+                model_sha256=hashes,session_counters=bool(client.reg_get(39)&(1<<14)),plane_readback=verification,canonical_selector_words_verified=True,decoder_rows_verified=3072,
                 ctrl=f'0x{ctrl:08x}',status=f'0x{status:08x}')
 
 

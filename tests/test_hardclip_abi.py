@@ -72,6 +72,9 @@ def test_provision_preserves_independent_disabled_defaults(monkeypatch):
         def reg_get(self,k):return self.regs[k]
         def reg_get_many(self,keys):return [self.reg_get(k) for k in keys]
         def reg_set(self,k,v):self.writes.append((k,v));self.regs[k]=v
+        def bus_read(self,addr,count):
+            assert count==1
+            return [read_kbd(DEFAULT_MODELS/'joint_plane.kbd')[2][addr-0x1000]&0xffff]
         def ensure_image(self,path):self.writes.append(('plane',Path(path).name));return 3
         def swap(self,slot,**opts):
             assert slot==3 and opts==dict(verify=True,rows=0,load_only=True)
