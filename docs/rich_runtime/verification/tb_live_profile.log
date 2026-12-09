@@ -1,0 +1,7 @@
+PASS AXI RX counters survive acquisition, discard a pending CRC and clear on MODE 0
+PASS local AXI ownership staging, boundary commit, invalid/busy writes, UE zero TX and radio standby
+PASS live profile AXI submission, retries, boundary/geometry flush, NN enables
+- tb/tb_live_profile.v:192: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01
+- Verilator: $finish at 73us; walltime 0.050 s; speed 3.383 ms/s
+- Verilator: cpu 0.022 s on 1 threads; alloced 249 MB

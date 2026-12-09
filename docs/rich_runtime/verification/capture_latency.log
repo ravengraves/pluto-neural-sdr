@@ -1,0 +1,39 @@
+make: Entering directory '/home/omni/code/pluto-compact-runtime-20261209/sim'
+mkdir -p build
+/home/omni/code/pluto-compact-runtime-20261209/sim/tools/vl_compile.sh -I../rtl/ofdm -o build/tb_pilot_history.vvp ../rtl/sync/kbnn_sincos.v ../rtl/ofdm/kbnn_pilot_history.v tb/tb_pilot_history.v
+/home/omni/code/pluto-compact-runtime-20261209/sim/tools/vl_compile.sh -I../rtl/ofdm -I../rtl/xnor -o build/tb_rich_equalizer.vvp ../rtl/xnor/kbnn_rich_demod.v ../rtl/xnor/kbnn_popcnt_pipe.v ../rtl/ofdm/kbnn_pilot_history.v ../rtl/ofdm/kbnn_chan_eq.v ../rtl/ofdm/kbnn_gold_seq.v ../rtl/common/kbnn_recip.v ../rtl/sync/kbnn_cordic_atan.v ../rtl/sync/kbnn_sincos.v tb/tb_rich_equalizer.v
+cd .. && for m in 0 1 2; do /home/omni/code/pluto-compact-runtime-20261209/sim/tools/vl_run.sh sim/build/tb_pilot_history.vvp +prefix="/home/omni/code/data/pluto_compact_runtime_vectors_20261209/mod$m" && /home/omni/code/pluto-compact-runtime-20261209/sim/tools/vl_run.sh sim/build/tb_rich_equalizer.vvp +prefix="/home/omni/code/data/pluto_compact_runtime_vectors_20261209/mod$m" +mod=$m || exit 1; done
+PASS history 2704 combs, max prepass 1456 clocks
+- tb/tb_pilot_history.v:57: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01
+- Verilator: $finish at 299us; walltime 0.012 s; speed 25.291 ms/s
+- Verilator: cpu 0.012 s on 1 threads; alloced 249 MB
+PASS captured rich LLRs 7436 tones, max symbol output span 5710 clocks, CE-start to final LLR 7889 clocks
+PASS captured equalizer 7436 data tones, max 2782 clocks per symbol
+- tb/tb_rich_equalizer.v:130: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01
+- Verilator: $finish at 2ms; walltime 0.487 s; speed 8.159 ms/s
+- Verilator: cpu 0.228 s on 1 threads; alloced 249 MB
+PASS history 2704 combs, max prepass 1456 clocks
+- tb/tb_pilot_history.v:57: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01
+- Verilator: $finish at 299us; walltime 0.035 s; speed 16.742 ms/s
+- Verilator: cpu 0.018 s on 1 threads; alloced 249 MB
+PASS captured rich LLRs 7436 tones, max symbol output span 7994 clocks, CE-start to final LLR 10176 clocks
+PASS captured equalizer 7436 data tones, max 2781 clocks per symbol
+- tb/tb_rich_equalizer.v:130: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01
+- Verilator: $finish at 2ms; walltime 0.236 s; speed 12.782 ms/s
+- Verilator: cpu 0.145 s on 1 threads; alloced 249 MB
+PASS history 2704 combs, max prepass 1456 clocks
+- tb/tb_pilot_history.v:57: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01
+- Verilator: $finish at 299us; walltime 0.016 s; speed 23.611 ms/s
+- Verilator: cpu 0.013 s on 1 threads; alloced 249 MB
+PASS captured rich LLRs 7436 tones, max symbol output span 10278 clocks, CE-start to final LLR 12460 clocks
+PASS captured equalizer 7436 data tones, max 2777 clocks per symbol
+- tb/tb_rich_equalizer.v:130: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01
+- Verilator: $finish at 2ms; walltime 0.403 s; speed 7.220 ms/s
+- Verilator: cpu 0.258 s on 1 threads; alloced 249 MB
+make: Leaving directory '/home/omni/code/pluto-compact-runtime-20261209/sim'

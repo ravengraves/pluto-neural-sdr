@@ -55,7 +55,8 @@
 `timescale 1ns/1ps
 module kbnn_chan_eq #(
     parameter integer LOGN = 10,
-    parameter integer USED = 624
+    parameter integer USED = 624,
+    parameter integer HISTORY = 0
 ) (
     input  wire               clk,
     input  wire               rst,
@@ -90,7 +91,9 @@ module kbnn_chan_eq #(
     // pilot noise estimate (see header): updated once per symbol (noise_valid pulse) when the table is full and sym_l >= 5
     output reg  [31:0]        noise_acc,
     output reg  [31:0]        sig_acc,
-    output reg                noise_valid
+    output reg                noise_valid,
+    input  wire               history_enable,
+    output wire [138:0]       history_features
 );
     localparam integer N = 1 << LOGN;
     localparam integer NCOMB = (USED + 2) / 3;
@@ -99,7 +102,7 @@ module kbnn_chan_eq #(
     // the caller's symbol register (full build 2026-10-28: 5.6 ns of route, -0.47 ns)
     reg [3:0] syml;
     always @(posedge clk) if (start) syml <= sym_l;
-    localparam [3:0] S_IDLE = 4'd0, S_P1 = 4'd1, S_ANG = 4'd2, S_PREP0 = 4'd3, S_PREP1 = 4'd4, S_P2 = 4'd5, S_ROT = 4'd6, S_PREP2 = 4'd7, S_PREP3 = 4'd8, S_PREPX = 4'd9;
+    localparam [3:0] S_IDLE = 4'd0, S_P1 = 4'd1, S_ANG = 4'd2, S_PREP0 = 4'd3, S_PREP1 = 4'd4, S_P2 = 4'd5, S_ROT = 4'd6, S_PREP2 = 4'd7, S_PREP3 = 4'd8, S_PREPX = 4'd9, S_HISTORY = 4'd10, S_HISTORY_WAIT = 4'd11;
     reg [3:0] state;
 
     // ------------------------------------------------------------------ functions
@@ -244,6 +247,33 @@ module kbnn_chan_eq #(
     reg signed [15:0] R_im [0:3];
     reg [1:0] rot_k; reg [1:0] rot_wait;
     reg signed [17:0] h0_re, h0_im;
+    reg hist_active, hist_build;
+    wire hist_done;
+    wire [35:0] hist_data;
+    wire [CAW-1:0] hist_feature_addr = r2_u[9:0] / 3;
+    // For unsupported profiles preserve the conventional estimator exactly.
+    always @(posedge clk) begin
+        if (rst) hist_active <= 0;
+        else if (start) hist_active <= HISTORY && history_enable && band == 8'hff && !rs && sym_l != 0;
+    end
+    generate if (HISTORY) begin : hist
+        kbnn_pilot_history #(.NCOMB(NCOMB),.AW(CAW)) u_history (
+            .clk(clk),.rst(rst || table_reset),.start_symbol(start),
+            .enable(history_enable && band==8'hff && !rs),.symbol(sym_l),
+            .prior_drift(drift),.raw_we(h_we),.raw_addr(h_waddr),.raw_data({c_ls_re,c_ls_im}),
+            .pilot_update(c_v),.old_data(h_rdata),.build(hist_build),
+            .ages(cage),.rot_re({R_re[3],R_re[2],R_re[1],R_re[0]}),
+            .rot_im({R_im[3],R_im[2],R_im[1],R_im[0]}),
+            .done(hist_done),.read_addr(h_raddr),.smooth_data(hist_data),
+            .feature_addr(hist_feature_addr),.feature_data(history_features)
+        );
+    end else begin : no_hist
+        assign hist_done=1'b1;
+        assign hist_data=36'd0;
+        assign history_features=139'd0;
+    end endgenerate
+    wire [35:0] data_h = hist_active ? hist_data : h_rdata;
+
 
     // ------------------------------------------------------------------ pass 2 pipeline
     reg d_v, d_pilot, d_comb, d_clamp; reg [15:0] d_u; reg [1:0] d_u3; reg [CAW-1:0] d_m;
@@ -383,7 +413,7 @@ module kbnn_chan_eq #(
 
     always @(posedge clk) begin
         done <= 1'b0; rd_en <= 1'b0; g_load <= 1'b0; g_adv <= 1'b0; at_go <= 1'b0; sc_go <= 1'b0;
-        h_we <= 1'b0; a_v <= 1'b0; d_v <= 1'b0; nq_clr <= 1'b0;
+        h_we <= 1'b0; a_v <= 1'b0; d_v <= 1'b0; nq_clr <= 1'b0; hist_build <= 1'b0;
         if (rst) begin
             state <= S_IDLE; busy <= 1'b0; table_fill <= 3'd0; out_valid <= 1'b0; use_rot <= 1'b0; norm_busy <= 1'b0;
             drift <= 16'sd0; cpe_angle <= 16'sd0; sc_go <= 1'b0;
@@ -475,16 +505,18 @@ module kbnn_chan_eq #(
             S_ROT: begin
                 if (rot_wait == 2'd0 && rot_age_k == 2'd0) begin
                     R_re[rot_k] <= 16'sd32767; R_im[rot_k] <= 16'sd0;
-                    if (rot_k == 2'd3) begin state <= S_PREPX; h_raddr <= {CAW{1'b0}}; end
+                    if (rot_k == 2'd3) begin state <= hist_active ? S_HISTORY : S_PREPX; h_raddr <= {CAW{1'b0}}; end
                     else rot_k <= rot_k + 1'b1;
                 end else if (rot_wait == 2'd0) begin
                     sc_go <= 1'b1; sc_ang <= (rot_age_k[1] ? (drift <<< 1) : 16'sd0) + (rot_age_k[0] ? drift : 16'sd0); rot_wait <= 2'd1;
                 end else if (sc_v) begin
                     R_re[rot_k] <= rot_c; R_im[rot_k] <= rot_s;
-                    if (rot_k == 2'd3) begin state <= S_PREPX; h_raddr <= {CAW{1'b0}}; end
+                    if (rot_k == 2'd3) begin state <= hist_active ? S_HISTORY : S_PREPX; h_raddr <= {CAW{1'b0}}; end
                     else begin rot_k <= rot_k + 1'b1; rot_wait <= 2'd0; end
                 end
             end
+            S_HISTORY: begin hist_build <= 1'b1; state <= S_HISTORY_WAIT; end
+            S_HISTORY_WAIT: if (hist_done) begin h_raddr <= {CAW{1'b0}}; state <= S_PREPX; end
             S_PREPX: state <= S_PREP0;     // two-cycle table read of entry 0 (address set during S_ROT)
             S_PREP0: begin
                 // h_rdata of entry 0 becomes valid in this cycle
@@ -496,7 +528,7 @@ module kbnn_chan_eq #(
             end
             S_PREP2: state <= S_PREP3;
             S_PREP3: begin
-                if (pilot_of_m({CAW{1'b0}})) begin h0_re <= h_rdata[35:18]; h0_im <= h_rdata[17:0]; end
+                if (hist_active || pilot_of_m({CAW{1'b0}})) begin h0_re <= data_h[35:18]; h0_im <= data_h[17:0]; end
                 else begin h0_re <= rot_rnd(cmb_re); h0_im <= rot_rnd(cmb_im); end
                 state <= S_P2; u <= 16'd0; u12 <= 4'd0; u3 <= 2'd0; um <= {CAW{1'b0}}; p2_done <= 1'b0;
                 h_raddr <= (NCOMB > 1) ? {{(CAW-1){1'b0}}, 1'b1} : {CAW{1'b0}};   // table read for the first RE (um_next of um = 0)
@@ -514,7 +546,7 @@ module kbnn_chan_eq #(
                 d2_v <= d_v; d2_pilot <= d_pilot; d2_u <= d_u; d2_u3 <= d_u3; d2_m <= d_m; d2_comb <= d_comb; d2_clamp <= d_clamp;
                 // d2: table entry m+1 valid; multiplier B computes hram[m+1] * R^age (product valid in e2)
                 e_v <= d2_v; e_pilot <= d2_pilot; e_u <= d2_u; e_u3 <= d2_u3; e_m <= d2_m; e_comb <= d2_comb; e_clamp <= d2_clamp;
-                e_pnext <= pilot_of_m(d2_m + 1'b1); e_hn <= h_rdata;
+                e_pnext <= hist_active || pilot_of_m(d2_m + 1'b1); e_hn <= data_h;
                 e2_v <= e_v; e2_pilot <= e_pilot; e2_u <= e_u; e2_u3 <= e_u3;
                 e2_comb <= e_comb; e2_clamp <= e_clamp; e2_pnext <= e_pnext; e2_hn <= e_hn;
                 // e2: comb bookkeeping (ha = this comb, hb = next comb)

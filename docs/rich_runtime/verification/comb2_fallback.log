@@ -1,0 +1,7 @@
+- Verilator: cpu 0.332 s on 1 threads; alloced 249 MB
+link channel: 61376 tx samples (rms 6398) -> 63873 rx samples, SNR 22.0 dB, CFO 0.15 SC, delay 301, SCO 0.0 ppm
+equaliser constants: SIGMA2 423428 W_SCALE 40573
+- Verilator: cpu 1.228 s on 1 threads; alloced 249 MB
+noise estimate: 44 RX_NOISE updates (sim/build/tb_rx_link.out)
+link check: 40/40 payload segments received in order; missing []; 0 unmatched bytes in the RX output (3120 bytes total)
+PASS link_check

@@ -31,8 +31,8 @@ MAJOR = [
     ("eq", "Channel estimation / equaliser", "#eb6834"),
     ("llr", "LLR demapper + RX symbol buffers", "#f2a35c"),
     ("ldpc", "LDPC (encoder + decoder, CRC, framing)", "#2a78d6"),
-    ("bnn", "BNN engine + symbol-correction wrapper", "#e2b100"),
-    ("nllr", "Neural LLR (compiled thermometer BNN + int8 head ROM)", "#9c7a00"),
+    ("hist", "Pilot history + comb smoothing", "#9c7a00"),
+    ("bnn", "Neural soft demapper (runtime BNN engine)", "#e2b100"),
     ("tx", "TX framer / grid / CP insert", "#8d5a3b"),
 ]
 DETAIL = [
@@ -51,14 +51,14 @@ DETAIL = [
     ("fftbank", "FFT data banks / CP buffer", "#b89ae8"),
     ("eq", "Channel equaliser (LS, interpolation, MMSE)", "#eb6834"),
     ("eqsub", "Equaliser CORDIC / reciprocal / Gold sequence", "#f6b094"),
-    ("llr", "LLR demapper", "#c93d1f"),
+    ("llr", "Max-log LLR demapper", "#c93d1f"),
     ("rxbuf", "RX symbol buffers / FIFO to DMA", "#f7cfa5"),
     ("ldpc_dec", "LDPC decoder (layered min-sum, Z=64)", "#2a78d6"),
     ("defr", "Deframer (hard decisions, segments, CRC)", "#86b6ef"),
     ("ldpc_enc", "LDPC encoder", "#104281"),
-    ("bnn_eng", "BNN engine (256-wide XNOR/popcount, weight RAM)", "#e2b100"),
-    ("bnn_wrap", "BNN symbol-correction wrapper (features, tanh, table)", "#f5dc78"),
-    ("nllr", "Neural LLR (compiled thermometer BNN + int8 head ROM)", "#9c7a00"),
+    ("hist", "Pilot history + comb smoothing", "#9c7a00"),
+    ("bnn_eng", "Neural demapper engine (features, schedule, weight RAM)", "#e2b100"),
+    ("bnn_pop", "Neural demapper XNOR/popcount lanes (4 x 64 bit)", "#f5dc78"),
     ("tx", "TX framer + CRC", "#8d5a3b"),
     ("txgrid", "TX grid / QAM map / CP insert", "#c9957a"),
 ]
@@ -69,10 +69,12 @@ def detail_group(name):
         r = name[len(CORE):]
         if r.startswith("u_fft/"):
             return "fftbank" if ("u_bank" in r or "/u_cp/" in r) else "fft"
-        if r.startswith("u_rx/u_bnn/"):
-            return "bnn_eng" if r.startswith("u_rx/u_bnn/u_eng/") else "bnn_wrap"
+        if r.startswith("u_rx/u_rich/"):
+            return "bnn_pop" if "u_pop" in r else "bnn_eng"
         if r.startswith("u_rx/u_defr/"):
             return "ldpc_dec" if r.startswith("u_rx/u_defr/u_dec/") else "defr"
+        if r.startswith("u_rx/u_ce/hist.u_history/"):
+            return "hist"
         if r.startswith("u_rx/u_ce/"):
             return "eqsub" if re.match(r"u_rx/u_ce/u_(atan|rc|gold|sc)/", r) else "eq"
         if r.startswith("u_rx/u_sync/"):
@@ -83,8 +85,6 @@ def detail_group(name):
             return "boot"
         if r.startswith("u_rx/u_llr/"):
             return "llr"
-        if r.startswith("u_rx/u_neural_llr/"):
-            return "nllr"
         if r.startswith("u_rx/"):
             return "rxbuf"
         if r.startswith("u_tx/u_fr/u_enc/"):
@@ -118,7 +118,7 @@ def detail_group(name):
 MAJOR_OF = {"ad9361": "analog", "pack": "analog", "dma": "host", "ic": "host", "spi": "host", "regs": "regs", "agc": "regs",
             "sync": "sync", "mix": "sync", "boot": "sync", "tdd": "sync", "fft": "fft", "fftbank": "fft", "eq": "eq", "eqsub": "eq",
             "llr": "llr", "rxbuf": "llr", "ldpc_dec": "ldpc", "defr": "ldpc", "ldpc_enc": "ldpc", "bnn_eng": "bnn",
-            "bnn_wrap": "bnn", "nllr": "nllr", "tx": "tx", "txgrid": "tx"}
+            "bnn_pop": "bnn", "hist": "hist", "tx": "tx", "txgrid": "tx"}
 
 
 def major_group(name):

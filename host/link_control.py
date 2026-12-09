@@ -84,11 +84,16 @@ class SlotOwnership:
 class LinkControl:
     """Synchronous control of one radio. Keep application UDP sockets open across calls."""
 
+    rich_demod = False
+
     def __init__(self, ip):
         self.client = CtlClient(ip)
         try:
             version = self.client.reg_get('VERSION')
-            if version >> 16 not in (7, 8) or not version & 0x80:
+            self.rich_demod = version >> 16 == 9
+            if self.rich_demod and self.client.reg_get(61) != 0x52424431:
+                raise RuntimeError('unexpected rich demapper ABI')
+            if version >> 16 not in (7, 8, 9) or not version & 0x80:
                 raise RuntimeError(f'firmware {version:#010x} lacks live profile control')
         except BaseException:
             self.client.close()
@@ -105,7 +110,7 @@ class LinkControl:
             ['LINK_CTRL_STATUS','ACTIVE_PROFILE','BOOT_STATUS','BOOT_PROFILE','BNN_CTRL','BAND_CFG','SLOT_CONTROL','ACTIVE_TX_MASK','ACTIVE_RX_MASK','NODE_ADDRESS'])
         addressed = address >> 16 == 0x4d43 and bool(status & (1 << 13))
         role = ('fixed', 'nr', 'ue', 'standby')[(status >> 5) & 3]
-        return dict(role=role, multicast_capable=addressed, session_counters=bool(status & (1 << 14)),
+        result = dict(role=role, multicast_capable=addressed, session_counters=bool(status & (1 << 14)),
                     node_address=address & 255 if addressed else None,
                     last_frame_source=((address >> 8) & 255 or None) if addressed else None,
                     ue_required_band=(band & 255 or 255) if role == 'ue' else None,
@@ -116,6 +121,10 @@ class LinkControl:
                     requested_decoder=bool(ctrl & 4), applied_plane=bool(status & 256),
                     applied_decoder=bool(status & 512), matching_plane=bool(status & 2048),
                     matching_decoder=bool(status & 4096))
+        if self.rich_demod:
+            result.update(requested_history=bool(ctrl & 1),applied_history=bool(status & 256),
+                          history_active=bool(status & 2048))
+        return result
 
     def apply_profile(self, profile, timeout=5.0):
         """Submit one complete NR stream profile and wait for local commit."""
@@ -225,8 +234,12 @@ class LinkControl:
         if self.client.reg_get('BAND_CFG') & 255 != band:
             raise RuntimeError('UE band setting was superseded')
 
-    def set_neural(self, *, plane=None, decoder=None, timeout=5.0):
+    def set_neural(self, *, plane=None, decoder=None, history=None, timeout=5.0):
         """Change either local receiver stage independently and wait for FPGA application."""
+        if history is not None:
+            if not self.rich_demod or plane is not None:
+                raise ValueError('history requires a major9 receiver and a single correction control')
+            plane = history
         if plane is None and decoder is None:
             raise ValueError('specify plane or decoder')
         for value in (plane, decoder):
@@ -306,7 +319,7 @@ def main():
     ue_band = commands.add_parser('ue-band')
     ue_band.add_argument('mask', type=lambda s: int(s, 0))
     neural = commands.add_parser('neural')
-    for name in ('plane','decoder'):
+    for name in ('plane','history','decoder'):
         neural.add_argument('--'+name, choices=('on', 'off'))
     args = parser.parse_args()
     with LinkControl(args.ip) as link:
@@ -326,7 +339,7 @@ def main():
         if args.command == 'ue-band':
             link.set_ue_band(args.mask)
         if args.command == 'neural':
-            link.set_neural(**{k:getattr(args,k)=='on' for k in ('plane','decoder') if getattr(args,k) is not None})
+            link.set_neural(**{k:getattr(args,k)=='on' for k in ('plane','history','decoder') if getattr(args,k) is not None})
         print(json.dumps(link.status(), indent=2))
 
 

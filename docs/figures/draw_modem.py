@@ -95,13 +95,13 @@ def col(i, w=172, step=187, x0=45):
 def main():
     d = Diagram('Pluto OFDM modem | TX and RX engine pipeline',
                 'xc7z010 • 7.68 MSPS, N = 1024, CP 72, 624 subcarriers • NR BG2 LDPC Z = 64 • TDD • '
-                'sample clock (AD9363) and 100 MHz processing clock', 1040)
+                'sample clock (AD9363) and 100 MHz processing clock', 1056)
     W = 172
     # ---------------------------------------------------------------- host
     d.group(25, 85, 1350, 92, 'ARM / HOST  •  AXI (100 MHz)  •  libiio over USB')
     d.box(45, 115, 230, 50, 'TX DMA', 'payload bytes (4 per 32-bit word)', fill=GRAY)
     d.box(375, 115, 650, 50, 'AXI-Lite registers  •  kbnn_ctl UDP daemon',
-          'MODE, MCS, band, slot table, BNN / neural enables, images, status', fill=BLUE)
+          'MODE, MCS, band, slot table, history / neural enables, models, status', fill=BLUE)
     d.box(1125, 115, 230, 50, 'RX DMA', 'decoded CRC-checked bytes', fill=GRAY)
     # ---------------------------------------------------------------- TX
     d.group(25, 200, 1350, 140, 'TRANSMIT  •  sample clock (one I/Q per DAC request)')
@@ -140,43 +140,53 @@ def main():
         x, w = col(i); d.line((x + w, 533), (x + w + 15, 533))
     x5, _ = col(5); d.line((x5 + W / 2, 424), (x5 + W / 2, 487), both=True)
     # ---------------------------------------------------------------- RX processing domain
-    d.group(25, 612, 1350, 150, 'RECEIVE  •  processing clock (100 MHz, 14,270 clocks per OFDM symbol)')
+    d.group(25, 612, 1350, 170, 'RECEIVE  •  processing clock (100 MHz, 14,270 clocks per OFDM symbol)')
     rxb = [
-        ('Channel est. + EQ', ['LS at comb pilots, table', 'common-phase tracking', 'MMSE, |H|²/σ² weight', '19 DSP, 2 passes'], GREEN),
-        ('BNN correction', ['256-wide XNOR engine', '252→256→256→128 ×3', '8×8 ΔI/ΔQ table per group', 'optional (BNN_CTRL[0])'], RED),
-        ('Max-log LLR demap', ['QPSK / 16 / 64-QAM', 'Gray, 6 LLRs per RE', 'weighted, 8-bit output'], GREEN),
-        ('Neural LLR', ['compiled thermometer BNN', '+ int8 head in block RAM', 'one tone per clock', 'optional (BNN_CTRL[2])'], RED),
+        ('Channel estimate', ['LS at comb pilots', '208-entry raw table', 'phase, noise tracking'], GREEN),
+        ('Pilot history', ['same-comb half-delta', '[1,2,1]/4 comb filter', '1,872 clocks / symbol', 'optional (BNN_CTRL[0])'], RED),
+        ('Interp. + EQ', ['linear interpolation', 'one-tap MMSE per tone', 'reciprocal, |H|² weight'], GREEN),
+        ('Max-log LLR', ['QPSK / 16 / 64-QAM', 'conventional path', 'used when NN is off'], GREEN),
+        ('Neural demapper', ['45-bit pilot context', '8 binary + int8 head', '4 × 64-bit XNOR lanes', 'optional (BNN_CTRL[2])'], RED),
         ('Deframer', ['RE FIFO, frame sync', 'chase combining (R)', 'lane buffer, 2 blocks'], GREEN),
-        ('LDPC decoder', ['layered min-sum, Z = 64', 'P = 16 lanes', '≤ 31 iterations, early stop'], GREEN),
-        ('CRC-8 + byte FIFO', ['80-byte segments', 'idle filler dropped', 'async FIFO → DMA'], GREEN),
+        ('LDPC decoder', ['layered min-sum', 'Z = 64, P = 16 lanes', '≤ 31 iterations'], GREEN),
+        ('CRC-8 + FIFO', ['80-byte segments', 'idle filler dropped', 'async FIFO → DMA'], GREEN),
     ]
+    WB, SB = 152, 164
     for i, (t, lines, f) in enumerate(rxb):
-        x, w = col(i); d.box(x, 648, w, 104, t, *lines, fill=f, size=12)
+        d.box(45 + i * SB, 656, WB, 104, t, *lines, fill=f, size=11.5)
     for i in range(len(rxb) - 1):
-        x, w = col(i); d.line((x + w, 700), (x + w + 15, 700))
-    x6, _ = col(6); x0, _ = col(0)
-    d.line((x6 + W / 2, 579), (x6 + W / 2, 600), (x0 + W / 2, 600), (x0 + W / 2, 648))   # symbol RAM -> equaliser
-    d.line((x6 + W, 700), (1388, 700), (1388, 140), (1355, 140))                         # bytes -> RX DMA
+        if i in (2, 3, 4):
+            continue
+        d.line((45 + i * SB + WB, 708), (45 + (i + 1) * SB, 708))
+    xe, xm, xn, xd = (45 + i * SB for i in (2, 3, 4, 5))
+    d.line((xe + WB, 708), (xm, 708))                                                   # EQ -> max-log
+    d.line((xe + WB / 2, 760), (xe + WB / 2, 774), (xn + WB / 2, 774), (xn + WB / 2, 760))   # EQ -> neural (alternative)
+    d.line((xm + WB / 2, 656), (xm + WB / 2, 646), (xd - 6, 646), (xd - 6, 698), (xd, 698))  # max-log -> deframer
+    d.line((xn + WB, 718), (xd, 718))                                                   # neural -> deframer
+    x6 = 45 + 7 * SB - (W - WB)
+    x6r, _ = col(6); x0, _ = col(0)
+    d.line((x6r + W / 2, 579), (x6r + W / 2, 600), (45 + WB / 2, 600), (45 + WB / 2, 656))   # symbol RAM -> equaliser
+    d.line((x6 + W, 708), (1388, 708), (1388, 140), (1355, 140))                         # bytes -> RX DMA
     # ---------------------------------------------------------------- control
-    d.group(25, 782, 1350, 118, 'CONTROL  •  quasi-static from the AXI clock, re-registered in the sample clock')
+    d.group(25, 798, 1350, 118, 'CONTROL  •  quasi-static from the AXI clock, re-registered in the sample clock')
     ctl = [
         ('TDD slot controller', ['slot table, frame release', 'tx_run to the CP streamer', 'ENSM / TXNRX pins, RX gate'], BLUE),
         ('Bootstrap profile RX', ['sync-symbol differential', 'decode → MCS / band / role', 'UE follows the NR profile'], BLUE),
         ('Fabric AGC', ['CTRL_IN gain pulses', 'per received slot', 'level from RX_LEVEL'], BLUE),
-        ('Noise estimate', ['RX_NOISE / RX_SIG from', 'pilot residuals → host sets', 'σ² and W_SCALE (NN model)'], BLUE),
-        ('Engine images', ['.kbd weights, thresholds', 'and neural-LLR tables loaded', 'over BNN_ADDR / BNN_DATA'], BLUE),
+        ('Noise estimate', ['RX_NOISE / RX_SIG from', 'pilot residuals; host reads', 'them as pilot SNR'], BLUE),
+        ('Demapper models', ['three resident programs,', 'one per modulation, loaded', 'over BNN_ADDR / BNN_DATA'], BLUE),
     ]
     for i, (t, lines, f) in enumerate(ctl):
-        d.box(45 + i * 268, 817, 250, 70, t, *lines, fill=f, size=12)
+        d.box(45 + i * 268, 833, 250, 70, t, *lines, fill=f, size=12)
     if not d.paper:   # the paper carries this text in its caption
-        d.label(30, 930, 'Green: datapath engines     Gold: buffers     Purple: shared FFT     Red: optional neural stages (separate enables)     '
+        d.label(30, 946, 'Green: datapath engines     Gold: buffers     Purple: shared FFT     Red: optional learned-receiver stages (separate enables)     '
                 'Blue: control / host     Gray: ADI shell', size=13)
-        d.label(30, 955, 'Processing-clock budget per OFDM symbol (14,270 clocks): FFT 5,190 (×2, TX + RX)  •  equaliser about 1,300  •  '
-                'LDPC about 1,620 per full iteration  •  neural LLR 1 clock per tone', size=13)
-        d.label(30, 980, 'Firmware 0x0007ffff (pluto_tdd_frame_profile): 14,614 LUT, 4,399 / 4,400 slices, 54 BRAM tiles (40 RAMB36 + 28 RAMB18), 59 DSP48; '
-                '+0.318 ns at 100 MHz, +0.097 ns at the sample clock.', size=13)
-        d.label(30, 1005, 'Source: pluto_tdd/rtl (kbnn_tx_top, kbnn_rx_top, kbnn_fft_shared, kbnn_chan_eq, kbnn_bnn_dec, kbnn_llr_demap, '
-                'kbnn_neural_llr, kbnn_rx_deframer, kbnn_ldpc_dec, kbnn_tdd_ctl, kbnn_boot_rx, kbnn_agc).', size=13)
+        d.label(30, 971, 'Processing-clock budget per OFDM symbol (14,270 clocks): FFT 5,190 (×2, TX + RX)  •  pilot history 1,872  •  equaliser at most 3,198  •  '
+                'neural demapper 10 / 14 / 18 clocks per tone', size=13)
+        d.label(30, 996, 'Firmware 0x0009ffff (pluto_tdd_compact_history): 15,017 LUT, 4,400 / 4,400 slices, 51.5 BRAM tiles, 62 DSP48; '
+                'worst routed slack +0.204 ns setup, +0.021 ns hold.', size=13)
+        d.label(30, 1021, 'Source: rtl (kbnn_tx_top, kbnn_rx_top, kbnn_fft_shared, kbnn_chan_eq, kbnn_pilot_history, kbnn_llr_demap, '
+                'kbnn_rich_demod, kbnn_rx_deframer, kbnn_ldpc_dec, kbnn_tdd_ctl, kbnn_boot_rx, kbnn_agc).', size=13)
     d.save('modem_engine')
 
 

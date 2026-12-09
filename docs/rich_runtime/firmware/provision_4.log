@@ -1,0 +1,15 @@
+192.168.4.1: copied /home/dev/code/pluto-rich-demod/host/../fw/build/kbnn_ctl -> /tmp/kbnn_ctl
+192.168.4.1: kbnn_ctl daemon pid 479 port 7777
+192.168.4.1: kbnn_ctl daemon up (proto 1, ID 0x4b424e4e, VERSION 0x0009ffff)
+{
+  "version": "0x0009ffff",
+  "decoder_abi": "0x52424431",
+  "model_sha256": {
+    "mod0.rbd": "1754a2ee3665f06f39c2a062b5b93c9f90ebc4f8e8a400ee4a4b8a1513d41658",
+    "mod1.rbd": "0123570ffe4f3c4373c4042695e356e1271a4d0c86f84d8ebca0fe558f05ed88",
+    "mod2.rbd": "d1abcdcbd3ff683238965378f7bb2fb21ef94aeedcc151fa272d74f275897f78"
+  },
+  "decoder_words_verified": 912,
+  "ctrl": "0x00000000",
+  "status": "0x0000f000"
+}

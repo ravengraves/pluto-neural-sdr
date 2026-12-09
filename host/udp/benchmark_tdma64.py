@@ -90,8 +90,8 @@ def main():
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--frames', choices=('2/1/1', '2/2/2', '4/4/4'), default='2/1/1',
                    help='TX frames per superframe for NR, UE1 and UE2')
-    p.add_argument('--neural', choices=('off', 'on'), default='off',
-                   help='enable both resident neural receiver stages on all three radios')
+    p.add_argument('--neural', choices=('off', 'on', 'paired'), default='off',
+                   help='enable the resident receiver, or alternate matched off/on trials')
     p.add_argument('--tx-gain', type=float, default=-12)
     p.add_argument('--eblk', type=int, default=20)
     p.add_argument('--band', type=lambda v: int(v, 0), default=255)
@@ -120,15 +120,16 @@ def main():
         if any(n.client.reg_get('MODE') for n in nodes):
             raise RuntimeError('three idle radios required')
         versions = [n.client.reg_get('VERSION') for n in nodes]
-        def verify_neural(node):
+        def verify_neural(node, mode):
             state = node.status()
-            enabled = args.neural == 'on'
+            enabled = mode == 'on'
             if (state['neural_pending'] or any(state[key] != enabled for key in
                     ('requested_plane', 'requested_decoder', 'applied_plane', 'applied_decoder'))
                     or (enabled and not (state['matching_plane'] and state['matching_decoder']))):
                 raise RuntimeError(f'neural readback mismatch: {state}')
             return state
 
+        initial_mode = 'off' if args.neural == 'paired' else args.neural
         commands = {}
         procs = []
         sinks = []
@@ -145,7 +146,7 @@ def main():
             cmd = [str(HERE / 'build/kbnn_udp'), '--role', 'rover' if i else 'hub',
                    '--frame-profile', 'auto', '--ip', ips[i], '--freq', '906000000',
                    '--tx-gain', str(args.tx_gain), '--band', hex(args.band),
-                   '--plane', args.neural, '--decoder', args.neural, '--slots', str(slots),
+                   '--plane', initial_mode, '--decoder', initial_mode, '--slots', str(slots),
                    '--tx-mask', str(masks[i][0]), '--rx-mask', str(masks[i][1]),
                    '--mod', '2', '--eblk', str(args.eblk), '--iters', '6', '--repeat', '1',
                    '--listen', f'127.0.0.1:{PORTS[i]}', '--forward', f'127.0.0.1:{PORTS[i]+1}']
@@ -167,29 +168,43 @@ def main():
                         mask = node.ownership()
                         if (mask.tx, mask.rx) != masks[i]:
                             raise RuntimeError(f'wrong slot masks for {ips[i]}')
-                    counters = ('RX_OK', 'RX_BAD', 'RX_IDLE', 'RX_OVERRUNS')
-                    states = [verify_neural(node) for node in nodes]
-                    before = [node.client.reg_get_many(counters) for node in nodes]
-                    row = trial(src, sinks, args.loads[k], args.payload, args.seconds,
-                                args.seed + run * len(args.loads) + k)
-                    if any(proc.poll() is not None for proc in procs):
-                        raise RuntimeError('bridge exited during trial')
-                    for i, label in enumerate(('nr', 'ue1', 'ue2')):
-                        after = nodes[i].client.reg_get_many(counters)
-                        for name, a, b in zip(counters, before[i], after):
-                            row[label + '_' + name.lower()] = (b - a) & 0xffffffff
-                        verify_neural(nodes[i])
-                        row[label + '_plane'] = int(states[i]['applied_plane'])
-                        row[label + '_decoder'] = int(states[i]['applied_decoder'])
-                    row['frames'] = args.frames
-                    row['neural'] = args.neural
-                    row['run'] = run + 1
-                    if writer is None:
-                        writer = csv.DictWriter(f, fieldnames=row)
-                        writer.writeheader()
-                    writer.writerow(row)
-                    f.flush()
-                    print(run + 1, args.loads[k], round(row['aggregate_mbps'], 3), flush=True)
+                    counters = ('RX_OK', 'RX_BAD', 'RX_IDLE', 'RX_OVERRUNS', 'TX_UNDERRUNS', 'BNN_STATUS')
+                    modes = ('off', 'on') if args.neural == 'paired' else (args.neural,)
+                    if args.neural == 'paired' and (run + k) % 2:
+                        modes = modes[::-1]
+                    for mode in modes:
+                        if args.neural == 'paired':
+                            for node in nodes:
+                                node.set_neural(plane=mode == 'on', decoder=mode == 'on', timeout=10)
+                            time.sleep(.5)
+                        states = [verify_neural(node, mode) for node in nodes]
+                        before = [node.client.reg_get_many(counters) for node in nodes]
+                        row = trial(src, sinks, args.loads[k], args.payload, args.seconds,
+                                    args.seed + run * len(args.loads) + k)
+                        if any(proc.poll() is not None for proc in procs):
+                            raise RuntimeError('bridge exited during trial')
+                        for i, label in enumerate(('nr', 'ue1', 'ue2')):
+                            after = nodes[i].client.reg_get_many(counters)
+                            for name, a, b in zip(counters, before[i], after):
+                                if name == 'BNN_STATUS':
+                                    row[label + '_bnn_status'] = f'{b:#010x}'
+                                    if versions[i] >> 16 == 9 and b & 2:
+                                        raise RuntimeError(f'compact decoder FIFO overflow at {ips[i]}')
+                                else:
+                                    row[label + '_' + name.lower()] = (b - a) & 0xffffffff
+                            verify_neural(nodes[i], mode)
+                            row[label + '_plane'] = int(states[i]['applied_plane'])
+                            row[label + '_decoder'] = int(states[i]['applied_decoder'])
+                        row['frames'] = args.frames
+                        row['neural'] = mode
+                        row['run'] = run + 1
+                        if writer is None:
+                            writer = csv.DictWriter(f, fieldnames=row)
+                            writer.writeheader()
+                        writer.writerow(row)
+                        f.flush()
+                        print(run + 1, mode, args.loads[k], round(row['aggregate_mbps'], 3), flush=True)
+
 
 
 if __name__ == '__main__':

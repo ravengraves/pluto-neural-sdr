@@ -70,7 +70,7 @@
 //   pilot |H|^2 = RX_SIG * 2048 / 104 - sigma2, SNR = |H|^2 / sigma2 (host/pluto_modem_test.py calibrate_sigma2, --auto-sigma2)
 `timescale 1ns/1ps
 module kbnn_modem_top #(
-    parameter [31:0] VERSION = 32'h0008_FEFF,     // full builds read VERSION | 0x100 (MODEM_FULL flag); 0x0080 atomic profile and frame-boundary NN toggles, 0x0040 OTA bootstrap, 0x0020 resident per-modulation decoders, 0x0010 compiled neural demapper, 0x0001 phase-scrambled repetition, 0x0002 median CFO / applied-CFO readback, 0x0004 bounded tracking updates, 0x0008 DMA underflow-aware payload;
+    parameter [31:0] VERSION = 32'h0009_FEFF,     // full builds read VERSION | 0x100 (MODEM_FULL flag); 0x0080 atomic profile and frame-boundary NN toggles, 0x0040 OTA bootstrap, 0x0020 resident per-modulation decoders, 0x0010 compiled neural demapper, 0x0001 phase-scrambled repetition, 0x0002 median CFO / applied-CFO readback, 0x0004 bounded tracking updates, 0x0008 DMA underflow-aware payload;
                                                   // minor bits = features: 0x0200 burst tracking,
                                                   // 0x0400 repetition, 0x0800 per-slot RX scaling (SLOT_RX), 0x1000 TX chain off when idle,
                                                   // 0x2000 fixed paths (sync TS, comb4 / comb2, tracking, ENSM mode 1; docs/TDD.md section 11),
@@ -691,7 +691,7 @@ module kbnn_modem_top #(
         rd_regs[60*32 +: 32] = {16'h4d43, frame_source, wr_regs[60*32 +: 8]};
         // Positive capability: HC, Q2.13 output shift 4, input shifts
         // 2/1 (m1/m0), with m2 shift 0 implicit. Reserved on major7.
-        rd_regs[61*32 +: 32] = MODEM_FULL ? 32'h4843_0421 : 32'd0;
+        rd_regs[61*32 +: 32] = MODEM_FULL ? 32'h5242_4431 : 32'd0;
         rd_regs[56*32 +: 32] = ul_off;                                  // TDD_ULOFF (sample domain)
     end
 endmodule

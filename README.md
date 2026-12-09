@@ -1,47 +1,29 @@
 # Pluto TDD neural modem
 
-A complete FPGA-based radio link for exploring learned receivers on real
-hardware. This project combines an OFDM modem and LDPC error correction with
-two optional binary neural network (BNN) receiver stages on the ADALM-Pluto
-Rev.C software-defined radio. It includes firmware, RTL, host tools, training
-code and measured over-the-air results.
+A bidirectional UDP radio link for experimenting with learned receivers on
+ADALM-Pluto Rev.C hardware. The modem runs in the Zynq FPGA and supports QPSK,
+16-QAM and 64-QAM at 7.68 MS/s, with OFDM, LDPC coding and time-division
+duplexing. Multiple radios can share a channel using disjoint transmit slots.
 
-The research question is whether a small neural receiver can correct distorted
-symbols and improve decoding while running in real time on the radio. The two
-stages can be enabled independently:
+**Current release:** [compact-history firmware](firmware/pluto_tdd_compact_history.frm)
+(VERSION `0x0009ffff`, RBD1 ABI). It replaces the old additive I/Q correction
+plane and compiled LLR tables with a causal pilot-history equalizer and a
+programmable four-lane neural soft demapper. The three modulation programs
+can be loaded and verified in FPGA RAM without rebuilding the image.
 
-- **Symbol correction:** a BNN predicts I/Q corrections for equalized symbols.
-- **Soft demapping:** a learned lookup table adjusts the reliability information
-  passed to the LDPC decoder.
+The receiver can run in three modes: conventional equalization and max-log
+demapping, pilot-history equalization with max-log demapping, or pilot-history
+equalization with neural demapping. The learned path requires full band
+(`0xff`) and comb4 pilots (`RS=0`); other profiles use the conventional path.
 
-The modem supports QPSK, 16-QAM and 64-QAM at 7.68 MSPS, with time-division
-duplexing (TDD) and automatic frame-profile discovery. Several radios can share
-one channel by time-division multiple access (TDMA): one radio announces the
-number and duration of slots over the air, and each radio transmits only in the
-slots its own transmit mask selects. A three-radio TDMA link has been measured on the
-bench. Models are loaded into FPGA RAM at run time, without rebuilding the FPGA
-image.
+**Start here:** [Getting started](#getting-started) · [Current design and
+validation](docs/rich_runtime/README.md) · [Models and loader](nn/models/compact_history/README.md)
+· [Results](#results)
 
-The current full hardclip multicast firmware is
-`firmware/pluto_tdd_hardclip_multicast.frm` (VERSION `0x0008ffff`,
-read-only PLANE_ACTIVATION `0x48430421`, LINK_CTRL_STATUS bit14 session counters). It replaces the correction
-activation's tanh ROM with signed8 saturation and fixed shifts while
-retaining aligned addressed multicast. The matching default model
-bundle is `nn/models/hardclip_multicast`. The old major7 tanh
-firmware/model remains available for explicit historical replay and
-rollback, but cannot be interchanged with the hardclip bundle.
-[Hardclip ABI, qualified firmware, and resource report](docs/hardclip_firmware/README.md).
-[Three-radio setup and receive masks](docs/MULTICAST.md).
-
-In the historical tanh-model 2 m benchtop link at 906 MHz, switching both neural stages on lowered
-block error rate (BLER) for QPSK and 16-QAM and raised it for 64-QAM. Binned by
-measured pilot SNR, both stages changed pooled 16-QAM BLER from **3.28% to
-0.53%** at 11.0–11.5 dB. These are results for one pair of radios under
-particular conditions, not a general performance guarantee; the
-[Results](#results) section gives the full measurements.
-
-**Start here:** [Architecture](#architecture) · [Results](#results) ·
-[Getting started](#getting-started) · [Usage](#usage)
+The prior major-8 hardclip release is tagged `pre-compact-history`. Its
+[qualification](docs/hardclip_firmware/README.md) and older benchmark results
+are retained for comparison and rollback. The major-7/8 model formats are
+not interchangeable with current RBD1 programs.
 
 ## Contents
 
@@ -78,55 +60,81 @@ See also:
 
 ![Floorplan colored by major functional block](docs/figures/pluto_floorplan_print_modules.png)
 
-Routed placement of the frame-profile firmware on the XC7Z010 by major
-functional block. Each slice, block RAM and DSP site is colored by the block
-owning most of its placed cells. Legend counts are placed leaf cells, and
-dashed boxes are clock regions.
+Routed placement of the compact-history firmware
+(`firmware/pluto_tdd_compact_history.frm`, VERSION `0x0009ffff`) on the XC7Z010
+by major functional block. Each slice, block RAM and DSP site is colored by the
+block owning most of its placed cells. Legend counts are placed leaf cells, and
+dashed boxes are clock regions. The pilot-history stage and the neural soft
+demapper are the two gold blocks.
 
-Historical frame-profile post-route utilization, covering the whole design
-including the Analog Devices (ADI) shell. Slices, not LUTs, are the binding
-resource: one slice on the die was free. The current aligned hardclip full design uses 4,390 slices, 14,708 LUTs, 16,527 registers, 53.5 BRAM tiles and 59 DSPs. Routed WNS +0.275 ns, WHS +0.014 ns; zero failing endpoints. The receiver audit also corrected profile-flush counter resets and retained each decoder block’s own energy flag until CRC comparison. [Matched tanh comparison](docs/hardclip_firmware/README.md#full-fpga-timing-and-resources).
+Post-route utilization of that image, covering the whole design including the
+Analog Devices (ADI) shell. Slices, not LUTs, are the binding resource: every
+slice on the die holds at least one cell. Within the design, the pilot-history
+stage uses 1,122 LUTs, 765 registers, 4.5 BRAM tiles and 4 DSPs, and the neural
+demapper engine uses 1,244 LUTs, 515 registers, 6.5 BRAM tiles and no DSP.
 
 See also: [Detail floorplan and per-block cell counts](docs/FLOORPLAN.md)
 
 | Resource | Used | Available | Used % |
 |---|---:|---:|---:|
-| Slices | 4,399 | 4,400 | 99.98 |
-| Slice LUTs | 14,614 | 17,600 | 83.0 |
-| Registers | 16,496 | 35,200 | 46.9 |
-| Block RAM tiles (36 Kb) | 54 | 60 | 90.0 |
-| DSP48E1 | 59 | 80 | 73.8 |
-| Setup / hold slack, 100 MHz | +0.318 / +0.014 ns | | |
-| Setup / hold slack, sample clock | +0.097 / +0.028 ns | | |
+| Slices | 4,400 | 4,400 | 100 |
+| Slice LUTs | 15,017 | 17,600 | 85.3 |
+| Registers | 15,655 | 35,200 | 44.5 |
+| Block RAM tiles (36 Kb) | 51.5 | 60 | 85.8 |
+| DSP48E1 | 62 | 80 | 77.5 |
+| Worst setup / hold slack | +0.204 / +0.021 ns | | |
 
-The figures come from the Vivado 2025.2 post-route reports of this image: [utilization](docs/vivado_reports/utilization.rpt), [timing](docs/vivado_reports/timing.rpt), [per-module utilization](docs/vivado_reports/util_hier.rpt).
+The figures come from the Vivado 2025.2 post-route reports of this image: [utilization](docs/rich_runtime/firmware/compact_utilization_routed.rpt), [timing](docs/rich_runtime/firmware/system_top_timing_summary_routed.rpt), [per-module utilization](docs/rich_runtime/firmware/compact_hierarchy_routed.rpt). Reports for the earlier major-7 and major-8 images remain in [docs/vivado_reports](docs/vivado_reports/) and [docs/hardclip_firmware](docs/hardclip_firmware/README.md).
 
 ## Neural receiver models
 
-Both models are small enough to be described in full here.
+**Pilot-history stage.** Before equalization, each of the 208 comb-pilot
+channel estimates is averaged with its previous observation (rotated by the
+measured phase drift) and smoothed with a `[1,2,1]/4` filter across neighboring
+pilots. The stage uses only past and current symbols, and it records the
+per-pilot change, age and filter residual for the demapper.
 
-**Symbol-correction plane.** A Keras binary network (63 receiver features →
-thermometer input → two 256-wide XNOR layers → one 128-wide head per
-modulation) predicts a ΔI/ΔQ correction for each cell of an 8×8 grid over the
-equalized constellation. The exporter folds normalization and activation into
-per-neuron thresholds and an int16 affine finalizer followed by the hardclip signed8 correction activation (output re-expanded to signed16 Q2.13). The result is a 33 KB
-image for the FPGA engine, 28× smaller than the float32 parameters.
+**Neural soft demapper.** One small binary network per modulation, run once
+for the I axis and once for the Q axis of every equalized sample. A 48-bit
+thermometer code of the axis magnitude goes straight to the output layer.
+Fifteen features of the sample and its local pilot history are encoded as 45
+context bits and read by eight binary neurons. A signed 8-bit output layer,
+selected by Gray-bit pair and reliability bin, maps the 56-bit activation to
+6-bit soft values for the LDPC decoder. The FPGA evaluates the model at run
+time on four 64-bit XNOR/popcount lanes (10, 14 or 18 clocks per subcarrier for
+QPSK, 16-QAM, 64-QAM); the loaded programs are 501, 813 and 1,125 bytes.
+[Runtime design and verification](docs/rich_runtime/README.md) ·
+[Model format and loader](nn/models/compact_history/README.md)
 
-![Keras layers and folded engine image](docs/figures/model_fold.png)
+![Pilot-history soft demapper model and runtime engine](docs/figures/soft_demapper.png)
 
-**Neural soft demapper.** A thermometer BNN over the LLR magnitude, with an
-int8 head per Gray-bit pair and reliability bin. Its input domain has only
-1,024 values, so the host evaluates the whole program once and the FPGA stores
-the result as one 1,024-row lookup table per modulation, with 6 bits per
-Gray-bit pair (6,144, 12,288 and 18,432 bits; 36,864 bits in total). The tables
-are read at one tone per clock with no arithmetic.
-
-![Soft demapper program and compiled table](docs/figures/soft_demapper.png)
+The earlier symbol-correction plane and compiled lookup-table demapper belong
+to the major-7 and major-8 images; their models and figure
+(`docs/figures/model_fold.png`) remain in the repository.
 
 Model files are under `nn/models/`. Training and export are described in
 [Usage](#usage).
 
 ### Training and validation
+
+![Training and validation of the compact pilot-history soft demapper](docs/figures/compact_history_training_validation.png)
+
+Compact pilot-history soft demapper (the models in
+`nn/models/compact_history`). Top: decoded block error rate on fixed probes of
+48 blocks per capture (2,304 blocks) from the training and validation splits at
+the three recorded checkpoints; the circled checkpoint is the one kept (step 512
+for QPSK and 16-QAM, step 128 for 64-QAM). Bottom: block error rate on the full
+validation split at each of the eight transmit-gain levels, in a bit-exact
+replay of the recorded captures. Over the full validation split, failed blocks
+went from 2,398 (conventional) to 671 (pilot history, max-log) to 228 (pilot
+history, neural demapper) of 8,448 for QPSK, 5,877 to 2,087 to 1,623 of 17,664
+for 16-QAM, and 6,906 to 3,477 to 2,960 of 26,112 for 64-QAM. A learned
+per-axis table without the pilot-context neurons gives 231, 1,639 and 2,950, so
+the context neurons themselves change the count by less than 1%.
+[Plot data](docs/training/compact_history_validation.json) ·
+[Plot script](docs/training/plot_compact_history.py)
+
+The plots below are from the earlier plane-based receivers.
 
 ![Training and validation loss of the symbol-correction plane](docs/figures/plane_training_validation.png)
 
@@ -151,6 +159,14 @@ model) for 16-QAM. Data: `docs/training/soft_demapper_selection.json`.
 
 ## Results
 
+The current compact-history release was commissioned bidirectionally on two
+radios across all three modulations. These strong-link checks verify model
+residency and operation, not a statistical BLER improvement. See the
+[commissioning results](docs/rich_runtime/README.md#physical-commissioning).
+Unless marked compact-history, the BLER and training results below are
+historical major-7/8 results.
+
+
 Results are reported as aggregate throughput and as block error rate (BLER),
 the fraction of received blocks that fail to decode. In receiver-mode names and
 commands, "decoder" refers to the neural soft demapper and "plane" to the
@@ -158,7 +174,7 @@ symbol-correction plane.
 
 ### Equal-airtime hard-clip multicast waterfall
 
-The default firmware was tested in both directions at 906 MHz on the 2 m bench. Five repetitions covered nine transmit gains per modulation and all four combinations of plane and soft-demapper enables. Each radio sent 200 randomized UDP packets per two-second window. Enabling both stages lowered mean 16-QAM BLER from **0.59% to 0.29% downlink** and **3.87% to 2.62% uplink**. Uplink 64-QAM worsened from **35.46% to 36.54%**. The paired 95% intervals included zero for QPSK in both directions and for downlink 64-QAM.
+The historical major-8 hardclip firmware was tested in both directions at 906 MHz on the 2 m bench. Five repetitions covered nine transmit gains per modulation and all four combinations of plane and soft-demapper enables. Each radio sent 200 randomized UDP packets per two-second window. Enabling both stages lowered mean 16-QAM BLER from **0.59% to 0.29% downlink** and **3.87% to 2.62% uplink**. Uplink 64-QAM worsened from **35.46% to 36.54%**. The paired 95% intervals included zero for QPSK in both directions and for downlink 64-QAM.
 
 ![Hard-clip BLER versus transmit gain in both directions](docs/neural_llr/multicast_duplex/hardclip/duplex_tx_gain.svg)
 
@@ -178,6 +194,15 @@ highest run reached 10.78 Mbit/s. The aggregate counts the shared downlink once
 and includes both uplinks. Mean per-path UDP loss reached 82.2% under
 saturation. With equal 2/2/2 frame allocations and both neural stages enabled,
 the three radios delivered **10.14 ± 1.24 Mbit/s aggregate** over five runs.
+
+On the compact-history image (major 9) with the same 2/2/2 allocation, five
+paired 15-second runs averaged **10.84 ± 0.27 Mbit/s aggregate with the neural
+demapper on** and 10.83 ± 0.34 Mbit/s with it off (64-QAM, 768 coded bits per
+block, six LDPC iterations, 1,200-byte datagrams, 9 Mbit/s offered per sender).
+The paired difference is +0.015 Mbit/s with a standard deviation of 0.51, so
+this shows the neural demapper sustains the full 64-QAM rate, not a throughput
+gain. [Per-run results](docs/rich_runtime/throughput/results.csv) ·
+[Setup](docs/rich_runtime/throughput/setup.json)
 
 See also:
 [Per-link throughput, loss and reproduction command](docs/neural_llr/frame_profile/README.md#three-radio-64-qam-throughput) ·
@@ -279,7 +304,7 @@ See also: [Held-out results by capture](docs/waterfall_heldout_bler.csv)
 
 ### Release verification
 
-The current frame-profile firmware has SHA-256
+The historical major-7 frame-profile firmware has SHA-256
 `3baa292cb4c1228225b38ab2640e1c03276d37fef47f90af518e650a8df1107e`. Across
 both clocks, the worst routed setup and hold slack were +0.097 ns and
 +0.014 ns.
@@ -311,15 +336,38 @@ Training and simulation checks:
 
 ## Getting started
 
-1. Install the radio tools (requires Linux, Python 3.10+ and libiio 0.x):
-   `python3 -m venv .venv && .venv/bin/pip install -r requirements-radio.txt`
-2. Build the host bridge: `sh host/udp/build.sh`
-3. Check the packaged firmware: `(cd firmware && sha256sum -c SHA256SUMS)`
-4. Flash each radio (stop its bridge first):
-   `.venv/bin/python host/pluto_flash.py firmware/pluto_tdd_hardclip_multicast.frm --ip <radio-ip>`
-5. Build the register service (`sh fw/ctl/build.sh`) and provision matching models on each idle radio after every reboot:
-   `.venv/bin/python host/provision_neural.py --ip <radio-ip>`
-6. Start a UE: `.venv/bin/python host/udp/start_ue.py --ip <ue-ip> --tx-mask 0x6 --plane on --decoder on`
+1. On Linux with Python 3.10+, libiio 0.x development headers, a C compiler
+   and Zig 0.13, run:
+   ```sh
+   python3 -m venv .venv
+   .venv/bin/pip install -r requirements-radio.txt
+   sh host/udp/build.sh
+   sh fw/ctl/build.sh
+   (cd firmware && sha256sum -c SHA256SUMS)
+   ```
+2. Stop the bridge on each radio, then flash and provision both radios using
+   their distinct USB Ethernet addresses as `NR_IP` and `UE_IP`:
+   ```sh
+   for ip in "$NR_IP" "$UE_IP"; do
+     .venv/bin/python host/pluto_flash.py firmware/pluto_tdd_compact_history.frm --ip "$ip"
+     .venv/bin/python host/pluto_ctl.py bootstrap --ip "$ip"
+     .venv/bin/python host/provision_neural.py --ip "$ip" --decoder on
+   done
+   ```
+   Provisioning loads and verifies all three RBD1 programs. Re-run bootstrap
+   and provisioning after each reboot.
+3. On a suitable bench link, start these in separate shells (906 MHz,
+   16-QAM, full band, comb4, one downlink and two UE uplink slots):
+   ```sh
+   .venv/bin/python host/udp/start_ue.py --ip "$UE_IP" --band 0xff \
+       --tx-mask 0x6 --rx-mask 1 --tx-gain -12 --history on --decoder on
+   ```
+   ```sh
+   host/udp/build/kbnn_udp --role hub --frame-profile auto --ip "$NR_IP" \
+       --listen 127.0.0.1:5000 --forward 127.0.0.1:5001 \
+       --freq 906000000 --tx-gain -12 --slots 3 --mod 1 --eblk 20 --iters 6 \
+       --repeat 1 --band 0xff --rs 0 --history on --decoder on
+   ```
 
 Training requires a CUDA-capable Python environment with
 `requirements-training.txt`. RTL simulation requires Verilator 5, Icarus
@@ -340,17 +388,17 @@ dataset directory, outside the checkout.
 | Build register service | `sh fw/ctl/build.sh` | Requires Zig 0.13 on PATH, or set `ZIG` to the executable. Produces a static ARM binary in `fw/build/` |
 | Check packaged firmware | `(cd firmware && sha256sum -c SHA256SUMS)` | Complete Rev.C image plus stock FIT and lean device tree |
 | Rebuild firmware | `./scripts/build_firmware.sh` | Source the Vivado 2025.2 environment first. Requires GNU Make, Python 3, Zynq-7000 part support and the C locale. Writes `build/pluto.frm`, its checksum and the routed timing report |
-| Verify upload into radio RAM | `.venv/bin/python host/pluto_flash.py firmware/pluto_tdd_hardclip_multicast.frm --ip "$RX_IP" --stage-only` | Checks the transfer and deletes the temporary upload |
-| Flash one radio | `.venv/bin/python host/pluto_flash.py firmware/pluto_tdd_hardclip_multicast.frm --ip "$RX_IP"` | Stop its bridge first. Uses SSH, verifies the uploaded image, flashes and reboots. Substitute `build/pluto.frm` to deploy a rebuild |
-| Bootstrap both radios | `for ip in "$TX_IP" "$RX_IP"; do .venv/bin/python host/pluto_ctl.py bootstrap --ip "$ip" --images; done` | Starts the volatile register service; no model writes |
-| Provision matching hardclip models | `.venv/bin/python host/provision_neural.py --ip "$RX_IP"` | Full plane and resident soft table verification; both enables off unless explicitly requested |
-| Check activation and corrected I/Q | `make -C sim plane_activation plane_wrapper PY="$(pwd)/.venv/bin/python"` | Exhaustive integer and full correction-wrapper parity |
+| Verify upload into radio RAM | `.venv/bin/python host/pluto_flash.py firmware/pluto_tdd_compact_history.frm --ip "$RX_IP" --stage-only` | Checks the transfer and deletes the temporary upload |
+| Flash one radio | `.venv/bin/python host/pluto_flash.py firmware/pluto_tdd_compact_history.frm --ip "$RX_IP"` | Stop its bridge first. Uses SSH, verifies the uploaded image, flashes and reboots. Substitute `build/pluto.frm` to deploy a rebuild |
+| Bootstrap both radios | `for ip in "$TX_IP" "$RX_IP"; do .venv/bin/python host/pluto_ctl.py bootstrap --ip "$ip"; done` | Starts the volatile register service; no model writes |
+| Provision compact-history models | `.venv/bin/python host/provision_neural.py --ip "$RX_IP" --decoder on` | Loads and verifies all three RBD1 programs; enables neural demapping with pilot-history correction |
+| Test compact model exports | `python3 -m pytest -q tests/test_rich_bytecode.py` | Verifies the frozen program format and integer parity |
 | Run minimal RTL link | `make -C sim link PY="$(pwd)/.venv/bin/python"` | Verilator 5, C++ compiler, GNU Make, NumPy. Compares recovered payload bytes |
 | Update a running NR radio or toggle a single neural stage | [Live AXI control commands and Python API](docs/LIVE_CONTROL.md) | Profile changes commit at a frame boundary. Each radio has independent stage enables |
-| Start an automatic UE | `.venv/bin/python host/udp/start_ue.py --ip "$RX_IP" --tx-mask 0x6 --plane on --decoder on` | The UE learns modulation, LDPC rate matching, iterations, repetitions, band, pilots and slot timing from NR slot 0 |
+| Start an automatic UE | `.venv/bin/python host/udp/start_ue.py --ip "$RX_IP" --band 0xff --tx-mask 0x6 --history on --decoder on` | The UE learns modulation, LDPC rate matching, iterations, repetitions, pilots and slot timing from NR slot 0; acquisition tuning, payload band and ownership masks remain local |
 | Verify over-the-air profile inheritance | `make -C sim bootstrap_header tdd_profile PY=python3` | Tests damaged headers and decodes both peers' payloads with mismatched UE register defaults |
-| Run neural RTL link | `make -C sim neural MOD=2 PY="$(pwd)/.venv/bin/python"` | Uses the selected plane and the matching soft demapper. MOD 0/1/2 selects QPSK/16-QAM/64-QAM |
-| Check every decoder RAM input | `make -C sim decoder PY=python3` | NumPy, h5py, Verilator 5; verifies neural, bypass and modulation-mismatch paths |
+| Run neural RTL link | `make -C sim neural MOD=2 PY="$(pwd)/.venv/bin/python"` | Uses the compact pilot-history receiver and the matching RBD1 program. MOD 0/1/2 selects QPSK/16-QAM/64-QAM |
+| Check legacy decoder RAM inputs | `make -C sim decoder PY=python3` | NumPy, h5py, Verilator 5; verifies neural, bypass and modulation-mismatch paths |
 | Record a randomized four-mode training database | `PLUTO_CTL=udp .venv/bin/python host/record_training_database.py --a-ip "$TX_IP" --b-ip "$RX_IP" --data "$DATA"` | Two idle, bootstrapped radios. Alternates TX direction. Writes raw IQ, payload seeds, correction readbacks and a SHA-256 manifest. Use `--plan-only` to preview or `--max-captures N` for a resumable batch |
 | Record a labelled campaign | `PLUTO_CTL=udp .venv/bin/python host/record_bler_campaign.py --a-ip "$TX_IP" --b-ip "$RX_IP" --powers=-24,-28,-32 --sessions 2 --data "$DATA"` | Alternates TX/RX. Each gain and modulation gets distinct train, validation and test seeds. Raw IQ and manifest stay in the chosen directory |
 | Prepare codewords | `python nn/prepare_bler_data.py --data "$DATA" --cfo-smoothing --warmup-frames 32 --allow-unlabelled` | Run in the training environment. Verifies raw SHA-256, reconstructs labelled frames, stores caches and quality rejections |
@@ -358,6 +406,10 @@ dataset directory, outside the checkout.
 | Measure five-run BLER table | `.venv/bin/python host/udp/benchmark_bler_grid.py --sender "$TX_IP" --receiver "$RX_IP" --out "$TRIAL"` | Requires two idle, bootstrapped radios on matching hardclip firmware, the UDP bridge built and a fresh output directory; select explicit legacy models on old major7 firmware for historical runs. Writes raw trials, `all_gains.csv` and `results.csv`. Use `--summarize-only` with the saved directory to regenerate the CSVs offline |
 | Benchmark on air | `.venv/bin/python host/udp/benchmark_neural_llr.py --sender "$TX_IP" --receiver "$RX_IP" --plane "$MODEL/joint_plane.kbd" --model "$MODEL/mod0.json" --mix-enables --gains -32 -31 -30 --cycles 5 --out "$TRIAL"` | Both radios idle, bridge built, MODEL a model directory, TRIAL a new output directory. Saves phase counts in JSON |
 | Measure three-radio 64-QAM throughput | `.venv/bin/python host/udp/benchmark_tdma64.py --nr "$NR_IP" --ue1 "$UE1_IP" --ue2 "$UE2_IP" --eblk 12 --payload 512 --loads 1.5 9 --seconds 15 --out "$TRIAL"` | Three idle radios, bridge built, fresh trial directory. Saves per-path goodput, UDP loss and FPGA counters |
+
+The legacy capture, training and four-mode benchmarks in the table reproduce
+major-7/8 experiments; use the matching firmware and model bundles. For current
+compact-history bench scripts and data, see the [runtime report](docs/rich_runtime/README.md).
 
 Capture uses the FPGA-fabric automatic gain control (AGC) by default. Pass `--fixed-rx-gain 48` for a fixed 48 dB analog receiver gain in both directions.
 
@@ -373,7 +425,7 @@ campaigns can train on their own labelled recordings alone. The same code, data
 and seed reproduce that historical model. The default trainer now chooses the exact activation from the hardclip KBD header; pass the explicit recorded legacy bundle for archival replay. Raw radio data and generated caches are
 external inputs.
 
-### Training capture and pilot features
+### Historical training capture and pilot features
 
 The database recorder uses the measured TX gains in [results.csv](docs/results.csv)
 for each modulation. Its default plan spans two directions, three modulations,
@@ -406,7 +458,7 @@ See also:
 [Soft decoder inputs](nn/coded_inputs.py) ·
 [Compiled soft decoder](nn/neural_llr.py)
 
-### Load the selected pair
+### Load the historical major-8 pair
 
 With the receiving modem idle, provision matching version8 hardclip models:
 
@@ -462,7 +514,8 @@ cmp /tmp/revc_lean.dtb firmware/base/revc_lean.dtb
 python3 docs/figures/draw_modem.py           # modem_engine.png (Pycairo)
 python3 docs/figures/draw_model.py           # model_fold.png
 python3 docs/figures/draw_soft_demapper.py   # soft_demapper.png
-python3 docs/training/plot_plane_history.py  # plane_training_validation.png (matplotlib)
+python3 docs/training/plot_compact_history.py  # compact_history_training_validation.png (matplotlib)
+python3 docs/training/plot_plane_history.py  # plane_training_validation.png
 python3 docs/training/plot_soft_demapper_selection.py    # soft_demapper_training_validation.png
 ```
 

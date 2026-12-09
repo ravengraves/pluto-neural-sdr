@@ -1,0 +1,120 @@
+SYNC pulse at input sample 3627: sync_delay 1174 -> start sample 2453, cfo_inc 0
+SYNC_EV accept at input sample 3629: start sample 2455
+SYM_START issued at input sample 3823 (delayed stream), cfo_hold 630322
+CE_START #1 sym 0 (ready 1, fs 0) at pclk-time 715635000
+CE_START #2 sym 1 (ready 2, fs 1) at pclk-time 858335000
+CE_START #3 sym 2 (ready 3, fs 1) at pclk-time 1001035000
+CE_START #4 sym 3 (ready 4, fs 1) at pclk-time 1143735000
+RX_NOISE 211003 RX_SIG 30071554 sym 3
+CE_START #5 sym 4 (ready 5, fs 1) at pclk-time 1286435000
+RX_NOISE 216732 RX_SIG 30070843 sym 4
+CE_START #6 sym 5 (ready 6, fs 1) at pclk-time 1429135000
+RX_NOISE 207692 RX_SIG 29763182 sym 5
+CE_START #7 sym 6 (ready 7, fs 1) at pclk-time 1571835000
+RX_NOISE 216424 RX_SIG 30315067 sym 6
+CE_START #8 sym 7 (ready 8, fs 1) at pclk-time 1714535000
+RX_NOISE 182069 RX_SIG 29886395 sym 7
+CE_START #9 sym 8 (ready 9, fs 1) at pclk-time 1857235000
+RX_NOISE 238080 RX_SIG 30364449 sym 8
+CE_START #10 sym 9 (ready 10, fs 1) at pclk-time 1999935000
+RX_NOISE 201286 RX_SIG 30200699 sym 9
+CE_START #11 sym 10 (ready 11, fs 1) at pclk-time 2142625000
+RX_NOISE 256289 RX_SIG 30237217 sym 10
+CE_START #12 sym 11 (ready 12, fs 1) at pclk-time 2285325000
+RX_NOISE 227889 RX_SIG 30092433 sym 11
+CE_START #13 sym 12 (ready 13, fs 1) at pclk-time 2428025000
+RX_NOISE 224814 RX_SIG 30362635 sym 12
+SYNC pulse at input sample 18996: sync_delay 1174 -> start sample 17822, cfo_inc 630322
+SYNC_EV confirm at input sample 18998: start sample 17824
+FRAME_DONE at sample 19172
+CE_START #14 sym 13 (ready 14, fs 1) at pclk-time 2570725000
+RX_NOISE 228365 RX_SIG 29974213 sym 13
+CE_START #15 sym 0 (ready 15, fs 1) at pclk-time 2713425000
+CE_START #16 sym 1 (ready 16, fs 2) at pclk-time 2856125000
+CE_START #17 sym 2 (ready 17, fs 2) at pclk-time 2998825000
+CE_START #18 sym 3 (ready 18, fs 2) at pclk-time 3141525000
+RX_NOISE 219500 RX_SIG 29940399 sym 3
+CE_START #19 sym 4 (ready 19, fs 2) at pclk-time 3284225000
+RX_NOISE 180958 RX_SIG 30138613 sym 4
+CE_START #20 sym 5 (ready 20, fs 2) at pclk-time 3426925000
+RX_NOISE 168724 RX_SIG 30311271 sym 5
+CE_START #21 sym 6 (ready 21, fs 2) at pclk-time 3569625000
+RX_NOISE 189275 RX_SIG 29729100 sym 6
+CE_START #22 sym 7 (ready 22, fs 2) at pclk-time 3712325000
+RX_NOISE 178447 RX_SIG 29939927 sym 7
+CE_START #23 sym 8 (ready 23, fs 2) at pclk-time 3855025000
+RX_NOISE 220993 RX_SIG 29728947 sym 8
+CE_START #24 sym 9 (ready 24, fs 2) at pclk-time 3997715000
+RX_NOISE 204711 RX_SIG 29699508 sym 9
+CE_START #25 sym 10 (ready 25, fs 2) at pclk-time 4140415000
+RX_NOISE 203418 RX_SIG 30032317 sym 10
+CE_START #26 sym 11 (ready 26, fs 2) at pclk-time 4283115000
+RX_NOISE 211184 RX_SIG 29659528 sym 11
+CE_START #27 sym 12 (ready 27, fs 2) at pclk-time 4425815000
+RX_NOISE 239189 RX_SIG 30224625 sym 12
+SYNC pulse at input sample 34327: sync_delay 1174 -> start sample 33153, cfo_inc 625840
+SYNC_EV confirm at input sample 34329: start sample 33155
+FRAME_DONE at sample 34516
+CE_START #28 sym 13 (ready 28, fs 2) at pclk-time 4568515000
+RX_NOISE 206994 RX_SIG 29731897 sym 13
+CE_START #29 sym 0 (ready 29, fs 2) at pclk-time 4711215000
+CE_START #30 sym 1 (ready 30, fs 3) at pclk-time 4853915000
+CE_START #31 sym 2 (ready 31, fs 3) at pclk-time 4996615000
+CE_START #32 sym 3 (ready 32, fs 3) at pclk-time 5139315000
+RX_NOISE 203493 RX_SIG 29880473 sym 3
+CE_START #33 sym 4 (ready 33, fs 3) at pclk-time 5282015000
+RX_NOISE 241325 RX_SIG 30288964 sym 4
+CE_START #34 sym 5 (ready 34, fs 3) at pclk-time 5424715000
+RX_NOISE 195500 RX_SIG 29894821 sym 5
+CE_START #35 sym 6 (ready 35, fs 3) at pclk-time 5567415000
+RX_NOISE 222457 RX_SIG 30080234 sym 6
+CE_START #36 sym 7 (ready 36, fs 3) at pclk-time 5710105000
+RX_NOISE 206754 RX_SIG 29729756 sym 7
+CE_START #37 sym 8 (ready 37, fs 3) at pclk-time 5852805000
+RX_NOISE 238631 RX_SIG 30024118 sym 8
+CE_START #38 sym 9 (ready 38, fs 3) at pclk-time 5995505000
+RX_NOISE 217262 RX_SIG 29895286 sym 9
+CE_START #39 sym 10 (ready 39, fs 3) at pclk-time 6138205000
+RX_NOISE 237812 RX_SIG 29941161 sym 10
+CE_START #40 sym 11 (ready 40, fs 3) at pclk-time 6280905000
+RX_NOISE 229268 RX_SIG 30108047 sym 11
+CE_START #41 sym 12 (ready 41, fs 3) at pclk-time 6423605000
+RX_NOISE 231885 RX_SIG 30023232 sym 12
+SYNC pulse at input sample 49674: sync_delay 1174 -> start sample 48500, cfo_inc 630892
+SYNC_EV confirm at input sample 49676: start sample 48502
+FRAME_DONE at sample 49860
+CE_START #42 sym 13 (ready 42, fs 3) at pclk-time 6566305000
+RX_NOISE 206324 RX_SIG 29956352 sym 13
+CE_START #43 sym 0 (ready 43, fs 3) at pclk-time 6709005000
+CE_START #44 sym 1 (ready 44, fs 4) at pclk-time 6851705000
+CE_START #45 sym 2 (ready 45, fs 4) at pclk-time 6994405000
+CE_START #46 sym 3 (ready 46, fs 4) at pclk-time 7137105000
+RX_NOISE 211892 RX_SIG 30119879 sym 3
+CE_START #47 sym 4 (ready 47, fs 4) at pclk-time 7279805000
+RX_NOISE 217507 RX_SIG 30244565 sym 4
+CE_START #48 sym 5 (ready 48, fs 4) at pclk-time 7422505000
+RX_NOISE 186105 RX_SIG 30178340 sym 5
+CE_START #49 sym 6 (ready 49, fs 4) at pclk-time 7565195000
+RX_NOISE 228682 RX_SIG 30300987 sym 6
+CE_START #50 sym 7 (ready 50, fs 4) at pclk-time 7707895000
+RX_NOISE 191665 RX_SIG 30014781 sym 7
+CE_START #51 sym 8 (ready 51, fs 4) at pclk-time 7850595000
+RX_NOISE 194632 RX_SIG 30164882 sym 8
+CE_START #52 sym 9 (ready 52, fs 4) at pclk-time 7993295000
+RX_NOISE 201331 RX_SIG 30127346 sym 9
+CE_START #53 sym 10 (ready 53, fs 4) at pclk-time 8135995000
+RX_NOISE 210325 RX_SIG 30328496 sym 10
+CE_START #54 sym 11 (ready 54, fs 4) at pclk-time 8278695000
+RX_NOISE 220719 RX_SIG 30296228 sym 11
+CE_START #55 sym 12 (ready 55, fs 4) at pclk-time 8421395000
+RX_NOISE 221284 RX_SIG 30288582 sym 12
+FRAME_DONE at sample 65204
+CE_START #56 sym 13 (ready 56, fs 4) at pclk-time 8564095000
+RX_NOISE 2776670 RX_SIG 31384546 sym 13
+CE_START #57 sym 0 (ready 57, fs 4) at pclk-time 8706795000
+RBD1 accepted 0 tones, emitted 0
+DONE tb_rx_link: frames_synced 1 blocks_ok 40 bad 0 idle 0 words 780 cfo_inc 630566 cpe -472 fifo_ovf 0 rx_overruns 0 bnn_status 00009000 sync_stat 00000003
+- sim/tb/tb_rx_link.v:121: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01
+- Verilator: $finish at 9ms; walltime 1.232 s; speed 7.587 ms/s
+- Verilator: cpu 1.228 s on 1 threads; alloced 249 MB

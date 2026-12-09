@@ -32,9 +32,9 @@ MODEM_FULL_SOURCES = [
     "rtl/ldpc/kbnn_ldpc_enc.v", "rtl/ldpc/kbnn_ldpc_dec.v",
     "rtl/modem/kbnn_tx_framer.v", "rtl/ofdm/kbnn_gold_ff.vh", "rtl/ofdm/kbnn_gold_seq.v", "rtl/ofdm/kbnn_re_mask.v", "rtl/mod/kbnn_qam_map.v", "rtl/modem/kbnn_tx_grid.v",
     "rtl/fft/kbnn_fft_mem.v", "rtl/fft/kbnn_fft_shared.v", "rtl/ofdm/kbnn_cp_insert.v", "rtl/modem/kbnn_tx_top.v",
-    "rtl/ofdm/kbnn_cp_remove.v", "rtl/ofdm/kbnn_chan_eq.v", "rtl/sync/kbnn_cordic_atan.v", "rtl/sync/kbnn_nco_mixer.v",
-    "rtl/sync/kbnn_sincos.v", "rtl/sync/kbnn_sc_sync.v", "rtl/mod/kbnn_llr_demap.v", "rtl/mod/kbnn_neural_llr.v", "rtl/modem/kbnn_rx_deframer.v",
-    "rtl/xnor/kbnn_popcnt_pipe.v", "rtl/xnor/kbnn_dense_dot.v", "rtl/xnor/kbnn_thermo_enc.v", "rtl/xnor/kbnn_bnn_dense.v", "rtl/xnor/kbnn_plane_activation.v", "rtl/xnor/kbnn_bnn_dec.v",
+    "rtl/ofdm/kbnn_cp_remove.v", "rtl/ofdm/kbnn_chan_eq.v", "rtl/ofdm/kbnn_pilot_history.v", "rtl/sync/kbnn_cordic_atan.v", "rtl/sync/kbnn_nco_mixer.v",
+    "rtl/sync/kbnn_sincos.v", "rtl/sync/kbnn_sc_sync.v", "rtl/mod/kbnn_llr_demap.v", "rtl/modem/kbnn_rx_deframer.v",
+    "rtl/xnor/kbnn_popcnt_pipe.v", "rtl/xnor/kbnn_rich_demod.v", "rtl/xnor/kbnn_rich_features.vh", "rtl/xnor/kbnn_rich_header.vh",
     "rtl/modem/kbnn_rx_top.v", "rtl/modem/kbnn_modem_core.v", "rtl/modem/kbnn_tdd_ctl.v",
 ]
 
@@ -174,7 +174,7 @@ def main() -> None:
     end = bd.index("ad_connect  axi_ad9361/l_clk axi_ad9361_adc_dma/fifo_wr_clk")
     adds = "".join(f"add_files -norecurse {os.path.join(PLUTO, s)}\n" for s in sources)
     # include directory for `include "kbnn_gold_ff.vh" and the RTL-module parameters of the full modem
-    adds += f"set_property include_dirs {os.path.join(PLUTO, 'rtl', 'ofdm')} [current_fileset]\n"
+    adds += f"set_property include_dirs [list {os.path.join(PLUTO, 'rtl', 'ofdm')} {os.path.join(PLUTO, 'rtl', 'xnor')}] [current_fileset]\n"
     full_params = ""
     if args.full:
         rtl = os.path.join(PLUTO, "rtl")

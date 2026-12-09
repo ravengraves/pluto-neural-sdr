@@ -31,7 +31,7 @@ struct node {
     struct kbnn_address address;
     int tagged_rx, align_cells;
     unsigned slots,txmask,rxmask,mod,repeat,tx_batch,rx_batch,kernel_buffers;
-    int decoder_on,plane_on;
+    int decoder_on,plane_on,history_option;
     int profile_request,frame_profile,follow_profile,live_profile;
     uint32_t learned_profile;
     int txmask_set,rxmask_set,rx_bandwidth_set,nn_experimental;
@@ -260,8 +260,9 @@ static void *receive(void *unused) {
 
 static void setup_radio(void) {
     uint32_t version=rd(1);
-    if (rd(0)!=0x4b424e4e || ((version>>16)!=7 && (version>>16)!=8) || (version&0xe401)!=0xe401 ||
-        ((version>>16)==8 && rd(61)!=0x48430421u))
+    bool rich_demod=(version>>16)==9;
+    if (rd(0)!=0x4b424e4e || ((version>>16)!=7 && (version>>16)!=8 && !rich_demod) || (version&0xe401)!=0xe401 ||
+        ((version>>16)==8 && rd(61)!=0x48430421u) || (rich_demod && rd(61)!=0x52424431u))
         fatal("requires current TDD firmware with phase-scrambled repetition and AGC");
     if (n.profile_request==1 && !(version&0x40)) fatal("automatic frame profiles require feature 0x0040");
     n.live_profile=(version&0x80)!=0;
@@ -298,14 +299,15 @@ static void setup_radio(void) {
             fatal("load and verify a matching decoder model before enabling it");
     }
     uint32_t plane_mod=(ctrl>>8)&15;
-    if(n.plane_on && (!(ctrl&1u) || (plane_mod!=15 && (n.follow_profile || plane_mod!=n.mod))))
+    if(n.history_option && !rich_demod) fatal("--history requires RBD1 firmware");
+    if(!rich_demod && n.plane_on && (!(ctrl&1u) || (plane_mod!=15 && (n.follow_profile || plane_mod!=n.mod))))
         fatal("swap a matching plane image before enabling it");
     n.configured=1; wr(MODE,0); wr(AGC_CFG,0);
     if (address_reg>>16==0x4d43) {
         wr(NODE_ADDRESS,(n.align_cells ? 0x100u : 0u) | n.address.source);
         if ((rd(NODE_ADDRESS)&255)!=n.address.source) fatal("node address readback mismatch");
     }
-    wr(BNN_CTRL,(ctrl&~7u) | (n.plane_on?(ctrl&3u):0u) | (n.decoder_on?4u:0u));
+    wr(BNN_CTRL,(ctrl&~7u) | (n.plane_on?(rich_demod?1u:(ctrl&3u)):0u) | (n.decoder_on?4u:0u));
     n.phy_ctx=context(n.uri); n.phy=device(n.phy_ctx,"ad9361-phy");
     spi_wr(0xfb,spi_rd(0xfb)&~1u);
     char value[100];
@@ -405,8 +407,8 @@ static void setup_radio(void) {
     if (pthread_create(&n.rx_thread,NULL,receive,NULL)) fatal("RX thread");
     n.rx_started=1;
     if (n.follow_profile)
-        fprintf(stderr,"READY role=%s ip=%s uri=%s LO=%.3fMHz RXbw=%.3fMHz txmask=0x%08x rxmask=0x%08x plane=%d decoder=%d\n",
-                n.role,n.ip,n.uri,n.frequency/1e6,n.rx_bandwidth/1e6,n.txmask,n.rxmask,n.plane_on,n.decoder_on);
+        fprintf(stderr,"READY role=%s ip=%s uri=%s LO=%.3fMHz RXbw=%.3fMHz txmask=0x%08x rxmask=0x%08x %s=%d decoder=%d\n",
+                n.role,n.ip,n.uri,n.frequency/1e6,n.rx_bandwidth/1e6,n.txmask,n.rxmask,rich_demod?"history":"plane",n.plane_on,n.decoder_on);
     else fprintf(stderr,"READY role=%s ip=%s uri=%s LO=%.3fMHz band=0x%02x mod=%u e%u R%u iters%u TX=%.2fdB listen=%s forward=%s AGCseed=%u RXbw=%.3fMHz RXseed=%.1fdB AGCramp=%u GS=%u\n",
         n.role,n.ip,n.uri,n.frequency/1e6,n.band,n.mod,n.eblk,n.repeat,n.iters,n.tx_gain,n.listen,n.forward?n.forward:"last UDP sender",seed,n.rx_bandwidth/1e6,n.rx_gain,ramp,n.guard);
     fprintf(stderr,"FRAME_PROFILE %s\n",n.follow_profile?"awaiting NR header":n.frame_profile?"NR advertises":"fixed");
@@ -525,7 +527,7 @@ int main(int argc,char **argv) {
     kbnn_wire_init(&n.wire,delivered,NULL);
     for (int i=1;i<argc;i++) {
         if (!strcmp(argv[i],"--help")) {
-            printf("Usage: %s --role hub|rover --ip PLUTO_IP [--uri IIO_URI] [--listen IP:PORT] [--forward IP:PORT] [--frame-profile auto|fixed] [--freq HZ] [--tx-gain DB] [--rx-gain DB|auto] [--rx-bandwidth HZ] [--guard SYMBOLS] [--ta SAMPLES] [--seconds N] [--tx-batch-cells N] [--rx-batch-cells N] [--kernel-buffers N] [--slots N] [--tx-mask MASK] [--rx-mask MASK] [--mod 0|1|2] [--eblk N] [--iters N] [--repeat 1|2|4] [--band MASK] [--rs 0|1] [--decoder on|off] [--plane on|off] [--node-address 1..255] [--tx-group 0..255] [--join-group 0..255] [--rx-format raw|tagged] [--nn-model JSON] [--nn-mode off|shadow|on] [--nn-profile strict|experimental]\nDefaults: 1.17MHz band0x18,7.68MSps,QPSK e50,R4,TX0dB,RXseed=maximum available (73dB at906MHz),RXbw2MHz,LO906MHz,UDP127.0.0.1:5000. RX gain seeds fabric AGC; it remains adaptive. Without --forward reply to last local sender.\n",argv[0]); return 0;
+            printf("Usage: %s --role hub|rover --ip PLUTO_IP [--uri IIO_URI] [--listen IP:PORT] [--forward IP:PORT] [--frame-profile auto|fixed] [--freq HZ] [--tx-gain DB] [--rx-gain DB|auto] [--rx-bandwidth HZ] [--guard SYMBOLS] [--ta SAMPLES] [--seconds N] [--tx-batch-cells N] [--rx-batch-cells N] [--kernel-buffers N] [--slots N] [--tx-mask MASK] [--rx-mask MASK] [--mod 0|1|2] [--eblk N] [--iters N] [--repeat 1|2|4] [--band MASK] [--rs 0|1] [--decoder on|off] [--history on|off] [--plane on|off] [--node-address 1..255] [--tx-group 0..255] [--join-group 0..255] [--rx-format raw|tagged] [--nn-model JSON] [--nn-mode off|shadow|on] [--nn-profile strict|experimental]\nDefaults: 1.17MHz band0x18,7.68MSps,QPSK e50,R4,TX0dB,RXseed=maximum available (73dB at906MHz),RXbw2MHz,LO906MHz,UDP127.0.0.1:5000. RX gain seeds fabric AGC; it remains adaptive. Without --forward reply to last local sender.\n",argv[0]); return 0;
         }
         if (i+1>=argc) fatal("missing option value");
         const char *key=argv[i],*v=argv[++i];
@@ -566,10 +568,10 @@ int main(int argc,char **argv) {
             else if(!strcmp(key,"--rx-batch-cells"))n.rx_batch=(unsigned)x;
             else n.kernel_buffers=(unsigned)x;
         }
-        else if (!strcmp(key,"--decoder") || !strcmp(key,"--plane")) {
+        else if (!strcmp(key,"--decoder") || !strcmp(key,"--plane") || !strcmp(key,"--history")) {
             if(strcmp(v,"on") && strcmp(v,"off"))fatal("expected on or off");
             if(!strcmp(key,"--decoder"))n.decoder_on=!strcmp(v,"on");
-            else n.plane_on=!strcmp(v,"on");
+            else { n.plane_on=!strcmp(v,"on"); n.history_option=!strcmp(key,"--history"); }
         }
         else if (!strcmp(key,"--nn-model")) n.nn_path=v;
         else if (!strcmp(key,"--nn-mode")) n.nn_mode=v;

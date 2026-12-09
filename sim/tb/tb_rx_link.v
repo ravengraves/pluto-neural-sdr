@@ -55,6 +55,13 @@ module tb_rx_link;
         $fwrite(fl, "L %0d %0d %0d %0d %0d %0d\n", $signed(dut.llr6[5:0]), $signed(dut.llr6[11:6]), $signed(dut.llr6[17:12]),
                 $signed(dut.llr6[23:18]), $signed(dut.llr6[29:24]), $signed(dut.llr6[35:30]));
     end
+`ifdef TB_RICH_DEMOD
+    integer rich_inputs=0,rich_outputs=0;
+    always @(posedge pclk) begin
+        if (dut.u_rich.accept) rich_inputs=rich_inputs+1;
+        if (dut.rich_v) rich_outputs=rich_outputs+1;
+    end
+`endif
     reg rd_pending = 0;
     integer sample_cnt = 0, n_ready = 0, n_start = 0, n_fs = 0, n_done = 0;
     always @(posedge pclk) begin
@@ -81,30 +88,18 @@ module tb_rx_link;
             force dut.u_defr.rr=REP_PHASE[1:0];
             @(negedge pclk); release dut.u_defr.rr;
         end
-`ifdef TB_NEURAL_LLR
+`ifdef TB_RICH_DEMOD
         begin : load_decoder
-            reg [17:0] rows [0:1023]; integer k;
-            $readmemh("sim/vectors/neural_llr.hex", rows);
-            for (k=0; k<1024; k=k+1) begin
-                @(negedge pclk); bnn_we=1; bnn_addr=16'h7000+MOD*1024+k; bnn_wdata=rows[k];
+            localparam WORDS=176+128*MOD;
+            reg [31:0] program_words [0:WORDS-1];
+            integer k;
+            $readmemh("sim/vectors/rich.hex", program_words);
+            for (k=0; k<WORDS; k=k+1) begin
+                @(negedge pclk); bnn_we=1; bnn_addr=16'ha000+MOD*1024+k; bnn_wdata=program_words[k];
             end
-            @(negedge pclk); bnn_addr=16'h6400; bnn_wdata=MOD;
+            @(negedge pclk); bnn_addr=16'hac00; bnn_wdata=MOD;
             @(negedge pclk); bnn_we=0; bnn_ctrl=4;
-            if (bnn_status[15:12] != (8 | (1 << MOD))) $fatal(1,"resident decoder image incomplete");
-        end
-`endif
-`ifdef TB_BNN
-        begin : load_bnn       // engine image through the host bus ports (sim/vectors/bnn_eng.hex: "addr data" per line)
-            integer fe, n, nw; reg [15:0] ea; reg [31:0] ed;
-            fe = $fopen("sim/vectors/bnn_eng.hex", "r"); nw = 0;
-            if (fe == 0) begin $display("FAIL tb_rx_link: cannot open sim/vectors/bnn_eng.hex"); $finish; end
-            while (!$feof(fe)) begin
-                n = $fscanf(fe, "%h %h\n", ea, ed);
-                if (n == 2) begin @(negedge pclk); bnn_we = 1; bnn_addr = ea; bnn_wdata = ed; @(negedge pclk); bnn_we = 0; nw = nw + 1; end
-            end
-            $fclose(fe);
-            @(negedge pclk); bnn_ctrl = bnn_ctrl | 32'h0F01;        // enable, multi-head image (feature spec v4)
-            $display("BNN image loaded (%0d engine writes), BNN_CTRL 0x%08x", nw, bnn_ctrl);
+            if (bnn_status[15:12] != (8 | (1 << MOD))) $fatal(1,"resident RBD1 image incomplete");
         end
 `endif
         for (i = 0; i < RXLEN; i = i + 1) begin
@@ -114,6 +109,13 @@ module tb_rx_link;
         @(negedge clk); in_valid = 0;
         repeat (60000) @(posedge pclk);     // let the last decodes finish
         $fclose(fd); $fclose(fl);
+`ifdef TB_RICH_DEMOD
+        if (BAND==8'hff && !RS && rich_inputs==0) $fatal(1,"rich engine was bypassed");
+        if ((BAND!=8'hff || RS) && rich_inputs!=0) $fatal(1,"unsupported rich profile accepted");
+        if (rich_inputs!=rich_outputs || dut.rich_overflow || fifo_ovf || rx_overruns)
+            $fatal(1,"rich stream overrun/count mismatch: accepted %d emitted %d",rich_inputs,rich_outputs);
+        $display("RBD1 accepted %0d tones, emitted %0d",rich_inputs,rich_outputs);
+`endif
         $display("DONE tb_rx_link: frames_synced %0d blocks_ok %0d bad %0d idle %0d words %0d cfo_inc %0d cpe %0d fifo_ovf %b rx_overruns %0d bnn_status %08x sync_stat %08x",
                  frames_synced, blocks_ok, blocks_bad, blocks_idle, nwords, cfo_inc, cpe, fifo_ovf, rx_overruns, bnn_status, sync_stat);
         $finish;

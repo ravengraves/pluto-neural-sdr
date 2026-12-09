@@ -461,14 +461,32 @@ module kbnn_rx_top #(
     wire signed [17:0] ce_hre, ce_him;
     reg [7:0] pending_sym; reg pending;
     localparam integer CAW = $clog2((USED + 2) / 3);
-    wire [CAW-1:0] tb_addr; wire [35:0] tb_data; wire signed [15:0] ce_drift; wire ce_filled, bnn_hold, bnn_active;
-    kbnn_chan_eq #(.LOGN(LOGN), .USED(USED)) u_ce (
+    wire signed [15:0] ce_drift;
+    wire [138:0] ce_history;
+    wire rich_drained, rich_overflow;
+    wire [2:0] rich_resident;
+    wire [1:0] nn_request = {bnn_ctrl[2],bnn_ctrl[0]};
+    reg [1:0] frame_nn;
+    // The previous frame must finish before a new profile or enable can be applied.
+    always @(posedge pclk) begin
+        if (prst || (!use_boot && rich_drained) || (boot_good && rich_drained)) frame_nn<=nn_request;
+    end
+    wire [1:0] nn_applied = frame_nn;
+    wire nn_pending = nn_applied != nn_request;
+    wire rich_profile = frame_band==8'hff && !frame_rs;
+    wire rich_ready = mod_p!=3 && rich_resident[mod_p];
+    wire rich_enable = nn_applied[1] && rich_profile && rich_ready;
+    // Bit zero is now history-only (the obsolete additive plane is removed).
+    // Runtime soft demapping always uses the history-corrected input it was trained on.
+    wire history_enable = rich_profile && (nn_applied[0] || rich_enable);
+    kbnn_chan_eq #(.LOGN(LOGN), .USED(USED), .HISTORY(1)) u_ce (
         .clk(pclk), .rst(prst), .rd_en(ce_rd_en), .rd_k(ce_rd_k), .rd_data(ce_rd_data), .start(ce_start),
         .sym_l(cur_sym[3:0]), .band(frame_band), .rs(frame_rs), .slot(8'd0), .sigma2(sigma2), .w_scale(w_scale), .table_reset(1'b0), .busy(ce_busy), .done(ce_done),
         .out_valid(ce_v), .out_u(ce_u), .out_is_pilot(ce_pilot), .out_re(ce_re), .out_im(ce_im), .out_w(ce_w),
         .out_h_re(ce_hre), .out_h_im(ce_him), .cpe_angle(cpe_angle),
-        .ext_raddr(tb_addr), .ext_rdata(tb_data), .drift_o(ce_drift), .table_filled(ce_filled),
-        .noise_acc(noise_acc), .sig_acc(sig_acc), .noise_valid());
+        .ext_raddr({CAW{1'b0}}), .ext_rdata(), .drift_o(ce_drift), .table_filled(),
+        .noise_acc(noise_acc), .sig_acc(sig_acc), .noise_valid(),
+        .history_enable(history_enable), .history_features(ce_history));
     reg boot_fs;
     always @(posedge pclk) boot_fs <= boot_good && boot_sequence_ok && (boot_local_ue || boot_profile==expected_profile);
     reg fs_p;   // frame sync pulse for the deframer (processing domain) when symbol 0 arrives
@@ -477,7 +495,7 @@ module kbnn_rx_top #(
         if (prst) begin rbuf <= 1'b0; pending <= 1'b0; cur_sym <= 0; sr_filled <= 2'b00; end
         else begin
             if (sym_ready) begin pending <= 1'b1; pending_sym <= wsym_idx[rbuf]; sr_filled[~rbuf] <= 1'b1; end
-            if (pending && !ce_busy && !ce_start && !bnn_hold) begin
+            if (pending && !ce_busy && !ce_start && (pending_sym!=0 || rich_drained)) begin
                 pending <= 1'b0; cur_sym <= pending_sym; ce_start <= 1'b1;
                 // sync symbol: frame sync for the deframer; equalised only as the sync TS (no outputs, it fills the table)
                 if (pending_sym == 8'd0) fs_p <= 1'b1;
@@ -485,79 +503,70 @@ module kbnn_rx_top #(
             if (ce_done) begin rbuf <= ~rbuf; sr_filled[rbuf] <= 1'b0; end
         end
     end
-    // BNN symbol correction: when active, the equaliser output is delayed one symbol, corrected and replayed
-    // (pilots dropped, frame sync re-ordered with it); otherwise the stream below is the equaliser's (bit-exact old path)
-    wire bnn_v, bnn_fs; wire [15:0] bnn_u, bnn_w; wire signed [15:0] bnn_re_o, bnn_im_o; wire [7:0] bnn_sym;
-    // the sync TS (no data REs) is not passed to the BNN wrapper
-    wire ce_nodata = (cur_sym == 8'd0);
-    wire decoder_bus = bnn_addr[15:10] == 6'h18 || bnn_addr == 16'h6400 || bnn_addr[15:12] == 4'h7;
-    wire [31:0] plane_rdata, plane_status;
-    wire plane_rvalid, decoder_rvalid;
-    wire [17:0] decoder_rdata;
-    wire [3:0] decoder_status;
-    wire plane_drained;
-    wire [1:0] nn_request = {bnn_ctrl[2],bnn_ctrl[0]};
-    reg [1:0] frame_nn;
-    // A validated sync symbol separates old and new payload. Drain the
-    // previous symbol's correction queue before changing either data path.
+    // The stream captures per-tone metadata before selecting a demapper;
+    // previous-tone weight includes pilots, as in the frozen feature reference.
+    reg dm_v, dm_mode;
+    reg [1:0] dm_mod;
+    reg [15:0] dm_u, dm_w, prev_w;
+    reg signed [15:0] dm_re,dm_im,dm_drift;
+    reg signed [16:0] dm_dw;
+    reg [3:0] dm_sym;
+    reg [138:0] dm_hist;
     always @(posedge pclk) begin
-        if (prst || !use_boot || (boot_good && plane_drained)) frame_nn<=nn_request;
+        if (prst) begin dm_v<=0; prev_w<=0; end
+        else begin
+            dm_v<=ce_v && !ce_pilot;
+            if (ce_v) begin
+                dm_mode<=rich_enable; dm_mod<=mod_p;
+                dm_u<=ce_u; dm_sym<=cur_sym[3:0]; dm_w<=ce_w;
+                dm_re<=ce_re; dm_im<=ce_im; dm_drift<=ce_drift;
+                dm_hist<=ce_history;
+                dm_dw<=ce_u==0 ? 17'sd0 : $signed({1'b0,ce_w})-$signed({1'b0,prev_w});
+                prev_w<=ce_w;
+            end
+        end
     end
-    wire [1:0] nn_applied = (use_boot && !prst) ? frame_nn : nn_request;
-    wire nn_pending = nn_applied != nn_request;
-    wire [31:0] plane_ctrl = {bnn_ctrl[31:1],nn_applied[0]};
-    wire [3:0] valid_mods = {1'b0,decoder_status[2:0]};
-    wire decoder_match = decoder_status[3] ? valid_mods[mod_p] :
-                         decoder_status[0] && mod_p == decoder_status[2:1];
-    assign neural_status = {nn_applied[1] && decoder_match,bnn_active,nn_pending,nn_applied};
-    assign bnn_rvalid = plane_rvalid || decoder_rvalid;
-    assign bnn_rdata = decoder_rvalid ? {14'd0,decoder_rdata} : plane_rdata;
-    assign bnn_status = plane_status | {16'd0,decoder_status,11'd0,nn_pending};
-    kbnn_bnn_dec #(.USED(USED), .TANH_FILE(TANH_FILE)) u_bnn (
-        .clk(pclk), .rst(prst || (use_boot && boot_changed)), .eng_rst(eng_rst), .ctrl(plane_ctrl), .cur_mod(mod_p), .rs(frame_rs), .active(bnn_active),
-        .h_we(bnn_we && !decoder_bus), .h_re(bnn_re && !decoder_bus), .h_addr(bnn_addr), .h_wdata(bnn_wdata), .h_rdata(plane_rdata), .h_rvalid(plane_rvalid),
-        .ce_start(ce_start && !ce_nodata), .ce_sym(cur_sym), .ce_done(ce_done && !ce_nodata), .ce_v(ce_v), .ce_pilot(ce_pilot), .ce_re(ce_re), .ce_im(ce_im), .ce_w(ce_w),
-        .ce_h_re(ce_hre), .ce_h_im(ce_him), .noise_acc(noise_acc), .sig_acc(sig_acc),
-        .fs_in(use_boot ? boot_fs : fs_p), .tb_addr(tb_addr), .tb_data(tb_data), .drift(ce_drift), .table_filled(ce_filled), .hold(bnn_hold),
-        .out_v(bnn_v), .out_u(bnn_u), .out_re(bnn_re_o), .out_im(bnn_im_o), .out_w(bnn_w), .out_sym(bnn_sym), .fs_out(bnn_fs),
-        .drained(plane_drained), .status(plane_status));
-    wire               dm_v  = bnn_active ? bnn_v : (ce_v & ~ce_pilot);
-    wire [15:0]        dm_u  = bnn_active ? bnn_u : ce_u;
-    wire signed [15:0] dm_re = bnn_active ? bnn_re_o : ce_re;
-    wire signed [15:0] dm_im = bnn_active ? bnn_im_o : ce_im;
-    wire [15:0]        dm_w  = bnn_active ? bnn_w : ce_w;
-    wire [3:0]         dm_sym = bnn_active ? bnn_sym[3:0] : cur_sym[3:0];
-    wire               dm_fs = bnn_active ? bnn_fs : (use_boot ? boot_fs : fs_p);
-    // LLR demapping of data REs
-    wire lv; wire [1:0] lmod; wire signed [6*8-1:0] llr8;
-    kbnn_llr_demap #(.LLR_W(8), .LLR_SHIFT(12)) u_llr (.clk(pclk), .in_valid(dm_v), .mod(mod_p), .in_re(dm_re), .in_im(dm_im), .w(dm_w),
-                                                        .out_valid(lv), .out_mod(lmod), .llr(llr8));
-    // Delay the per-tone reliability bin alongside the seven demapper stages.
-    reg [13:0] weight_bins;
-    wire [1:0] next_bin = dm_w >= 256 ? 2'd3 : dm_w >= 64 ? 2'd2 :
-                          dm_w >= 16 ? 2'd1 : 2'd0;
-    always @(posedge pclk) weight_bins <= {weight_bins[11:0], next_bin};
-    wire [35:0] llr6;
-    kbnn_neural_llr u_neural_llr (
-        .clk(pclk), .eng_rst(eng_rst), .enable(nn_applied[1]),
-        .mod_code(lmod), .weight_bin(weight_bins[13:12]), .baseline(llr8),
-        .bus_we(bnn_we), .bus_re(bnn_re), .bus_addr(bnn_addr), .bus_data(bnn_wdata),
-        .readback(decoder_rdata), .read_valid(decoder_rvalid), .status(decoder_status), .llr(llr6));
-    // deframer
+    wire mok_ce;
+    kbnn_re_mask #(.UW(LOGN)) u_rxmask (.sym_l(dm_sym),.u(dm_u[LOGN-1:0]),
+        .mask(re_mask),.band(frame_band),.mask_ok(mok_ce));
+    wire rich_v, rich_mask; wire [35:0] rich_llr;
+    kbnn_rich_demod u_rich(
+        .clk(pclk),.rst(prst || (use_boot && boot_changed)),.eng_rst(eng_rst),
+        .enable(nn_applied[1]),.mod_code(dm_mod),
+        .in_valid(dm_v && dm_mode && (!use_boot || boot_usable)),.in_mask(mok_ce),
+        .eq_re(dm_re),.eq_im(dm_im),.weight(dm_w),
+        .delta_re(dm_hist[138:120]),.delta_im(dm_hist[119:101]),
+        .neighbor_delta_re(dm_hist[100:82]),.neighbor_delta_im(dm_hist[81:63]),
+        .spatial_re(dm_hist[62:44]),.spatial_im(dm_hist[43:25]),
+        .rho_re(dm_hist[24:14]),.rho_im(dm_hist[13:3]),
+        .age(dm_hist[2:1]),.history_valid(dm_hist[0]),.drift(dm_drift),
+        .left_weight_delta(dm_dw),.out_valid(rich_v),.out_mask(rich_mask),.llr(rich_llr),
+        .drained(rich_drained),.overflow(rich_overflow),.resident(rich_resident),
+        .bus_we(bnn_we),.bus_re(bnn_re),.bus_addr(bnn_addr),.bus_data(bnn_wdata),
+        .read_valid(bnn_rvalid),.readback(bnn_rdata));
+    assign neural_status = {rich_enable,history_enable,nn_pending,nn_applied};
+    assign bnn_status = {16'd0,1'b1,rich_resident,10'd0,rich_overflow,nn_pending};
+    // Conventional max-log bypass remains available on every profile.
+    wire lv; wire [1:0] lmod; wire signed [47:0] llr8;
+    kbnn_llr_demap #(.LLR_W(8),.LLR_SHIFT(12)) u_llr (
+        .clk(pclk),.in_valid(dm_v && !dm_mode),.mod(dm_mod),.in_re(dm_re),.in_im(dm_im),.w(dm_w),
+        .out_valid(lv),.out_mod(lmod),.llr(llr8));
+    reg [6:0] mok_d;
+    always @(posedge pclk) mok_d<={mok_d[5:0],mok_ce};
+    wire [35:0] clipped_llr;
+    genvar lane;
+    generate for(lane=0;lane<6;lane=lane+1) begin : clip
+        wire signed [7:0] val=llr8[8*lane+:8];
+        assign clipped_llr[6*lane+:6]=val>31 ? 6'd31 : val< -32 ? 6'd32 : val[5:0];
+    end endgenerate
     wire bv; wire [7:0] bd; wire [4:0] last_iters;
-    // resource mask: looked up at the equaliser output (cur_sym, ce_u) and delayed by the demapper latency
-    // (kbnn_llr_demap: in_valid -> v1 -> v2 -> v2b -> v3 -> v4 -> v5 -> out_valid = 7 clocks) so it lines up with lv
-    // (build 44: the lookup's inputs are registered first -- mod_p -> bnn_active mux -> u / 78 -> mask bit missed 10 ns by 0.13 ns --
-    // and the delay chain is one stage shorter, same total latency)
-    wire mok_ce; reg [5:0] mok_d; reg [3:0] dm_sym_q; reg [LOGN-1:0] dm_u_q;
-    always @(posedge pclk) begin dm_sym_q <= dm_sym; dm_u_q <= dm_u[LOGN-1:0]; end
-    kbnn_re_mask #(.UW(LOGN)) u_rxmask (.sym_l(dm_sym_q), .u(dm_u_q), .mask(re_mask), .band(frame_band), .mask_ok(mok_ce));
-    always @(posedge pclk) mok_d <= {mok_d[4:0], mok_ce};
-    reg decoder_valid, decoder_mask, decoder_fs;
+    reg decoder_valid,decoder_mask,decoder_fs;
+    reg [35:0] llr6;
     always @(posedge pclk) begin
-        decoder_valid <= lv && !prst && (!use_boot || boot_usable);
-        decoder_mask <= mok_d[5];
-        decoder_fs <= dm_fs && !prst;
+        decoder_valid <= (lv || rich_v) && !prst && (!use_boot || boot_usable);
+        decoder_mask <= rich_v ? rich_mask : mok_d[6];
+        llr6 <= rich_v ? rich_llr : clipped_llr;
+        decoder_fs <= (use_boot ? boot_fs : fs_p) && !prst;
     end
     kbnn_rx_deframer #(.LLR_W(LLR_W), .P(LDPC_P), .EDGE_FILE(EDGE_FILE)) u_defr (
         .clk(pclk), .session_rst(prst), .profile_flush(use_boot && boot_changed), .bootstrap(use_boot), .frame_phase(boot_phase), .frame_sync(decoder_fs), .e_blocks(e_blocks_p), .mod(mod_p), .max_iter(max_iter_p), .rep_l2(rep_p),

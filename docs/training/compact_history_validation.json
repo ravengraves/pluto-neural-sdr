@@ -1,0 +1,1017 @@
+{
+ "source": "pluto_history_bnn_allmods_20261208 and pluto_history_rich_bnn_20261208 (FROZEN.json sha256 2f80a71d5913472dc7f09ba6fee20dc05f828df3d24e07684b84e6e88ad31162)",
+ "probe_blocks": 2304,
+ "modulations": {
+  "QPSK": {
+   "selected": "hist56_compact_bce512",
+   "checkpoints": [
+    {
+     "step": 128,
+     "train_loss": 0.15146631002426147,
+     "train_probe_errors": 135,
+     "validation_probe_errors": 80
+    },
+    {
+     "step": 256,
+     "train_loss": 0.15359140932559967,
+     "train_probe_errors": 133,
+     "validation_probe_errors": 79
+    },
+    {
+     "step": 512,
+     "train_loss": 0.15122120082378387,
+     "train_probe_errors": 132,
+     "validation_probe_errors": 78
+    }
+   ],
+   "full": {
+    "conventional": {
+     "training": {
+      "errors": 2541,
+      "blocks": 8448,
+      "by_level": {
+       "1": {
+        "blocks": 1056,
+        "errors": 1
+       },
+       "2": {
+        "blocks": 1056,
+        "errors": 12
+       },
+       "3": {
+        "blocks": 1056,
+        "errors": 34
+       },
+       "4": {
+        "blocks": 1056,
+        "errors": 145
+       },
+       "5": {
+        "blocks": 1056,
+        "errors": 217
+       },
+       "6": {
+        "blocks": 1056,
+        "errors": 501
+       },
+       "7": {
+        "blocks": 1056,
+        "errors": 666
+       },
+       "8": {
+        "blocks": 1056,
+        "errors": 965
+       }
+      }
+     },
+     "validation": {
+      "errors": 2398,
+      "blocks": 8448,
+      "by_level": {
+       "1": {
+        "blocks": 1056,
+        "errors": 1
+       },
+       "2": {
+        "blocks": 1056,
+        "errors": 30
+       },
+       "3": {
+        "blocks": 1056,
+        "errors": 24
+       },
+       "4": {
+        "blocks": 1056,
+        "errors": 186
+       },
+       "5": {
+        "blocks": 1056,
+        "errors": 291
+       },
+       "6": {
+        "blocks": 1056,
+        "errors": 426
+       },
+       "7": {
+        "blocks": 1056,
+        "errors": 644
+       },
+       "8": {
+        "blocks": 1056,
+        "errors": 796
+       }
+      }
+     }
+    },
+    "history_maxlog": {
+     "training": {
+      "errors": 943,
+      "blocks": 8448,
+      "by_level": {
+       "1": {
+        "blocks": 1056,
+        "errors": 0
+       },
+       "2": {
+        "blocks": 1056,
+        "errors": 1
+       },
+       "3": {
+        "blocks": 1056,
+        "errors": 1
+       },
+       "4": {
+        "blocks": 1056,
+        "errors": 21
+       },
+       "5": {
+        "blocks": 1056,
+        "errors": 17
+       },
+       "6": {
+        "blocks": 1056,
+        "errors": 95
+       },
+       "7": {
+        "blocks": 1056,
+        "errors": 198
+       },
+       "8": {
+        "blocks": 1056,
+        "errors": 610
+       }
+      }
+     },
+     "validation": {
+      "errors": 671,
+      "blocks": 8448,
+      "by_level": {
+       "1": {
+        "blocks": 1056,
+        "errors": 0
+       },
+       "2": {
+        "blocks": 1056,
+        "errors": 9
+       },
+       "3": {
+        "blocks": 1056,
+        "errors": 3
+       },
+       "4": {
+        "blocks": 1056,
+        "errors": 47
+       },
+       "5": {
+        "blocks": 1056,
+        "errors": 24
+       },
+       "6": {
+        "blocks": 1056,
+        "errors": 107
+       },
+       "7": {
+        "blocks": 1056,
+        "errors": 195
+       },
+       "8": {
+        "blocks": 1056,
+        "errors": 286
+       }
+      }
+     }
+    },
+    "history_axis_table": {
+     "training": {
+      "errors": 466,
+      "blocks": 8448,
+      "by_level": {
+       "1": {
+        "blocks": 1056,
+        "errors": 0
+       },
+       "2": {
+        "blocks": 1056,
+        "errors": 0
+       },
+       "3": {
+        "blocks": 1056,
+        "errors": 0
+       },
+       "4": {
+        "blocks": 1056,
+        "errors": 2
+       },
+       "5": {
+        "blocks": 1056,
+        "errors": 5
+       },
+       "6": {
+        "blocks": 1056,
+        "errors": 31
+       },
+       "7": {
+        "blocks": 1056,
+        "errors": 87
+       },
+       "8": {
+        "blocks": 1056,
+        "errors": 341
+       }
+      }
+     },
+     "validation": {
+      "errors": 231,
+      "blocks": 8448,
+      "by_level": {
+       "1": {
+        "blocks": 1056,
+        "errors": 0
+       },
+       "2": {
+        "blocks": 1056,
+        "errors": 6
+       },
+       "3": {
+        "blocks": 1056,
+        "errors": 0
+       },
+       "4": {
+        "blocks": 1056,
+        "errors": 15
+       },
+       "5": {
+        "blocks": 1056,
+        "errors": 4
+       },
+       "6": {
+        "blocks": 1056,
+        "errors": 34
+       },
+       "7": {
+        "blocks": 1056,
+        "errors": 70
+       },
+       "8": {
+        "blocks": 1056,
+        "errors": 102
+       }
+      }
+     }
+    },
+    "history_neural": {
+     "training": {
+      "errors": 450,
+      "blocks": 8448,
+      "by_level": {
+       "1": {
+        "blocks": 1056,
+        "errors": 0
+       },
+       "2": {
+        "blocks": 1056,
+        "errors": 0
+       },
+       "3": {
+        "blocks": 1056,
+        "errors": 0
+       },
+       "4": {
+        "blocks": 1056,
+        "errors": 2
+       },
+       "5": {
+        "blocks": 1056,
+        "errors": 4
+       },
+       "6": {
+        "blocks": 1056,
+        "errors": 31
+       },
+       "7": {
+        "blocks": 1056,
+        "errors": 80
+       },
+       "8": {
+        "blocks": 1056,
+        "errors": 333
+       }
+      }
+     },
+     "validation": {
+      "errors": 228,
+      "blocks": 8448,
+      "by_level": {
+       "1": {
+        "blocks": 1056,
+        "errors": 0
+       },
+       "2": {
+        "blocks": 1056,
+        "errors": 6
+       },
+       "3": {
+        "blocks": 1056,
+        "errors": 0
+       },
+       "4": {
+        "blocks": 1056,
+        "errors": 15
+       },
+       "5": {
+        "blocks": 1056,
+        "errors": 4
+       },
+       "6": {
+        "blocks": 1056,
+        "errors": 31
+       },
+       "7": {
+        "blocks": 1056,
+        "errors": 71
+       },
+       "8": {
+        "blocks": 1056,
+        "errors": 101
+       }
+      }
+     }
+    }
+   }
+  },
+  "16-QAM": {
+   "selected": "hist56_compact_bce512",
+   "checkpoints": [
+    {
+     "step": 128,
+     "train_loss": 0.17050254344940186,
+     "train_probe_errors": 211,
+     "validation_probe_errors": 210
+    },
+    {
+     "step": 256,
+     "train_loss": 0.16805490851402283,
+     "train_probe_errors": 209,
+     "validation_probe_errors": 203
+    },
+    {
+     "step": 512,
+     "train_loss": 0.17165209352970123,
+     "train_probe_errors": 208,
+     "validation_probe_errors": 203
+    }
+   ],
+   "full": {
+    "conventional": {
+     "training": {
+      "errors": 5959,
+      "blocks": 17664,
+      "by_level": {
+       "1": {
+        "blocks": 2208,
+        "errors": 8
+       },
+       "2": {
+        "blocks": 2208,
+        "errors": 81
+       },
+       "3": {
+        "blocks": 2208,
+        "errors": 247
+       },
+       "4": {
+        "blocks": 2208,
+        "errors": 315
+       },
+       "5": {
+        "blocks": 2208,
+        "errors": 603
+       },
+       "6": {
+        "blocks": 2208,
+        "errors": 1213
+       },
+       "7": {
+        "blocks": 2208,
+        "errors": 1742
+       },
+       "8": {
+        "blocks": 2208,
+        "errors": 1750
+       }
+      }
+     },
+     "validation": {
+      "errors": 5877,
+      "blocks": 17664,
+      "by_level": {
+       "1": {
+        "blocks": 2208,
+        "errors": 0
+       },
+       "2": {
+        "blocks": 2208,
+        "errors": 53
+       },
+       "3": {
+        "blocks": 2208,
+        "errors": 331
+       },
+       "4": {
+        "blocks": 2208,
+        "errors": 463
+       },
+       "5": {
+        "blocks": 2208,
+        "errors": 744
+       },
+       "6": {
+        "blocks": 2208,
+        "errors": 1165
+       },
+       "7": {
+        "blocks": 2208,
+        "errors": 1430
+       },
+       "8": {
+        "blocks": 2208,
+        "errors": 1691
+       }
+      }
+     }
+    },
+    "history_maxlog": {
+     "training": {
+      "errors": 2074,
+      "blocks": 17664,
+      "by_level": {
+       "1": {
+        "blocks": 2208,
+        "errors": 1
+       },
+       "2": {
+        "blocks": 2208,
+        "errors": 8
+       },
+       "3": {
+        "blocks": 2208,
+        "errors": 18
+       },
+       "4": {
+        "blocks": 2208,
+        "errors": 19
+       },
+       "5": {
+        "blocks": 2208,
+        "errors": 65
+       },
+       "6": {
+        "blocks": 2208,
+        "errors": 246
+       },
+       "7": {
+        "blocks": 2208,
+        "errors": 712
+       },
+       "8": {
+        "blocks": 2208,
+        "errors": 1005
+       }
+      }
+     },
+     "validation": {
+      "errors": 2087,
+      "blocks": 17664,
+      "by_level": {
+       "1": {
+        "blocks": 2208,
+        "errors": 0
+       },
+       "2": {
+        "blocks": 2208,
+        "errors": 0
+       },
+       "3": {
+        "blocks": 2208,
+        "errors": 52
+       },
+       "4": {
+        "blocks": 2208,
+        "errors": 44
+       },
+       "5": {
+        "blocks": 2208,
+        "errors": 105
+       },
+       "6": {
+        "blocks": 2208,
+        "errors": 223
+       },
+       "7": {
+        "blocks": 2208,
+        "errors": 605
+       },
+       "8": {
+        "blocks": 2208,
+        "errors": 1058
+       }
+      }
+     }
+    },
+    "history_axis_table": {
+     "training": {
+      "errors": 1596,
+      "blocks": 17664,
+      "by_level": {
+       "1": {
+        "blocks": 2208,
+        "errors": 0
+       },
+       "2": {
+        "blocks": 2208,
+        "errors": 2
+       },
+       "3": {
+        "blocks": 2208,
+        "errors": 12
+       },
+       "4": {
+        "blocks": 2208,
+        "errors": 14
+       },
+       "5": {
+        "blocks": 2208,
+        "errors": 32
+       },
+       "6": {
+        "blocks": 2208,
+        "errors": 170
+       },
+       "7": {
+        "blocks": 2208,
+        "errors": 521
+       },
+       "8": {
+        "blocks": 2208,
+        "errors": 845
+       }
+      }
+     },
+     "validation": {
+      "errors": 1639,
+      "blocks": 17664,
+      "by_level": {
+       "1": {
+        "blocks": 2208,
+        "errors": 0
+       },
+       "2": {
+        "blocks": 2208,
+        "errors": 0
+       },
+       "3": {
+        "blocks": 2208,
+        "errors": 35
+       },
+       "4": {
+        "blocks": 2208,
+        "errors": 18
+       },
+       "5": {
+        "blocks": 2208,
+        "errors": 65
+       },
+       "6": {
+        "blocks": 2208,
+        "errors": 140
+       },
+       "7": {
+        "blocks": 2208,
+        "errors": 492
+       },
+       "8": {
+        "blocks": 2208,
+        "errors": 889
+       }
+      }
+     }
+    },
+    "history_neural": {
+     "training": {
+      "errors": 1566,
+      "blocks": 17664,
+      "by_level": {
+       "1": {
+        "blocks": 2208,
+        "errors": 0
+       },
+       "2": {
+        "blocks": 2208,
+        "errors": 3
+       },
+       "3": {
+        "blocks": 2208,
+        "errors": 11
+       },
+       "4": {
+        "blocks": 2208,
+        "errors": 11
+       },
+       "5": {
+        "blocks": 2208,
+        "errors": 36
+       },
+       "6": {
+        "blocks": 2208,
+        "errors": 171
+       },
+       "7": {
+        "blocks": 2208,
+        "errors": 509
+       },
+       "8": {
+        "blocks": 2208,
+        "errors": 825
+       }
+      }
+     },
+     "validation": {
+      "errors": 1623,
+      "blocks": 17664,
+      "by_level": {
+       "1": {
+        "blocks": 2208,
+        "errors": 0
+       },
+       "2": {
+        "blocks": 2208,
+        "errors": 0
+       },
+       "3": {
+        "blocks": 2208,
+        "errors": 33
+       },
+       "4": {
+        "blocks": 2208,
+        "errors": 17
+       },
+       "5": {
+        "blocks": 2208,
+        "errors": 59
+       },
+       "6": {
+        "blocks": 2208,
+        "errors": 136
+       },
+       "7": {
+        "blocks": 2208,
+        "errors": 496
+       },
+       "8": {
+        "blocks": 2208,
+        "errors": 882
+       }
+      }
+     }
+    }
+   }
+  },
+  "64-QAM": {
+   "selected": "hist56_compact_bce128",
+   "checkpoints": [
+    {
+     "step": 128,
+     "train_loss": 0.18521526455879211,
+     "train_probe_errors": 289,
+     "validation_probe_errors": 263
+    },
+    {
+     "step": 256,
+     "train_loss": 0.1845860332250595,
+     "train_probe_errors": 280,
+     "validation_probe_errors": 265
+    },
+    {
+     "step": 512,
+     "train_loss": 0.18535640835762024,
+     "train_probe_errors": 285,
+     "validation_probe_errors": 265
+    }
+   ],
+   "full": {
+    "conventional": {
+     "training": {
+      "errors": 6981,
+      "blocks": 26112,
+      "by_level": {
+       "1": {
+        "blocks": 3264,
+        "errors": 10
+       },
+       "2": {
+        "blocks": 3264,
+        "errors": 33
+       },
+       "3": {
+        "blocks": 3264,
+        "errors": 56
+       },
+       "4": {
+        "blocks": 3264,
+        "errors": 272
+       },
+       "5": {
+        "blocks": 3264,
+        "errors": 572
+       },
+       "6": {
+        "blocks": 3264,
+        "errors": 1292
+       },
+       "7": {
+        "blocks": 3264,
+        "errors": 1811
+       },
+       "8": {
+        "blocks": 3264,
+        "errors": 2935
+       }
+      }
+     },
+     "validation": {
+      "errors": 6906,
+      "blocks": 26112,
+      "by_level": {
+       "1": {
+        "blocks": 3264,
+        "errors": 6
+       },
+       "2": {
+        "blocks": 3264,
+        "errors": 19
+       },
+       "3": {
+        "blocks": 3264,
+        "errors": 92
+       },
+       "4": {
+        "blocks": 3264,
+        "errors": 448
+       },
+       "5": {
+        "blocks": 3264,
+        "errors": 509
+       },
+       "6": {
+        "blocks": 3264,
+        "errors": 1146
+       },
+       "7": {
+        "blocks": 3264,
+        "errors": 2082
+       },
+       "8": {
+        "blocks": 3264,
+        "errors": 2604
+       }
+      }
+     }
+    },
+    "history_maxlog": {
+     "training": {
+      "errors": 3856,
+      "blocks": 26112,
+      "by_level": {
+       "1": {
+        "blocks": 3264,
+        "errors": 3
+       },
+       "2": {
+        "blocks": 3264,
+        "errors": 6
+       },
+       "3": {
+        "blocks": 3264,
+        "errors": 5
+       },
+       "4": {
+        "blocks": 3264,
+        "errors": 51
+       },
+       "5": {
+        "blocks": 3264,
+        "errors": 232
+       },
+       "6": {
+        "blocks": 3264,
+        "errors": 606
+       },
+       "7": {
+        "blocks": 3264,
+        "errors": 902
+       },
+       "8": {
+        "blocks": 3264,
+        "errors": 2051
+       }
+      }
+     },
+     "validation": {
+      "errors": 3477,
+      "blocks": 26112,
+      "by_level": {
+       "1": {
+        "blocks": 3264,
+        "errors": 1
+       },
+       "2": {
+        "blocks": 3264,
+        "errors": 0
+       },
+       "3": {
+        "blocks": 3264,
+        "errors": 15
+       },
+       "4": {
+        "blocks": 3264,
+        "errors": 137
+       },
+       "5": {
+        "blocks": 3264,
+        "errors": 102
+       },
+       "6": {
+        "blocks": 3264,
+        "errors": 459
+       },
+       "7": {
+        "blocks": 3264,
+        "errors": 1076
+       },
+       "8": {
+        "blocks": 3264,
+        "errors": 1687
+       }
+      }
+     }
+    },
+    "history_axis_table": {
+     "training": {
+      "errors": 3318,
+      "blocks": 26112,
+      "by_level": {
+       "1": {
+        "blocks": 3264,
+        "errors": 0
+       },
+       "2": {
+        "blocks": 3264,
+        "errors": 1
+       },
+       "3": {
+        "blocks": 3264,
+        "errors": 1
+       },
+       "4": {
+        "blocks": 3264,
+        "errors": 32
+       },
+       "5": {
+        "blocks": 3264,
+        "errors": 132
+       },
+       "6": {
+        "blocks": 3264,
+        "errors": 478
+       },
+       "7": {
+        "blocks": 3264,
+        "errors": 768
+       },
+       "8": {
+        "blocks": 3264,
+        "errors": 1906
+       }
+      }
+     },
+     "validation": {
+      "errors": 2950,
+      "blocks": 26112,
+      "by_level": {
+       "1": {
+        "blocks": 3264,
+        "errors": 0
+       },
+       "2": {
+        "blocks": 3264,
+        "errors": 0
+       },
+       "3": {
+        "blocks": 3264,
+        "errors": 6
+       },
+       "4": {
+        "blocks": 3264,
+        "errors": 73
+       },
+       "5": {
+        "blocks": 3264,
+        "errors": 47
+       },
+       "6": {
+        "blocks": 3264,
+        "errors": 327
+       },
+       "7": {
+        "blocks": 3264,
+        "errors": 938
+       },
+       "8": {
+        "blocks": 3264,
+        "errors": 1559
+       }
+      }
+     }
+    },
+    "history_neural": {
+     "training": {
+      "errors": 3349,
+      "blocks": 26112,
+      "by_level": {
+       "1": {
+        "blocks": 3264,
+        "errors": 0
+       },
+       "2": {
+        "blocks": 3264,
+        "errors": 1
+       },
+       "3": {
+        "blocks": 3264,
+        "errors": 1
+       },
+       "4": {
+        "blocks": 3264,
+        "errors": 35
+       },
+       "5": {
+        "blocks": 3264,
+        "errors": 133
+       },
+       "6": {
+        "blocks": 3264,
+        "errors": 481
+       },
+       "7": {
+        "blocks": 3264,
+        "errors": 776
+       },
+       "8": {
+        "blocks": 3264,
+        "errors": 1922
+       }
+      }
+     },
+     "validation": {
+      "errors": 2960,
+      "blocks": 26112,
+      "by_level": {
+       "1": {
+        "blocks": 3264,
+        "errors": 0
+       },
+       "2": {
+        "blocks": 3264,
+        "errors": 0
+       },
+       "3": {
+        "blocks": 3264,
+        "errors": 7
+       },
+       "4": {
+        "blocks": 3264,
+        "errors": 74
+       },
+       "5": {
+        "blocks": 3264,
+        "errors": 43
+       },
+       "6": {
+        "blocks": 3264,
+        "errors": 333
+       },
+       "7": {
+        "blocks": 3264,
+        "errors": 928
+       },
+       "8": {
+        "blocks": 3264,
+        "errors": 1575
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

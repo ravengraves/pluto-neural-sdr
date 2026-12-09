@@ -8,7 +8,6 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from provision_neural import provision
-from kbd_image import DEFAULT_MODELS
 from pluto_ctl import bootstrap
 
 
@@ -19,8 +18,9 @@ def main():
     parser.add_argument('--tx-mask', type=lambda value: int(value, 0), default=0xfffffffe)
     parser.add_argument('--rx-mask', type=lambda value: int(value, 0), default=1)
     parser.add_argument('--plane', choices=['on', 'off'], default='off')
+    parser.add_argument('--history', choices=['on','off'], help='major9 pilot-history correction')
     parser.add_argument('--decoder', choices=['on', 'off'], default='off')
-    parser.add_argument('--models', type=Path, default=DEFAULT_MODELS)
+    parser.add_argument('--models', type=Path, help='override the firmware-specific bundle')
     parser.add_argument('--listen', default='127.0.0.1:6000')
     parser.add_argument('--forward', default='127.0.0.1:6001')
     parser.add_argument('--freq', type=float, default=906e6)
@@ -31,6 +31,8 @@ def main():
     parser.add_argument('--join-group', type=byte_value, action='append', default=[])
     parser.add_argument('--rx-format', choices=['raw', 'tagged'], default='raw')
     args = parser.parse_args()
+    if args.history is not None and args.plane=='on':
+        parser.error('choose one correction control')
     if args.node_address is not None and not 1 <= args.node_address <= 255:
         parser.error('node address must be 1..255')
     if any(not 0 <= group <= 255 for group in [args.tx_group, *args.join_group]):
@@ -59,13 +61,14 @@ def main():
             raise RuntimeError('--node-address requires aligned multicast firmware')
 
         # Preload both once, with full readback; bridge selects enable bits.
-        if args.plane == 'on' or args.decoder == 'on' or client.reg_get('VERSION') & 0x80:
+        if args.history is not None or args.plane == 'on' or args.decoder == 'on' or client.reg_get('VERSION') & 0x80:
             provision(client,args.models,enable_plane=args.plane=='on',
-                      enable_decoder=args.decoder=='on')
+                      enable_decoder=args.decoder=='on',enable_history=args.history=='on')
     finally:
         client.close()
     os.execv(str(bridge), [str(bridge), '--role','rover','--frame-profile','auto','--ip',args.ip,
-                          '--listen',args.listen,'--forward',args.forward,'--plane',args.plane,
+                          '--listen',args.listen,'--forward',args.forward,
+                          *(['--history',args.history] if args.history is not None else ['--plane',args.plane]),
                           '--decoder',args.decoder,'--tx-mask',hex(args.tx_mask),'--rx-mask',hex(args.rx_mask),
                           '--band',hex(args.band),'--freq',str(args.freq),'--tx-gain',str(args.tx_gain),*address_args])
 

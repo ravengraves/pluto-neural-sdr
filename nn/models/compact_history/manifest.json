@@ -1,0 +1,39 @@
+{
+  "abi": 1380074545,
+  "models": [
+    {
+      "mod": 0,
+      "source": "mod0_history_compact.json",
+      "source_sha256": "34d73f53aa2573fc9ccbfc32e22825738c8499c599582a55e15ad7cdd4f5b310",
+      "engine_image": "mod0.kbd",
+      "engine_sha256": "2fe47d46d4a9a8aab0bf988c4e2656b82f524f711bb69c7b1e147446e703d27a",
+      "image": "mod0.rbd",
+      "image_sha256": "1754a2ee3665f06f39c2a062b5b93c9f90ebc4f8e8a400ee4a4b8a1513d41658",
+      "words": 176,
+      "schema": 1492855870
+    },
+    {
+      "mod": 1,
+      "source": "mod1_history_compact.json",
+      "source_sha256": "90b657ec0d132daeb6340b6d0102a654f12c676c8024978d9d26b254753406f8",
+      "engine_image": "mod1.kbd",
+      "engine_sha256": "ec452d7b2fb5cceca75d81015789fc1066b4186e41a075898275bc2f004460e7",
+      "image": "mod1.rbd",
+      "image_sha256": "0123570ffe4f3c4373c4042695e356e1271a4d0c86f84d8ebca0fe558f05ed88",
+      "words": 304,
+      "schema": 3959064583
+    },
+    {
+      "mod": 2,
+      "source": "mod2_history_compact.json",
+      "source_sha256": "edd05d2a23a6d525c4aa9909e3031b40d89f598b50ef10c5cea5fac2936c2fe3",
+      "engine_image": "mod2.kbd",
+      "engine_sha256": "72fd98cc9de658f01dc7592dd9f81b2a687c85ecd40f64525afed54bf46119fc",
+      "image": "mod2.rbd",
+      "image_sha256": "d1abcdcbd3ff683238965378f7bb2fb21ef94aeedcc151fa272d74f275897f78",
+      "words": 432,
+      "schema": 1370155973
+    }
+  ],
+  "frozen_sha256": "2f80a71d5913472dc7f09ba6fee20dc05f828df3d24e07684b84e6e88ad31162"
+}

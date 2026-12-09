@@ -22,6 +22,7 @@
 module tb_tdd;
     parameter integer LDPC_P = 16;
     parameter integer FRAME_PROFILE = 0, PROFILE_REP = 0; // log2(repetitions) advertised by NR
+    parameter integer RICH_MODELS = 0; // preload the resident RBD1 programs before MODE 1
     parameter integer LIVE_ROLES = 0; // relinquish/reassign a slot and exchange the NR/UE roles in MODE 1
     parameter integer MULTICAST = 0; // addressed receivers can hear both foreign slots
     parameter integer LIVE_SWITCH = 0; // change the NR profile and UE band permission in MODE 1
@@ -196,6 +197,7 @@ module tb_tdd;
         end
     end
 
+    integer rich_count[0:2];
     genvar gi;
     generate for (gi = 0; gi < 3; gi = gi + 1) begin : g_inst
         wire [15:0] di1, dq1, cd2, cd3; wire dunf, dovf; wire [3:0] cen, uen; wire [1:0] bresp, rresp;
@@ -235,6 +237,11 @@ module tb_tdd;
             end else begin up_d0[gi] <= 16'd0; up_d1[gi] <= 16'd0; end
         end
         always @(posedge clk) if (cp_we[gi] && dut.mode == 2'd1) $fwrite(fd_rx[gi], "%h\n", cp_d[32*gi +: 32]);
+        initial rich_count[gi]=0;
+        always @(posedge pclk) if(RICH_MODELS && aresetn) begin
+            if(dut.g_modem.u_core.u_rx.rich_v)rich_count[gi]<=rich_count[gi]+1;
+            if(dut.g_modem.u_core.u_rx.rich_overflow)$fatal(1,"rich FIFO overflow radio %0d",gi);
+        end
         reg ref_q = 0;
         always @(posedge clk) begin
             ref_q <= dut.u_tdd.run;
@@ -275,6 +282,24 @@ module tb_tdd;
     end
 
     reg [31:0] v;
+    task load_rich(input integer board);
+        reg [31:0] words[0:463];
+        reg [31:0] status;
+        integer model,k,count;
+        begin
+            for(model=0;model<3;model=model+1)begin
+                count=176+128*model;
+                $readmemh($sformatf("sim/vectors/rich_mod%0d.hex",model),words,0,count-1);
+                axi_wr(board,41*4,16'ha000+(model<<10));
+                for(k=0;k<count;k=k+1)axi_wr(board,42*4,words[k]);
+                axi_wr(board,41*4,16'hac00);
+                axi_wr(board,42*4,model);
+            end
+            axi_rd(board,44*4,status);
+            if(status[15:12]!==4'hf)$fatal(1,"rich model residency radio %0d: %h",board,status);
+            axi_wr(board,40*4,4);
+        end
+    endtask
     task setup(input integer i, input integer role, input [31:0] txm, input [31:0] rxm, input integer ta); begin
         axi_wr(i, 16'h002c, role == 1 ? ((DMOD & 3) | ((DEBLK & 63) << 8) | (6 << 16) | (PROFILE_REP << 24)) : ((UMOD & 3) | ((UEBLK & 63) << 8) | (6 << 16)));   // MCS: own TX
         axi_wr(i, 16'h00d4, FRAME_PROFILE ? (role == 1 ? 0 : 32'h81190c02) : 32'h8000_0000 | (role == 1 ? ((UMOD & 3) | ((UEBLK & 63) << 8)) : ((DMOD & 3) | ((DEBLK & 63) << 8))) | (6 << 16));   // RX_MCS
@@ -371,6 +396,9 @@ module tb_tdd;
             repeat (32) @(posedge clk);
             axi_rd(0, 16'h0098, v);
             if (v !== START_PROFILE) $fatal(1,"initial atomic NR profile %h, expected %h",v,START_PROFILE);
+        end
+        if(RICH_MODELS)begin
+            load_rich(0);load_rich(1);if(EN2)load_rich(2);
         end
         axi_wr(1, 16'h0008, 32'd1);
         if (EN2) axi_wr(2, 16'h0008, 32'd1);
@@ -490,6 +518,10 @@ module tb_tdd;
             if (v[0] !== 1'b1 || (!MULTICAST && v[7] !== (air_nr==1))) begin
                 $display("FAIL tb_tdd: UE bootstrap status %h",v); fail=1;
             end
+        end
+        if(RICH_MODELS)for(i=0;i<3;i=i+1)if(i<2||EN2)begin
+            $display("rich runtime radio %0d emitted %0d tones",i,rich_count[i]);
+            if(rich_count[i]==0)$fatal(1,"rich runtime never selected");
         end
         if (!fail) $display("PASS tb_tdd");
         $finish;

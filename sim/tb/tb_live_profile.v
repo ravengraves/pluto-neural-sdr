@@ -82,10 +82,10 @@ module tb_live_profile;
     endtask
     task boundary(input bit drained);
         begin
-            force dut.g_modem.u_core.u_rx.plane_drained=drained;
+            force dut.g_modem.u_core.u_rx.rich_drained=drained;
             force dut.g_modem.u_core.u_rx.boot_good=1;
             @(negedge pclk); @(negedge pclk);
-            release dut.g_modem.u_core.u_rx.boot_good; release dut.g_modem.u_core.u_rx.plane_drained;
+            release dut.g_modem.u_core.u_rx.boot_good; release dut.g_modem.u_core.u_rx.rich_drained;
         end
     endtask
     // Seed a long-running receiver and put a pending block at CRC comparison.
@@ -119,8 +119,8 @@ module tb_live_profile;
     integer i;
     initial begin
         repeat(8) @(negedge pclk); rst=0; aresetn=1;
-        expect_reg(1,-1,32'h0008ffff); expect_reg(61,-1,32'h48430421);
-        axi_wr(61*4,0); expect_reg(61,-1,32'h48430421);
+        expect_reg(1,-1,32'h0009ffff); expect_reg(61,-1,32'h52424431);
+        axi_wr(61*4,0); expect_reg(61,-1,32'h52424431);
         axi_wr(45*4,1); axi_wr(46*4,6);
         repeat(4) @(negedge clk);
         expect_reg(58,-1,1); expect_reg(59,-1,6); expect_reg(57,63,16);

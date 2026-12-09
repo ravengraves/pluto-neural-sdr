@@ -1,0 +1,45 @@
+tb_tdd: P 3 GS 1 (superframe 59 symbols), masks 00000001 / 00000002 / 00000004 (ue2 1), band ff rs 0, DL MOD 2 EBLK 20, UL MOD 0 EBLK 14, tracking thr 0, noise 6 -> 0 at 0 us
+t=2000 us: inst0 sent 10 unf 0 ok 0 bad 0 syncs 0 stat 80010001 ul_off 00000000 | inst1 sent 0 ok 0 bad 0 syncs 0 stat 00000000 | inst2 sent 0 ok 0 bad 0 syncs 0 stat 00000000
+t=4000 us: inst0 sent 10 unf 0 ok 0 bad 0 syncs 0 stat 80010001 ul_off 00000000 | inst1 sent 0 ok 0 bad 0 syncs 0 stat 00000000 | inst2 sent 0 ok 0 bad 0 syncs 0 stat 00000000
+t=6000 us: inst0 sent 10 unf 0 ok 0 bad 0 syncs 0 stat 80010001 ul_off 00000000 | inst1 sent 0 ok 0 bad 0 syncs 0 stat 00000000 | inst2 sent 0 ok 0 bad 0 syncs 0 stat 00000000
+t=8000 us: inst0 sent 10 unf 0 ok 0 bad 0 syncs 0 stat 80010001 ul_off 00000000 | inst1 sent 0 ok 0 bad 0 syncs 0 stat 00000000 | inst2 sent 0 ok 0 bad 0 syncs 0 stat 00000000
+t=10000 us: inst0 sent 34 unf 0 ok 0 bad 0 syncs 0 stat 80010002 ul_off 00000000 | inst1 sent 10 ok 17 bad 0 syncs 1 stat 00000000 | inst2 sent 10 ok 17 bad 0 syncs 1 stat 00000000
+t=12000 us: inst0 sent 68 unf 0 ok 0 bad 0 syncs 0 stat 80010002 ul_off 00000000 | inst1 sent 10 ok 51 bad 0 syncs 1 stat 00000000 | inst2 sent 10 ok 51 bad 0 syncs 1 stat 00000000
+t=14000 us: inst0 sent 78 unf 0 ok 0 bad 0 syncs 0 stat 80010002 ul_off 00000000 | inst1 sent 10 ok 67 bad 0 syncs 1 stat 00000000 | inst2 sent 10 ok 67 bad 0 syncs 1 stat 00000000
+t=16000 us: inst0 sent 78 unf 0 ok 0 bad 0 syncs 0 stat 80010002 ul_off 00000000 | inst1 sent 10 ok 67 bad 0 syncs 1 stat 00000000 | inst2 sent 10 ok 67 bad 0 syncs 1 stat 00000000
+t=18000 us: inst0 sent 97 unf 0 ok 0 bad 0 syncs 0 stat 80010003 ul_off 00000000 | inst1 sent 10 ok 77 bad 0 syncs 2 stat 00000000 | inst2 sent 10 ok 77 bad 0 syncs 2 stat 00000000
+  t=150197 ue1         referenced
+  t=150223 ue2         referenced
+t=20000 us: inst0 sent 131 unf 0 ok 0 bad 0 syncs 0 stat 80010003 ul_off 00000000 | inst1 sent 10 ok 111 bad 0 syncs 2 stat 80000001 | inst2 sent 10 ok 111 bad 0 syncs 2 stat 80000001
+t=22000 us: inst0 sent 146 unf 0 ok 0 bad 0 syncs 0 stat 80010003 ul_off 00000000 | inst1 sent 10 ok 135 bad 0 syncs 2 stat 80000001 | inst2 sent 10 ok 135 bad 0 syncs 2 stat 80000001
+t=24000 us: inst0 sent 146 unf 0 ok 0 bad 0 syncs 0 stat 80010003 ul_off 00000000 | inst1 sent 10 ok 135 bad 0 syncs 2 stat 80000001 | inst2 sent 10 ok 135 bad 0 syncs 2 stat 80000001
+t=26000 us: inst0 sent 157 unf 0 ok 0 bad 0 syncs 0 stat 80010004 ul_off 00000000 | inst1 sent 10 ok 137 bad 0 syncs 3 stat 90000001 | inst2 sent 10 ok 137 bad 0 syncs 3 stat 90000001
+t=28000 us: inst0 sent 191 unf 0 ok 0 bad 0 syncs 0 stat 80010004 ul_off 00000000 | inst1 sent 10 ok 171 bad 0 syncs 3 stat 80000002 | inst2 sent 10 ok 171 bad 0 syncs 3 stat 80000002
+t=30000 us: inst0 sent 214 unf 0 ok 0 bad 0 syncs 1 stat 80010004 ul_off 8001003f | inst1 sent 18 ok 203 bad 0 syncs 3 stat 80000002 | inst2 sent 10 ok 203 bad 0 syncs 4 stat 80000002
+t=32000 us: inst0 sent 214 unf 0 ok 33 bad 0 syncs 2 stat 80010004 ul_off 8002007d | inst1 sent 44 ok 203 bad 0 syncs 4 stat 80000002 | inst2 sent 16 ok 236 bad 0 syncs 4 stat 80000002
+t=34000 us: inst0 sent 217 unf 0 ok 66 bad 0 syncs 2 stat 80010005 ul_off 8002007d | inst1 sent 44 ok 236 bad 0 syncs 5 stat 80000003 | inst2 sent 44 ok 236 bad 0 syncs 5 stat 80000003
+t=36000 us: inst0 sent 251 unf 0 ok 66 bad 0 syncs 2 stat 80010005 ul_off 8002007d | inst1 sent 44 ok 268 bad 0 syncs 6 stat 80000004 | inst2 sent 44 ok 268 bad 0 syncs 6 stat 80000004
+t=38000 us: inst0 sent 282 unf 0 ok 66 bad 0 syncs 2 stat 80010005 ul_off 8002007d | inst1 sent 44 ok 300 bad 0 syncs 6 stat 80000004 | inst2 sent 44 ok 300 bad 0 syncs 6 stat 80000004
+t=40000 us: inst0 sent 282 unf 0 ok 95 bad 0 syncs 3 stat 80010005 ul_off 8001003c | inst1 sent 78 ok 302 bad 0 syncs 6 stat 80000004 | inst2 sent 44 ok 331 bad 0 syncs 7 stat 80000004
+t=42000 us: inst0 sent 282 unf 0 ok 126 bad 0 syncs 4 stat 80010005 ul_off 8002007a | inst1 sent 78 ok 328 bad 0 syncs 7 stat 80000004 | inst2 sent 76 ok 336 bad 0 syncs 7 stat 80000004
+t=44000 us: inst0 sent 311 unf 0 ok 134 bad 0 syncs 4 stat 80010006 ul_off 8002007a | inst1 sent 78 ok 360 bad 0 syncs 8 stat 80000005 | inst2 sent 78 ok 360 bad 0 syncs 8 stat 80000005
+t=46000 us: inst0 sent 345 unf 0 ok 134 bad 0 syncs 4 stat 80010006 ul_off 8002007a | inst1 sent 78 ok 392 bad 0 syncs 9 stat 80000006 | inst2 sent 78 ok 392 bad 0 syncs 9 stat 80000006
+t=48000 us: inst0 sent 350 unf 0 ok 155 bad 0 syncs 5 stat 80010006 ul_off 80010039 | inst1 sent 105 ok 402 bad 0 syncs 9 stat 80000006 | inst2 sent 78 ok 423 bad 0 syncs 10 stat 80000006
+t=50000 us: inst0 sent 350 unf 0 ok 186 bad 0 syncs 6 stat 80010006 ul_off 80020075 | inst1 sent 112 ok 420 bad 0 syncs 10 stat 80000006 | inst2 sent 102 ok 436 bad 0 syncs 10 stat 80000006
+t=52000 us: inst0 sent 374 unf 0 ok 202 bad 0 syncs 6 stat 80010007 ul_off 80020075 | inst1 sent 112 ok 452 bad 0 syncs 11 stat 80000007 | inst2 sent 112 ok 452 bad 0 syncs 11 stat 80000007
+t=54000 us: inst0 sent 408 unf 0 ok 202 bad 0 syncs 6 stat 80010007 ul_off 80020075 | inst1 sent 112 ok 484 bad 0 syncs 12 stat 80000008 | inst2 sent 112 ok 484 bad 0 syncs 12 stat 80000008
+t=56000 us: inst0 sent 418 unf 0 ok 215 bad 0 syncs 7 stat 80010007 ul_off 80010037 | inst1 sent 136 ok 502 bad 0 syncs 12 stat 80000008 | inst2 sent 112 ok 515 bad 0 syncs 13 stat 80000008
+t=58000 us: inst0 sent 418 unf 0 ok 246 bad 0 syncs 8 stat 80010007 ul_off 80020071 | inst1 sent 146 ok 513 bad 0 syncs 13 stat 80000008 | inst2 sent 133 ok 536 bad 0 syncs 13 stat 80000008
+t=60000 us: inst0 sent 437 unf 0 ok 270 bad 0 syncs 8 stat 80010008 ul_off 80020071 | inst1 sent 146 ok 544 bad 0 syncs 14 stat 80000009 | inst2 sent 146 ok 544 bad 0 syncs 14 stat 80000009
+summary: bursts inst0 7 inst1 4 inst2 4; length errors 0 / 0 / 0; ue alignment 8 ok 0 bad, offset -19..-3; overlap samples 0 / 0 / 0; on-air samples outside the TX window 0
+summary: inst 0: tx blocks 437 underruns 0, rx ok 270 (0 at mid-run) bad 0, re-syncs 8, TDD_STAT 80010008
+summary: inst 1: tx blocks 146 underruns 0, rx ok 544 (203 at mid-run) bad 0, re-syncs 14, TDD_STAT 80000009
+summary: inst 2: tx blocks 146 underruns 0, rx ok 544 (203 at mid-run) bad 0, re-syncs 14, TDD_STAT 80000009
+rich runtime radio 0 emitted 59488 tones
+rich runtime radio 1 emitted 119190 tones
+rich runtime radio 2 emitted 119171 tones
+PASS tb_tdd
+- tb/tb_tdd.v:527: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01
+- Verilator: $finish at 61ms; walltime 26.803 s; speed 2.266 ms/s
+- Verilator: cpu 26.715 s on 1 threads; alloced 250 MB
