@@ -1,0 +1,114 @@
+\section{FPGA Architecture}
+\subsection{TX/RX Engine Pipeline}
+
+Fig.~\ref{fig:engine} shows the TX and RX engines, which share one memory-based radix-2 FFT between the transmit and receive paths.
+
+\subsection{Shared FFT}
+The transform is a radix-2 fast Fourier transform (FFT)~\cite{cooley1965} in its decimation-in-frequency form, implemented as a memory-based, in-place core with a single butterfly. A 1,024-point transform runs ten stages of 512 butterflies, one butterfly per clock, and takes about 5,190 clocks, or about 52~$\mu$s at 100~MHz. One core serves both directions: an arbiter alternates between the transmit inverse transform and the receive forward transform. This form was chosen for area. A pipelined radix-$2^2$ single-path delay-feedback processor~\cite{he1996} accepts one sample per clock, about five times the throughput, but for $N=1{,}024$ needs four complex multipliers, a butterfly in each of ten stages and 1,023 words of delay memory, against one butterfly and one complex multiplier here. The core uses four DSP48E1 blocks and five 18-kbit block memories, and accounts for 1,615 of the 36,621 placed cells. It is fast enough because an OFDM symbol of 1,096 samples at 7.68~MS/s spans 14,270 processing clocks, while one transmit and one receive transform together need about 10,400. Each frame buffer is split into two banks by address parity, so the two operands of every butterfly lie in different banks and each bank needs one read and one write per clock. Scaling and rounding are folded into the DSP arithmetic: with 18-bit words and Q15 twiddles $W^t=e^{-j2\pi t/N}$, stage $s$ computes
+\begin{equation}
+a'=\mathrm{sat}_{18}\bigl(\langle a+b\rangle_{\sigma_s}\bigr),\quad
+b'=\mathrm{sat}_{18}\bigl(\langle (a-b)W^t\rangle_{15+\sigma_s}\bigr),
+\label{eq:fft}
+\end{equation}
+with $\sigma_s=1$ in the first four forward and first five inverse stages and $\sigma_s=0$ otherwise. The input is scaled by four and the receive output truncated to 16 bits, so $Y_l[k]$ is the DFT scaled by $2^{-4}$; the inverse transform conjugates input and output. The core follows a fixed-point software model that the offline replay of Section~\ref{sec:replay} also uses.
+
+\input{sections/fig_engine}
+
+\subsection{Receive and Transmit Algorithms}
+\label{sec:algos}
+The equations below are as implemented; Table~\ref{tab:algos} lists references and differences.
+
+\textit{Timing and frequency offset:} With $L=N/2$, the detector forms the correlation, energy and metric of~\cite[eqs.~(5), (7), (8)]{schmidl1997} on the 16-bit samples $r_n$,
+\begin{equation}
+\begin{aligned}
+P(d)&=\textstyle\sum_{m=0}^{L-1}\lfloor r^{*}_{d+m}r_{d+m+L}/2^{9}\rfloor,\\
+E(d)&=\textstyle\sum_{m=0}^{L-1}\lfloor|r_{d+m+L}|^{2}/2^{9}\rfloor,\quad M(d)=\frac{|P(d)|^{2}}{E(d)^{2}},
+\end{aligned}
+\label{eq:sc}
+\end{equation}
+with $P$ and $E$ shifted together to an 18-bit block-floating format. A search opens when $M\ge\eta$ on two consecutive samples, $\eta$ in units of $1/256$ (48/256 in our tools), if $2E(d)\ge E(d-L)$ and $E$ exceeds a floor. It closes when $\log_2 M$, computed in Q8 with a 32-entry table, has stayed more than $60/256$ (a ratio of 0.85) below its running maximum for three samples, or after 700 samples. The last sample within that margin marks the start of the symbol body, and the transform window starts eight samples earlier. At the maximum $d^{\star}$, the offset in subcarrier spacings and the derotation increment are~\cite[eqs.~(38), (39)]{schmidl1997}
+\begin{equation}
+\hat\varepsilon=\angle P(d^{\star})/\pi,\qquad \Delta\phi=\hat\varepsilon/N \text{ cycles per sample},
+\label{eq:cfo}
+\end{equation}
+so $|\hat\varepsilon|<1$, or $\pm7.5$~kHz. In a tracked TDD slot the stored offset of the peer moves by $1/8$ of the difference to the median of the last three estimates, limited to $1/128$ subcarrier per frame.
+
+\textit{Arctangent and derotation:} Angles come from vectoring CORDIC~\cite{volder1959}. After a $180^\circ$ fold of vectors with $x<0$, iteration $i=0,\ldots,I-1$ computes $x_{i+1}=x_i+\mu_i2^{-i}y_i$, $y_{i+1}=y_i-\mu_i2^{-i}x_i$, $z_{i+1}=z_i+\mu_i\arctan2^{-i}$, $\mu_i=\mathrm{sgn}\,y_i$, in turns, with $I=16$ for \eqref{eq:cfo} and $I=14$ on 18-bit normalized input for \eqref{eq:cpe}; $x_I=K|x_0+jy_0|$, $K\approx1.6468$. The oscillator accumulates $\Phi_{n+1}=\Phi_n+2^{32}\Delta\phi \bmod 2^{32}$ and outputs $\mathrm{sat}_{16}(\langle r_ne^{-j2\pi\Phi_n/2^{32}}\rangle_{15})$, with Q15 sine and cosine from a 1,024-entry quarter-wave table addressed by the top 12 phase bits.
+
+\textit{Pilots:} Pilots and training tones use the length-31 Gold sequence of~\cite[Sec.~5.2.1]{ts38211}, a modulo-2 sum of two maximal-length sequences~\cite{gold1967}, $g(n)=x_1(n+1600)\oplus x_2(n+1600)$ with $x_2$ initialized by $c_{\mathrm{init}}=2^{11}(l+1)+1$. Subcarrier $u$ of symbol $l$ uses
+\begin{equation}
+X_l[u]=A\bigl[(1-2g(2u))+j(1-2g(2u+1))\bigr],
+\label{eq:pilot}
+\end{equation}
+with $A=1/\sqrt2$ (5,793 in Q13) for pilots and $A=1$ for training tones. A precomputed GF(2) matrix replaces the 1,600-step warm-up.
+
+\textit{Channel estimate and phase drift:} The least-squares estimate~\cite[eq.~(17)]{coleri2002} $\hat H_l[3c]=\mathrm{sat}_{18}(\lfloor Y_l[3c]X_l^{*}[3c]/2^{13}\rfloor)$, $c\equiv l \pmod 4$, overwrites entry $c$ of a 208-entry table. At the training symbol, entry $c$ takes the estimate at $u=3c$ if that bin is a training tone and the mean of $u=3c\pm1$ otherwise. Before the overwrite, the drift is measured against the old entries,
+\begin{equation}
+C_l=\!\sum_{c\equiv l}\!\hat H_l[3c]\hat H^{*}_{l-4}[3c],\ \
+\theta_l=\theta_{l-1}+\Bigl\lfloor\tfrac{1}{4}\bigl(\lfloor\tfrac{1}{4}\angle C_l\rfloor-\theta_{l-1}\bigr)\Bigr\rfloor,
+\label{eq:cpe}
+\end{equation}
+in Q16 turns, updated for $l\ge4$. Entry $c$ is used rotated by its age $a_c=\min((l-c)\bmod 4,\,l)$: $\hat H^{\mathrm r}_l[3c]=\mathrm{sat}_{18}(\langle\hat H[3c]e^{ja_c\theta_l}\rangle_{15})$, unrotated for $a_c=0$.
+
+\textit{Noise and signal power:} Let $D_l=\sum_{c\equiv l}(|\hat H_l[3c]|^2+|\hat H_{l-4}[3c]|^2)$; then $\min_\alpha\sum|\hat H_l-e^{j\alpha}\hat H_{l-4}|^2=D_l-2|C_l|$, with $|C_l|$ the CORDIC magnitude of \eqref{eq:cpe} divided by $K$. For $l\ge5$ the receiver stores $P_{\mathrm{n}}=\max(0,\lfloor D_l/2^{10}\rfloor-\lfloor 2|C_l|/2^{10}\rfloor)$ and $P_{\mathrm{s}}=\lfloor D_l/2^{11}\rfloor$. For a channel static over four symbols, $\mathrm{E}\{D_l\}\approx104(\overline{|H|^2}+\sigma^2)$ and $\mathrm{E}\{D_l-2|C_l|\}\approx104\sigma^2$, so
+\begin{equation}
+\hat\gamma=2P_{\mathrm{s}}/P_{\mathrm{n}}-1\approx\overline{|H|^2}/\sigma^2,
+\label{eq:snr}
+\end{equation}
+where the factor two undoes the extra shift of $P_{\mathrm{s}}$. Channel change over four symbols raises $P_{\mathrm{n}}$.
+
+\textit{Interpolation and equalization:} For $u=3c+\rho$, $\rho\in\{1,2\}$, the linear interpolation of~\cite[eq.~(18)]{coleri2002} is
+$\hat H_l[u]=\langle 21{,}845\,((3-\rho)\hat H^{\mathrm r}_l[3c]+\rho\hat H^{\mathrm r}_l[3c+3])\rangle_{16}$, with the last comb value held at the upper edge. The one-tap equalizer has the MMSE form of~\cite[eq.~(4)]{sari1995},
+\begin{equation}
+\hat X_l[u]=\mathrm{sat}_{16}\bigl(\langle\lfloor Y\hat H^{*}/2^{11}\rfloor m\rangle_{28-s}\bigr)\approx\frac{2^{13}\,Y\hat H^{*}}{|\hat H|^2+\hat\sigma^2+1},
+\label{eq:mmse}
+\end{equation}
+where $m2^{s-52}$ approximates the reciprocal of the denominator with an 18-bit mantissa from a 512-segment linear table (relative error below $2^{-16.9}$), the terms of the denominator are in Q26, and $\hat\sigma^2$ is a register set by the host. The reliability weight is $w=\min(2^{16}-1,\lfloor\lfloor|\hat H|^2/2^{18}\rfloor s_w/2^{8}\rfloor)$, with $s_w$ a Q8.8 register.
+
+\textit{Max-log demapping:} An axis value $x$ of $\hat X_l[u]$ is scaled to $\tilde x=\mathrm{sat}_{16}(\lfloor xc_A/2^{15}\rfloor)$, with constants $c_A\approx2^{26}/A$ for the level spacing $A$, so the levels are odd integers in Q11. With $S_i^{\beta}$ the levels whose Gray bit $b_i$ is $\beta$,
+\begin{equation}
+L_i=\mathrm{sat}_{6}\bigl(\langle w\Lambda_i\rangle_{12}\bigr),\ \
+\Lambda_i=\min_{p\in S_i^{1}}(\tilde x-p)^2-\min_{p\in S_i^{0}}(\tilde x-p)^2 ,
+\label{eq:maxlog}
+\end{equation}
+evaluated exactly from the nearest levels of the decision region of $\tilde x$. This is the per-axis max-log rule of~\cite[eqs.~(12), (13)]{tosato2002}.
+
+\textit{LDPC coding:} The encoder solves $\mathbf H\mathbf c=\mathbf 0$~\cite{gallager1962,ts38212} block-recursively with a program of 64-bit rotate-and-XOR operations, and $c_{128},\ldots,c_{127+E}$ are sent. The decoder sets the posteriors $Q_j$ to the LLRs, with zeros for punctured and unsent bits, and $R_{mj}=0$. Block rows of 64 checks are processed in turn, and for check $m$ and $j\in\mathcal N(m)$
+\begin{equation}
+\begin{aligned}
+t_{mj}&=Q_j-R_{mj},\qquad Q_j\leftarrow\mathrm{sat}_8(t_{mj}+R_{mj}^{\mathrm{new}}),\\
+R_{mj}^{\mathrm{new}}&=\!\!\prod_{j'\in\mathcal N(m)\setminus j}\!\!\!\mathrm{sgn}\,t_{mj'}\cdot\!\!\min_{j'\in\mathcal N(m)\setminus j}\! g\bigl(\min(|t_{mj'}|,31)\bigr),
+\end{aligned}
+\label{eq:ldpc}
+\end{equation}
+with $g(x)=\lfloor(x+\lfloor x/2\rfloor)/2\rfloor\approx 3x/4$, $\mathrm{sgn}\,0=+1$, and $R$ stored as sign and 5-bit magnitude. This is the min-sum rule~\cite[eq.~(11)]{chen2002} normalized by about $4/3$~\cite{chen2002} in the layered schedule of~\cite[eqs.~(9)--(13)]{hocevar2004}. An iteration covers block rows $0$ to $\max(4,e-8)-1$. Decoding stops when every processed row had even parity of the hard decisions read for it, when no $R_{mj}$ changed, or after $I_{\max}\le31$ iterations; the output is $\hat b_j=[Q_j<0]$.
+
+\textit{Repetition and CRC:} Copy $r>0$ of a repeated frame is whitened by a PRBS7 ($x^7+x^6+1$) with a copy-specific seed, undone by negating LLRs. The receiver sums the LLRs of copies $0,\ldots,R-2$ with clipping to $\pm127$, adds copy $R-1$ with clipping to $\pm31$, and slips the copy index by one frame after three groups without a valid block. The CRC is the remainder of $x^8B(x)$ modulo $x^8+x^2+x+1$~\cite{peterson1961} over bytes 0--78, MSB first, with zero initial value. A block is accepted if byte 79 matches, some input LLR is non-zero, and bytes 0--78 are not all zero.
+
+\begin{table*}[!t]
+\caption{Algorithms, References and Implementation Differences}
+\label{tab:algos}
+\centering
+\footnotesize
+\begin{tabular}{@{}p{0.17\textwidth}p{0.13\textwidth}p{0.65\textwidth}@{}}
+\toprule
+Algorithm & Reference & As implemented / difference \\
+\midrule
+Timing, fractional CFO & \cite{schmidl1997} & 18-bit block-floating metric; threshold held two samples; end-of-burst gate; plateau end by log-domain hysteresis instead of peak or 90\% points; no second training symbol, so no integer CFO; median and 1/8 smoothing when tracking. \\
+CORDIC, NCO & \cite{volder1959} & $180^\circ$ fold instead of a $\pm90^\circ$ first step; $\arctan2^{-i}$ from $i=0$; angles in turns; gain kept except for the noise estimate. NCO from a 12-bit quarter-wave table without interpolation. \\
+FFT & \cite{cooley1965} & Radix-2 DIF, in place, one butterfly per clock; per-stage rounding, scaling and saturation \eqref{eq:fft}; inverse by conjugation. \\
+Pilot sequence & \cite{gold1967,ts38211} & $c_{\mathrm{init}}=2^{11}(l+1)+1$, indexed by used subcarrier rather than by the NR reference-signal mapping; warm-up by a GF(2) matrix. \\
+LS estimate, interpolation & \cite{coleri2002} & Staggered comb refreshed every four symbols; aged entries rotated by $a_c\theta_l$; $21{,}845/2^{16}\approx1/3$; edge hold; drift, noise and SNR \eqref{eq:cpe}--\eqref{eq:snr} from consecutive estimates of a comb. \\
+MMSE equalizer & \cite{sari1995} & Host-set $\hat\sigma^2$ plus one LSB; 18-bit reciprocal mantissa; rounding, saturation; weight $s_w|\hat H|^2$. \\
+Max-log demapper & \cite{tosato2002} & Opposite sign (positive favors 0); $w$ replaces $|G|^2/4$; rounding, 6-bit saturation. \\
+Pilot-history stage & this work & \eqref{eq:delta}--\eqref{eq:filter}; cleared at the training symbol, active from $l=5$, full band and four-symbol comb only. \\
+Neural demapper & \cite{hubara2016,Rastegari2016XNORNet,Umuroglu2017FINN} & Neurons as a limit on the XOR mismatch count \eqref{eq:neuron}; 8-bit output layer by weight bit planes and AND-popcount \eqref{eq:planes}; sign restoration, 6-bit saturation. \\
+LDPC code, encoder & \cite{gallager1962,ts38212} & BG2 with fixed $Z_c=64$; microcoded encoder that stops after the last sent block; prefix rate matching without circular buffer, redundancy versions or interleaver. \\
+Layered min-sum & \cite{chen2002,hocevar2004} & \eqref{eq:ldpc}: 6-bit input, 8-bit $Q$, cap 31 and factor $\approx3/4$; unsent layers skipped; stop on per-row parity without the sign-change monitor of~\cite[Sec.~IV-B]{hocevar2004}, on a fixed point or at $I_{\max}$; the CRC catches residual errors. \\
+Repetition, CRC-8 & \cite{chase1985,peterson1961} & LLR sum with equal copy weights, $\pm127$ and $\pm31$ clipping, PRBS7 whitening; CRC $x^8+x^2+x+1$, zero initial value; all-zero and zero-LLR blocks rejected. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Host Interface and Firmware}
+A C bridge carries bidirectional UDP payloads between the host and the radios and uses libiio for Pluto data access. Python tools configure the frame, load models, collect captures and run benchmarks. One control bit enables the pilot-history stage with the conventional demapper, and a second enables the neural demapper together with the pilot-history stage it depends on. The three demapper models stay resident in FPGA memory, the receiver selects one from the modulation in use, and the host can replace them through registers without rebuilding the firmware.

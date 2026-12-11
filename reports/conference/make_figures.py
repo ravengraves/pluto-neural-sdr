@@ -11,7 +11,7 @@ OUT = HERE / "figures"
 OUT.mkdir(exist_ok=True)
 
 env = dict(os.environ, PAPER_FIG_DIR=str(OUT))
-for name in ("draw_modem", "draw_model", "draw_soft_demapper"):
+for name in ("draw_modem", "draw_history_demapper"):
     subprocess.run([sys.executable, str(ROOT / "docs" / "figures" / f"{name}.py")], env=env, check=True)
 
 import matplotlib
@@ -26,8 +26,14 @@ def savefig_pdf(self, path, **kw):
     Figure._orig_savefig(self, OUT / (Path(path).stem + ".pdf"), facecolor="white")
 
 Figure._orig_savefig, Figure.savefig = Figure.savefig, savefig_pdf
-for name in ("plot_plane_history", "plot_soft_demapper_selection"):
+for name in ("plot_compact_history",):
     runpy.run_path(str(ROOT / "docs" / "training" / f"{name}.py"), run_name="__main__")
 
 subprocess.run([sys.executable, str(HERE / "draw_floorplan_print.py")], check=True)
+# On-air BLER versus pilot SNR (figure, macros, table bodies) from the repository snapshot of the campaign;
+# run docs/rich_runtime/waterfall/waterfall_stats.py without --snapshot-only to refresh the snapshot first.
+subprocess.run([sys.executable, str(ROOT / "docs" / "rich_runtime" / "waterfall" / "waterfall_stats.py"), "--snapshot-only"],
+               check=True)
+# Power, energy and throughput macros for the implementation section.
+subprocess.run([sys.executable, str(ROOT / "docs" / "rich_runtime" / "power" / "energy.py")], check=True)
 print(sorted(p.name for p in OUT.glob("*.pdf")))

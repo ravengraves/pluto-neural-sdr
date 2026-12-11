@@ -1,0 +1,7 @@
+{
+ "campaign": "/home/dev/data/pluto_compact_tdma_waterfall_20261209",
+ "journal_complete_lines": 2232,
+ "journal_sha256_of_complete_lines": "d5c275aa84eda4034f207a2fd3a6cd187cbd7706e4dc3658f04b6703846c8208",
+ "snapshot_pairs": 2232,
+ "phases_sha256": "b8839c62757dfb99f9f5117d551d939769603f100703cac6c2cde8b85a3a145c"
+}

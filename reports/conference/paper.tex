@@ -10,334 +10,41 @@
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage[caption=false,font=footnotesize]{subfig}
 \usepackage[hidelinks]{hyperref}
 
 \begin{document}
 
-\title{Hardware Implementation of Binary Neural Network Architectures for OFDM Symbol Correction and Soft Demapping}
+\title{Hardware Implementation of Binary Neural Network Architectures for Pilot-History OFDM Soft Demapping}
 \author{\IEEEauthorblockN{Raven Graves}
 \IEEEauthorblockA{\textit{Department of Electrical Engineering} \\
 \textit{The University of Texas at San Antonio}\\
 San Antonio, TX, USA \\
 raven.graves@my.utsa.edu}
-\thanks{Final project report for EE~5283 AI in Cellular Networks, Fall~2026, The University of Texas at San Antonio. Instructor: Dr.~Brian Kelley.}}
+}
 
 \maketitle
 
-\begin{abstract}
-Deploying learned orthogonal frequency-division multiplexing (OFDM) receiver stages inside a low-cost radio requires meeting the timing and resource limits of its embedded FPGA. This paper delivers a complete time-division duplex OFDM modem with two optional binary neural network (BNN) receiver stages, written in Verilog for the Zynq XC7Z010 field-programmable gate array (FPGA) of the ADALM-Pluto software-defined radio and its AD9363 transceiver. The modem uses a 1,024-point fast Fourier transform at 7.68~MS/s with 624 active subcarriers, quadrature phase-shift keying (QPSK), 16- and 64-ary quadrature amplitude modulation (QAM), and a base-graph-2 low-density parity-check (LDPC) code. A 33,312-byte folded BNN predicts in-phase/quadrature corrections for equalized symbols, and a neural soft demapper compiled into one 1,024-row lookup table per modulation (36,864 bits in total) adjusts the reliabilities passed to the LDPC decoder. The default multicast design uses a shift-and-clip plane activation, occupies 4,390 of 4,400 slices, 83.6\% of the lookup tables, 53.5 of 60 block memory tiles and 59 of 80 DSP48E1 arithmetic blocks, and meets timing at 100~MHz. At 906~MHz, three radios sharing time slots delivered 10.14~Mbit/s aggregate goodput using 64-QAM with both stages enabled. In an earlier 2~m benchtop campaign at 906~MHz, at least 51 repetitions per setting compared four receiver modes. At the lowest tested gain for each modulation, enabling both stages changed mean block error rate (BLER) from 21.52\% to 17.37\% for QPSK, from 22.26\% to 19.23\% for 16-QAM, and from 24.28\% to 38.68\% for 64-QAM. Binned by measured pilot signal-to-noise ratio on the steep part of each curve, both stages changed pooled BLER from 6.06\% to 4.69\% for QPSK at 5.0--5.5~dB, from 3.28\% to 0.53\% for 16-QAM at 11.0--11.5~dB, and from 1.14\% to 2.39\% for 64-QAM at 16.0--16.5~dB. A subsequent equal-airtime test on the default multicast image covered nine gains in each direction. Enabling both stages reduced mean 16-QAM BLER by 0.30 percentage points downlink and 1.26 points uplink, and raised 64-QAM uplink BLER by 1.08 points. The hardware description, firmware image, host software and measurement data are available at \href{https://github.com/ravengraves/pluto-neural-modem}{\nolinkurl{github.com/ravengraves/pluto-neural-modem}}.
-\end{abstract}
+\input{sections/00_abstract}
 
-\begin{IEEEkeywords}
-Binary neural networks, field-programmable gate arrays, low-density parity-check codes, neural receivers, orthogonal frequency-division multiplexing, soft demapping, software-defined radio, time-division duplexing
-\end{IEEEkeywords}
+\input{sections/01_intro}
 
-\section{Introduction}
-\subsection{Motivation}
-An OFDM receiver can compensate for a linear channel with one complex equalizer coefficient per subcarrier, but that operation does not necessarily remove signal-dependent distortion or make the soft-bit reliabilities well calibrated. Receiver-side learning can address the residual errors without changing the transmitted waveform. The practical question is whether the learned blocks can operate within the timing and resource limits of the radio itself. We investigate two insertion points in an otherwise conventional receiver: an additive correction in the equalized constellation and a remapping of the bit reliabilities supplied to the low-density parity-check (LDPC) decoder~\cite{gallager1962}. Independent bypass controls allow both blocks to be tested against the same baseline.
+\input{sections/02_related}
 
-The target band adds a practical motivation. In the United States, the 902--928~MHz band is open to unlicensed operation under Part~15 of the Federal Communications Commission rules, which permit digitally modulated systems with a 6~dB bandwidth of at least 500~kHz, up to 1~W of conducted output power, a power spectral density of at most 8~dBm in any 3~kHz, and antenna gains up to 6~dBi without a power reduction~\cite{fcc15247}. A wideband OFDM link such as this one, which occupies 4.68~MHz, therefore fits the digital-modulation rules without frequency hopping and without an individual license, although the released firmware has not been certified and all measurements here were made at low power on a bench. The band is also attractive for range: free-space path loss at 906~MHz, the carrier used for every measurement in this paper, is about 8.5~dB lower than at 2.4~GHz for the same distance and antenna gains. Sub-gigahertz links in common use tend to trade data rate for range, and the higher-rate radios that exist are largely closed designs. An open implementation, with its hardware description, firmware, host tools, training code and measurements all published, lets others inspect, reproduce and modify a megabit-class link on inexpensive hardware. Range is ultimately limited by the block error rate near the decoding threshold, which is the regime the two learned stages target: a receiver that decodes reliably at lower received power can operate farther from the transmitter. This paper measures that regime by reducing transmit gain at short distance; it does not report range measurements.
+\input{sections/03_system}
 
-\subsection{Contributions}
-\begin{enumerate}
-\item A bidirectional OFDM modem for the ADALM-Pluto FPGA, with a project-specific TDD frame, NR-derived modulation and coding primitives, and an over-the-air profile header.
-\item Two independently switchable learned stages: a binary-network I/Q correction plane indexed by frequency group and constellation location, and a lookup-table soft demapper compiled from a trained binary network.
-\item A labeled capture and replay pipeline that reconstructs transmitted codewords from payload seeds and evaluates candidate models using the integer receiver.
-\item A post-route resource and timing report, four-mode over-the-air BLER measurements against transmit gain and against measured pilot SNR, and a separate three-radio UDP goodput test.
-\end{enumerate}
+\input{sections/04_fpga}
 
-\subsection{Paper Organization}
-Section~II reviews the relevant receiver and BNN literature. Sections~III--V describe the air interface, FPGA architecture, and learned stages. Section~VI describes capture and training, Sections~VII and~VIII report implementation and on-air results, and Sections~IX and~X discuss limitations and conclusions.
+\input{sections/05_demapper}
 
-\section{Background and Related Work}
-\subsection{Background}
-The receiver transforms each OFDM symbol into subcarriers and uses pilots to estimate the complex channel response. Gray demapping converts the resulting constellation samples into signed log-likelihood ratios (LLRs), which the LDPC decoder uses as soft evidence. An additive symbol correction changes the input to the demapper; a learned LLR map changes the evidence given to the decoder without changing the code. Binary weights and activations allow inner products to be implemented with XNOR and population count, as illustrated by binarized neural networks, XNOR-Net and the FINN FPGA framework~\cite{hubara2016,Rastegari2016XNORNet,Umuroglu2017FINN}.
+\input{sections/06_training}
 
-\subsection{Related Work}
-Dimitrov describes iterative distortion cancellation and symbol-based equalization for nonlinear links~\cite{Dimitrov2015NonlinearCancellation,Dimitrov2017SymbolEqualization}. These approaches motivate symbol-domain correction but are distinct from predicting compact correction tables from receiver features. De Gaudenzi et al. analyze coded APSK over nonlinear satellite channels, where amplifier-induced constellation warping degrades demodulation, and compare transmitter pre-distortion with receiver-side compensation~\cite{DeGaudenzi2006NonlinearAPSK}; their setting is single-carrier satellite rather than OFDM.
+\input{sections/07_impl}
 
-Pihlajasalo et al. and Xie et al. study neural reception with amplifier nonlinearities or clipping~\cite{Pihlajasalo2023DeepOFDM,Xie2022RobustOFDM}. Brennsteiner et al. implement a real-time-capable FPGA accelerator for neural OFDM channel estimation and detection, with 6-bit weights and a simulated channel~\cite{Brennsteiner2022RealtimeOFDM}. Soltani et al. replace channel estimation, demapping and decoding with individually swappable neural blocks, compress them for FPGA deployment and evaluate them on simulated and over-the-air data~\cite{Soltani2022NeuralOFDM}; this is the closest prior work and is compared directly in Section~\ref{sec:soltani}. LLRnet is related at the soft-output boundary~\cite{Shental2019LLRnet}, and pilot-based adaptation is a possible extension rather than a feature of the present implementation~\cite{Park2021MetaDemodulation}. Table~\ref{tab:related} contrasts the processing focus of each work without treating results obtained on different waveforms or hardware as comparable benchmarks.
+\input{sections/08_eval}
 
-Che et al. are the closest prior use of binary networks in a communication link~\cite{Che2022BNNComm}. They build an end-to-end autoencoder in which both the transmitter and the receiver are BNNs based on the ReActNet structure, and report performance similar to convolutional and dense autoencoders with storage reduced to about one seventh and computation to about one fifth. Their evaluation is a simulation over additive white Gaussian noise and Rayleigh channels; FPGAs are named as a target but no hardware is built. The present work differs in three ways. It keeps a conventional OFDM transmitter and receiver and adds binary stages at two points, so each stage can be bypassed and compared with the same baseline. It implements the network in an FPGA next to the rest of the modem and reports its resource and timing cost. It measures block errors over the air, including a modulation, 64-QAM, where the learned stages made the result worse.
-
-\begin{table}[!t]
-\caption{Receiver Processing in Selected Prior Work}
-\label{tab:related}
-\centering
-\begin{tabular}{@{}lp{0.60\columnwidth}@{}}
-\toprule
-Work & Processing focus \\
-\midrule
-Dimitrov~\cite{Dimitrov2017SymbolEqualization} & Symbol-based correction in nonlinear satellite links \\
-Pihlajasalo et al.~\cite{Pihlajasalo2023DeepOFDM} & Learned OFDM reception with amplifier nonlinearity \\
-Brennsteiner et al.~\cite{Brennsteiner2022RealtimeOFDM} & Real-time-capable neural channel estimation and detection on an RFSoC FPGA (simulated channel) \\
-Soltani et al.~\cite{Soltani2022NeuralOFDM} & Swappable neural channel-estimation, demapping and decoding blocks; compressed for FPGA; over-the-air data \\
-Shental and Hoydis~\cite{Shental2019LLRnet} & Neural approximation of soft demapping \\
-Che et al.~\cite{Che2022BNNComm} & End-to-end autoencoder with binary transmitter and receiver networks (simulated AWGN and Rayleigh channels) \\
-\textbf{This work} & \textbf{Independently bypassable I/Q and LLR stages inside a Pluto FPGA modem} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Comparison With Soltani et al.}
-\label{sec:soltani}
-Soltani et al.~\cite{Soltani2022NeuralOFDM} share the central idea of this work: learned blocks that can each be exchanged with the conventional block. Table~\ref{tab:soltani} places the two systems side by side. The designs differ in where the learned stages sit and in how they are made small. Soltani et al. replace whole blocks with dense and recurrent networks of about 3.1 million parameters in total and compress them by pruning and mixed fixed-point and power-of-two quantization. This work keeps the conventional equalizer, demapper and LDPC decoder and inserts two small corrections around the demapper, using binary weights for one and a compiled lookup table for the other, so that both run inside the receive chain of the radio's own FPGA.
-
-The reported results are not directly comparable. Soltani et al. report bit error rate (BER) after decoding against signal-to-noise ratio (SNR) for 16-QAM with a rate-1/2 convolutional code, computed on recorded packets: an average BER reduction of 61\% on simulated data and 10\% on over-the-air data, with the demapper network alone giving up to 20\% over the air. This work reports BLER of an LDPC code at fixed transmit gains, measured live. For 16-QAM at the lowest tested gain, enabling both stages changed mean BLER from 22.26\% to 19.23\% over 51 repetitions, a relative reduction of 14\%; for QPSK the stages also lowered BLER, and for 64-QAM they raised it. A second campaign recorded BLER against an SNR estimate taken from the pilots (Section~\ref{sec:snr}); at 11.0--11.5~dB, inside the range Soltani et al.\ tested, both stages lowered pooled 16-QAM BLER from 3.28\% to 0.53\%. Two gaps still prevent a like-for-like statement: the receiver counts block errors but not bit errors, and the pilot-based estimate is an effective SNR that includes synchronization and channel-variation error, so it is not the same quantity as the SNR axis of Soltani et al.
-
-\begin{table*}[!t]
-\caption{Comparison With the Modular Neural Receiver of Soltani et al.~\cite{Soltani2022NeuralOFDM}}
-\label{tab:soltani}
-\centering
-\begin{tabular}{@{}p{0.17\textwidth}p{0.38\textwidth}p{0.38\textwidth}@{}}
-\toprule
- & Soltani et al. & \textbf{This work} \\
-\midrule
-Waveform and code & IEEE 802.11a OFDM, 16-QAM, rate-1/2 convolutional code & Project-specific OFDM, QPSK, 16-QAM and 64-QAM, NR base-graph-2 LDPC \\
-Learned stages & Channel estimator, demapper and decoder networks, each swappable with the conventional block & I/Q symbol-correction plane and LLR soft demapper, each bypassable \\
-Model size & About 3.1 million parameters in total; the 16-QAM demapper has 144 & Plane: 236,396 parameters folded to 33,312 bytes; demapper: one 1,024-row table per modulation, 36,864 bits in total \\
-Compression & Block-based pruning; mixed fixed-point and power-of-two quantization & Binary weights; exhaustive compilation to lookup tables \\
-Hardware & FPGA emulation for resources; latency measured on an Ettus X310 (Kintex-7; about \$11,500 in 2026, without RF daughterboards) at 100~MHz & ADALM-Pluto (Zynq XC7Z010; about \$230 in 2026); complete modem placed and routed at 100~MHz \\
-Stage latency & Compressed demapper 0.89~$\mu$s per symbol (one subcarrier), channel estimator 0.33~ms per packet preamble (all 52 subcarriers), decoder 38.19~$\mu$s & Demapper 0.01~$\mu$s per subcarrier (one clock at 100~MHz), 6.24~$\mu$s for all 624 subcarriers of a symbol; channel estimation and equalization about 13~$\mu$s per symbol (all 624 subcarriers); plane completes within one OFDM symbol period (143~$\mu$s) for all eight 78-subcarrier groups \\
-Evaluation & Recorded packets: simulated, and about 17,000 over the air at 11--24~dB SNR & Live link, at least 51 runs per setting at three transmit gains per modulation \\
-Metric & BER against SNR & BLER against transmit gain and against pilot-estimated SNR \\
-Reported result & Average BER lower by 61\% (simulated) and 10\% (over the air) & Mean BLER 21.52\% to 17.37\% (QPSK), 22.26\% to 19.23\% (16-QAM), 24.28\% to 38.68\% (64-QAM) at the lowest gains \\
-\bottomrule
-\multicolumn{3}{@{}p{0.95\textwidth}@{}}{\footnotesize Prices are the author's estimates from manufacturer and distributor list prices in U.S. dollars, December 2026; Soltani et al. do not report a cost.}\\
-\end{tabular}
-\end{table*}
-
-\section{System Model and Air Interface}
-\subsection{OFDM Numerology and Frame Profile}
-The modem samples at 7.68~MS/s and uses a 1,024-point transform, giving 7.5~kHz subcarrier spacing. The full payload band is organized into eight groups of 78 subcarriers. QPSK, 16-QAM and 64-QAM use NR Gray mappings~\cite{ts38211}. The lead radio (NR) advertises the modulation, coding and slot parameters in a bootstrap header in OFDM symbol zero; the peer (UE) validates it before applying the profile. The acquisition carrier, payload band and local slot ownership must still be configured. The framing and pilot layout are project-specific, not a complete NR air interface.
-\subsection{Coding, Synchronization and Equalization}
-The LDPC code uses the NR base-graph-2 parity-check matrix lifted with $Z_c=64$, giving $K=10Z_c=640$ information bits per codeword~\cite{ts38212}. The surrounding procedure is not NR-compliant, by design, to save FPGA area. First, the lifting size is fixed. NR code-block segmentation would select $Z_c=72$ with filler bits for a 640-bit block; here every block is exactly one 80-byte segment of a header byte, 78 payload bytes and an 8-bit cyclic redundancy check, so one shift table in read-only memory and a fixed 64-bit-wide datapath serve every block. Second, rate matching is a prefix: after the first $2Z_c$ systematic bits are punctured as in NR, the transmitter sends the first $E=64\,e$ of the 3,200 coded bits, where $e$ is a configurable count of 64-bit words, instead of using the NR circular buffer, redundancy versions and bit interleaver. The receiver loads zeros for the untransmitted tail with one comparison per word, the encoder stops once the last transmitted parity word is written, and the decoder processes only the parity-check layers that involve transmitted bits. Repeated transmissions can be combined in the soft domain~\cite{chase1985}. The receiver uses Schmidl--Cox synchronization~\cite{schmidl1997}, an FFT, least-squares channel estimation on comb pilots with linear interpolation between them~\cite{coleri2002}, and one-tap minimum mean-square-error equalization of each subcarrier~\cite{sari1995}, $X = Y H^{*}/(|H|^{2}+\sigma^{2})$, before symbol correction and soft demapping.
-\subsection{TDD Slot Schedule}
-A repeating superframe allocates transmit and receive opportunities by slot. Slot zero is the reference downlink; separate uplink masks give multiple UEs disjoint transmit opportunities. The TDD controller releases frames at slot boundaries, and a UE suppresses uplink transmission if the advertised payload band does not match its local setting.
-
-\subsection{Relation to 3GPP Functional Splits}
-In the terms of the functional split options that 3GPP studied for the NR radio access network~\cite{tr38801}, this design is closest to Option~6, the MAC--PHY split: the complete physical layer and the RF front end are in the radio unit, and only payload bytes cross the interface to the host. Slot timing for time-division access is also kept in the FPGA. The intra-PHY splits, Options~7-1 and 7-2, leave only the FFT, cyclic-prefix removal and, for 7-2, resource de-mapping in the distributed unit for the uplink, and place the rest of the physical layer in the central unit. Equalization, demapping and decoding, and therefore both learned stages of this work, would sit in the central unit under those splits. Here they run in the radio's FPGA, so the question studied is whether learned receiver stages fit at the radio end of the split.
-
-\section{FPGA Architecture}
-\subsection{TX/RX Engine Pipeline}
-
-Fig.~\ref{fig:engine} shows the TX and RX engines, which share one memory-based radix-2 FFT between the transmit and receive paths.
-
-\subsection{Shared FFT}
-The transform is a radix-2 fast Fourier transform (FFT)~\cite{cooley1965} in its decimation-in-frequency form, implemented as a memory-based, in-place core with a single butterfly. A 1,024-point transform runs ten stages of 512 butterflies, one butterfly per clock, and takes about 5,190 clocks, or about 52~$\mu$s at 100~MHz. One core serves both directions: an arbiter alternates between the transmit inverse transform and the receive forward transform. The design makes no algorithmic change and is not faster than published FFT processors. A pipelined radix-$2^2$ single-path delay-feedback processor~\cite{he1996} accepts one sample per clock, so in continuous operation it sustains one 1,024-point transform every 1,024 clocks, about one fifth of the clocks used here. For $N=1{,}024$ it needs $\log_4 N - 1 = 4$ complex multipliers, a butterfly in each of its ten stages and $N-1 = 1{,}023$ words of delay memory, against one butterfly with one complex multiplier here. The single-butterfly form was chosen for area. It uses four DSP48E1 blocks and five 18-kbit block memories, and the shared FFT accounts for 1,578 of the 36,724 placed cells, about 4\%. It is fast enough because an OFDM symbol of 1,096 samples at 7.68~MS/s spans 14,270 processing clocks, while one transmit and one receive transform together need about 10,400. Three implementation details keep the core small. Each frame buffer is split into two banks by address parity, so the two operands of every butterfly lie in different banks and each bank needs one read and one write per clock. Per-stage scaling and rounding are folded into the DSP arithmetic. The core was written against a fixed-point software model that the offline replay pipeline also uses.
-
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=0.93\textwidth]{figures/modem_engine.pdf}
-\caption{TX and RX engine pipeline of the Pluto OFDM modem. Transmit and receive datapaths run on the sample clock; the shared FFT and the receive decoding chain run on the 100~MHz processing clock. Green boxes are datapath engines, gold are buffers, purple is the shared FFT, red are the optional neural stages, blue is control and host logic, and gray is the Analog Devices shell. An OFDM symbol spans 14,270 processing clocks. Within it the shared FFT needs about 5,190 clocks for each of the TX and RX transforms; the other blocks run concurrently, with the neural LLR lookup taking one clock per tone. The LDPC decoder is capped at 31 iterations in hardware and was run with six in the measurements.}
-\label{fig:engine}
-\end{figure*}
-\subsection{Host Interface and Firmware}
-A C bridge carries bidirectional UDP payloads between the host and the radios and uses libiio for Pluto data access. Python tools configure the frame, load models, collect captures and run benchmarks. Independent AXI controls select bypass or learned processing, and model images can be loaded into FPGA RAM without rebuilding the firmware.
-
-\section{Neural Receiver Stages}
-\subsection{I/Q Symbol-Correction Plane}
-
-The plane represents the residual correction as an $8\times8$ constellation grid with a two-component offset per cell. Each frequency group uses pilot-derived channel estimates, pilot age, phase drift and reliability features. A thermometer encoding feeds two 256-wide binary layers; a modulation-specific head emits the 128 grid coordinates. One correction table serves each 78-subcarrier group.
-
-Fig.~\ref{fig:fold} shows how the Keras~\cite{chollet2015keras} layers of the plane, built with the kerasbnn library~\cite{graves2026kerasbnn}, fold into the binary image stored on the FPGA.
-
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=\textwidth]{figures/model_fold.pdf}
-\caption{Symbol-correction plane: Keras layers (left) and the folded binary image loaded onto the FPGA (right). Thresholds, binary weights, batch-normalization and bias terms fold into 16-bit thresholds and affine words, in the manner of FINN~\cite{Umuroglu2017FINN}, giving a 33,312-byte image, 28$\times$ below float32.}
-\label{fig:fold}
-\end{figure*}
-\subsection{Neural Soft Demapper}
-
-The soft demapper takes the conventional per-bit metric, bit position and a quantized reliability bin. The modulation selects the resident table. Because the encoded input domain has only 1,024 addresses, the host enumerates the trained function and loads the resulting table before operation. This leaves the FPGA with a block-RAM lookup rather than a second runtime neural arithmetic engine.
-
-The neural soft demapper is trained as a small program and compiled into lookup tables, as summarized in Fig.~\ref{fig:demapper}.
-
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=\textwidth]{figures/soft_demapper.pdf}
-\caption{Neural soft demapper: the trained program (left) is compiled into one 1,024-row table per modulation, with 6 bits per Gray bit pair (6,144, 12,288 and 18,432 bits; 36,864 bits in total), held in block RAM so that no arithmetic is needed at run time (right).}
-\label{fig:demapper}
-\end{figure*}
-
-\section{Training and Data Collection}
-\subsection{Over-the-Air Capture Pipeline}
-The recorder saves pre-correction I/Q samples, payload seeds, receiver settings, correction-enable readbacks and file checksums. For retraining, three Pluto radios took turns transmitting and receiving on all six directed links. For each link and modulation, a baseline sweep located eight transmit gains across the BLER transition. Across the 18 sweeps, the lowest-error settings measured 0--0.15\% BLER and the highest-error settings measured 79--92\%. Independent payload seeds supplied one training, one validation and one test capture at every setting. The 432 captures yielded 6,912 independently labeled frames and 156,672 codeword observations, divided equally among the splits. The known payload repeats within a capture. All three radios appear in each split, so the held-out test measures generalization to fresh captures on these radios. Offline replay compares receiver modes on identical I/Q samples.
-\subsection{Training Procedure and Validation}
-
-The plane's recorded training history contains 4,448,559 training and 633,765 validation subcarrier groups. Its objective is the sum of symbol mean-square error and eight times bit cross-entropy. The checkpoint kept is epoch~1, where validation loss was lowest; on that validation set it improved error-vector magnitude from $-4.02$ to $-4.51$~dB.
-
-Starting from the previous receiver, four Adam schedules fine-tuned the plane affine coefficients and the soft-demapper integer head. Two also learned the binary demapper thresholds. Updates used 64 new and 16 historical measured codewords, with a further eight labeled simulation examples contributing 12.5\% of the objective. A smooth block-error surrogate propagated through six LDPC iterations. For 64-QAM, where the previous head increased validation errors, two additional trials started with an identity demapper. The binary plane trunk remained fixed.
-
-Fig.~\ref{fig:training} shows eight checkpoints per trial. A fixed probe of 12 codewords per capture identified candidate checkpoints. Exact decoded errors on the full validation split ranked the finalists with both stages enabled. The selected checkpoints were step~96 at learning rate 0.05 for QPSK, step~48 at 0.10 with trainable thresholds for 16-QAM, and step~8 at 0.05 from the identity initialization for 64-QAM. The exported tables reproduced the selected model outputs. We froze all three programs before decoding held-out captures.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/three_radio_tuning.pdf}
-\caption{Three-radio tuning on fixed probes of 576 codewords per split and modulation. Top: training and validation smooth block loss at a common temperature of 4 for the selected schedule. Bottom: exact validation BLER for each schedule, with both neural stages enabled. Head and binary schedules start at the previous model; binary schedules also fit thresholds. Identity schedules start at a conventional clipped soft output. Circles outline the checkpoints selected on full validation.}
-\label{fig:training}
-\end{figure*}
-
-On identical held-out I/Q data, the previous and selected receivers with both stages enabled gave 25.56\% and 25.62\% QPSK BLER, 30.97\% and 29.98\% for 16-QAM, and 38.31\% and 28.74\% for 64-QAM. Across 52,224 codewords this reduced block errors from 17,633 to 14,965. For 64-QAM, every address in the selected soft-demapper table reproduces the clipped input: its benefit relative to the previous program came from removing a detrimental mapping. With both stages disabled, 64-QAM BLER was 28.11\%.
-
-\subsection{Shift-and-Clip Activation}
-A separate validation experiment replaced the plane's tanh table with $q=\mathrm{clip}(2^s y,-128,127)$ and returned $16q$ in the existing I/Q correction units. Training-only calibration selected $s=1,2,0$ for QPSK, 16-QAM and 64-QAM. The mapping needs constant shifts and saturation. Verilator matched the integer reference for 11,264 output comparisons. The LDPC soft-input width was unchanged.
-
-With a cosine learning-rate schedule and both stages enabled, the primary seed gave 2,072, 5,344 and 6,957 validation errors respectively, compared with 2,076, 5,464 and 7,082 for the frozen tanh-plane models. A second optimizer seed gave 2,080, 5,389 and 6,975 errors. The largest repeatable reduction relative to the tanh models occurred for 16-QAM and 64-QAM; the QPSK difference changed sign. Fig.~\ref{fig:hardclip} reports both seeds. The shift-and-clip figures use the training and validation captures. The initial on-air comparison used the frozen tanh-plane programs.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{../../docs/training/activation_ablation_raw/hardclip_training.pdf}
-\caption{Shift-and-clip tuning. Each trace uses fixed probes of 1,536 codewords per split and modulation. The upper panels show a common smooth block loss and the lower panels show exact BLER after six LDPC iterations. Solid and dashed lines distinguish independent optimizer seeds; dotted lines show fixed-rate validation. Open markers identify checkpoints chosen by full-validation BLER.}
-\label{fig:hardclip}
-\end{figure*}
-
-\section{Implementation Results}
-\subsection{Resource Utilization}
-
-\begin{table}[!t]
-\caption{Default Multicast Hard-Clip Image (Z-7010)}
-\label{tab:util}
-\centering
-\begin{tabular}{lccc}
-\toprule
-Resource & Used & Available & Used (\%) \\
-\midrule
-Slices & 4,390 & 4,400 & 99.77 \\
-Slice LUTs & 14,708 & 17,600 & 83.6 \\
-Registers & 16,527 & 35,200 & 47.0 \\
-Block RAM tiles & 53.5 & 60 & 89.2 \\
-DSP48E1 & 59 & 80 & 73.8 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Timing Closure}
-The post-route figures in Table~\ref{tab:util} cover the complete firmware image, including the Analog Devices shell. Vivado~2025.2~\cite{vivado} reports nonnegative setup and hold slack at all routed endpoints of the default hard-clip image. Slice occupancy, not the raw LUT count, is the tightest reported resource limit.
-With addressed multicast and packet alignment enabled in both builds, replacing the plane activation ROM with signed clipping reduced block RAM from 54 to 53.5 tiles (one RAMB18). The complete tanh and hard-clip implementations used 14,687 and 14,688 LUTs, 16,551 and 16,526 registers, and 4,393 and 4,396 slices respectively. Both used 59 DSPs. Routed worst setup/hold slack was $+0.022/+0.050$~ns for multicast with tanh and $+0.225/+0.011$~ns for multicast with hard clipping. The released hard-clip image in Table~\ref{tab:util} also preserves session telemetry across profile changes and latches decoder energy at block ownership transfer. Its routed worst setup/hold slack is $+0.275/+0.014$~ns.
-
-\subsection{Floorplan}
-
-Fig.~\ref{fig:floorplan} shows the earlier frame-profile build, colored by functional sub-block.
-
-\begin{figure}[!t]
-\centering
-\includegraphics[width=\columnwidth]{figures/floorplan_detail.pdf}
-\caption{Floorplan of the OFDM modem bitstream on the Pluto XC7Z010 (routed placement, Vivado~2025.2, 100~MHz processing clock). Each slice, block RAM and DSP site is colored by the block owning most of its placed cells; legend counts are placed leaf cells, and dashed boxes are clock regions. Timing closes at +0.318~ns setup and +0.014~ns hold on the 100~MHz clock and +0.097~ns on the sample clock, with 4,399 of 4,400 slices occupied.}
-\label{fig:floorplan}
-\end{figure}
-
-\section{Experimental Evaluation}
-\subsection{Test Setup}
-The earlier fixed-profile BLER campaign used two ADALM-Pluto radios on a benchtop with approximately 2~m spacing between the radios at 906~MHz, firmware version \texttt{0x0007ffff}, full band, one transmission per block, six LDPC iterations and 1,280 transmitted coded bits per 640-bit block. Each phase offered 200 seeded 256-byte UDP datagrams in two seconds. At each gain, the four receiver modes shared the payload sequence and ran in counterbalanced order. Hardware BLER was computed as bad blocks divided by the sum of bad, good and idle blocks, including background traffic; it is not the same as UDP packet loss.
-
-The original five-run sweep selected three gains per modulation using the baseline BLER. The historical fixed-gain comparison uses every subsequent two-second repetition at those gains, from four sessions: ten from the first fixed-gain replication, 21 from the extended fixed-gain session, and 20 or 21 from the two pilot-SNR sweeps of Section~\ref{sec:snr}, which include the same nine gains. This gives $n = 52$ for QPSK and $n = 51$ for 16-QAM and 64-QAM. Each repetition covers all four receiver modes with the same payload seed. The five gain-selection repetitions are excluded. The channel was better during the SNR sweeps (both-off BLER of 5\% to 8\% at the lowest gains, against 31\% to 37\% in the fixed-gain sessions), so the means blend two operating points and the paired differences are the more reliable comparison.
-\subsection{BLER Sweeps}
-Fig.~\ref{fig:bler} shows all repetitions at the three gains for each modulation. Table~\ref{tab:bler} lists the means at the lowest gain.
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/bler_fixed_gain_replication.pdf}
-\caption{Measured block error rate (BLER) for the four receiver modes at fixed transmit gains: both neural stages off, soft demapper only, correction plane only, and both on. Bars are the mean of $n = 52$ (QPSK) or $n = 51$ (16-QAM, 64-QAM) runs per gain and receiver mode (1,848 receiver-mode windows in total) over a 2~m link at 906~MHz, and red whiskers are $\pm 1$ bootstrap standard error of the mean (10,000 resamples of the runs). The vertical scale differs between panels.}
-\label{fig:bler}
-\end{figure*}
-
-\begin{table}[!t]
-\caption{Mean BLER (\%) at the Lowest Tested Gain, At Least 51 Repetitions}
-\label{tab:bler}
-\centering
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-Receiver mode & QPSK & 16-QAM & 64-QAM \\
-TX gain & $-32$ dB & $-27$ dB & $-22.5$ dB \\
-\midrule
-Both off & 21.52 & 22.26 & 24.28 \\
-Plane only & 20.00 & 22.64 & 25.98 \\
-Soft demapper only & 19.21 & 22.48 & 38.73 \\
-Both on & 17.37 & 19.23 & 38.68 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-At the gains in Table~\ref{tab:bler}, mean within-repetition differences (both on minus both off, in percentage points) and nominal paired 95\% Student $t$ intervals were QPSK $-4.15$ $[-7.50,-0.79]$, 16-QAM $-3.03$ $[-6.39,+0.32]$, 64-QAM $+14.39$ $[+9.07,+19.71]$. The interval favored enabling both stages for QPSK and disabling them for 64-QAM, and it included zero for 16-QAM. In the 31 fixed-gain repetitions alone, the corresponding differences were $-6.41$, $-4.64$, $+16.48$ percentage points, and in the 20 or 21 SNR-sweep repetitions alone they were $-0.81$, $-0.54$, $+11.15$. Successive windows share the same two radios and bench environment.
-
-We also compared the previous and tuned tanh-plane programs on the same firmware across nine gains per modulation. Five repetitions per program, modulation and gain gave 1,080 two-second windows (20,103,687 observed blocks). Averaging equally across gains within each repetition, the tuned model's both-on minus both-off differences in percentage points were $-5.86$ (95\% paired interval $[-9.51,-2.21]$) for QPSK, $-1.41$ $[-7.37,4.56]$ for 16-QAM and $+1.68$ $[-4.77,8.13]$ for 64-QAM. The previous 64-QAM model gave $+12.10$ $[6.08,18.11]$. Relative to each program's own off windows, tuning reduced the 64-QAM penalty by 10.41 points (95\% interval 2.75--18.08). These intervals use five bench repetitions.
-
-\subsection{BLER Versus Measured Pilot SNR}
-\label{sec:snr}
-Fixed transmit gain does not fix the channel: mean BLER at the same gain differed several-fold between sessions. A second campaign therefore logged an SNR estimate with every measurement. The host read the pilot signal and noise registers every 100~ms during payload transmission and computed effective pilot SNR as $10\log_{10}(2\,P_{\mathrm{sig}}/P_{\mathrm{noise}}-1)$~dB, where the factor of two follows the equalizer register scaling. Two sessions on the same 2~m, 906~MHz link swept nine transmit gains per modulation in 0.5~dB steps and produced 2,196 two-second windows covering 40.5~million blocks. Windows were grouped by mean SNR into 0.5~dB bins for each modulation and receiver mode.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/bler_snr_waterfall.pdf}
-\caption{Measured BLER against effective pilot SNR for the four receiver modes. Each point pools the blocks of all two-second windows whose mean SNR falls in one 0.5~dB bin, and is drawn at the mean SNR of that bin; bins with fewer than three windows are omitted (2,144 of 2,196 windows shown). Red whiskers are $\pm 1$ bootstrap standard error of the pooled BLER (10,000 resamples of whole windows). An open triangle marks a bin with no block errors, drawn at one block in the observed total.}
-\label{fig:snr}
-\end{figure*}
-
-\begin{table}[t]
-\caption{Pooled BLER (\%) in One Measured-SNR Bin per Modulation}
-\label{tab:snr}
-\centering
-\begin{tabular}{lccc}
-\toprule
- & QPSK & 16-QAM & 64-QAM \\
-Pilot SNR (dB) & 5.0--5.5 & 11.0--11.5 & 16.0--16.5 \\
-\midrule
-Both off & 6.06 & 3.28 & 1.14 \\
-Plane only & 8.46 & 1.36 & 0.92 \\
-Soft demapper only & 2.96 & 3.05 & 2.49 \\
-Both on & 4.69 & 0.53 & 2.39 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Fig.~\ref{fig:snr} shows the resulting curves and Table~\ref{tab:snr} lists one bin on the steep part of each curve. In those bins, enabling both stages lowered pooled BLER for QPSK and 16-QAM and raised it for 64-QAM, the same direction as the fixed-gain result. Each bin holds 8 to 24 windows per mode, so single-bin differences carry substantial uncertainty. At higher SNR the modes separate more clearly. With the soft demapper off, residual BLER stayed near $10^{-4}$: above 13~dB for 16-QAM it was $2.0\times10^{-4}$ with both stages off, and above 18.5~dB for 64-QAM it was $3.5\times10^{-4}$. With both stages on, the same ranges gave 0 errors in 1.27~million blocks for 16-QAM and 6 errors in 0.95~million blocks for 64-QAM. These thresholds were chosen after inspecting the curves, the modes do not share identical SNR samples within a bin, and all windows come from one pair of radios, so the floor difference is an observation to confirm and not a controlled result.
-
-\subsection{Equal-Airtime Multicast Waterfalls}
-Two radios approximately 2~m apart at 906~MHz exchanged seeded 256-byte datagrams simultaneously at 100 packets/s per sender. The NR owned the reference slot and the UE owned the other two slots, giving each two data frames per superframe. Each firmware was tested at nine TX gains per modulation and direction, in four receiver modes, for five repetitions. Payload seeds matched across modes and firmware. The TX gain is the programmed hardware setting in dB. The pilot estimate and counter windows cover the same two seconds.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.88\textwidth]{../../docs/neural_llr/multicast_duplex/hardclip/duplex_tx_gain.pdf}
-\caption{Default shift-and-clip multicast firmware on the equal-airtime link. Points are mean observed-block BLER at each transmitter gain. Whiskers show one standard error where the lower endpoint is positive. Open downward triangles mark zero errors at one over the observed block count.}
-\label{fig:duplexgain}
-\end{figure*}
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.88\textwidth]{../../docs/neural_llr/multicast_duplex/hardclip/duplex_pilot_snr.pdf}
-\caption{Bidirectional measured-pilot-SNR waterfalls on the same default image. Each point pools observed blocks from at least three windows within a 0.5~dB bin. Disconnected points indicate missing bins and open triangles mark zero observed errors.}
-\label{fig:duplexsnr}
-\end{figure*}
-
-\begin{table}[t]
-\centering\footnotesize\setlength{\tabcolsep}{1.7pt}
-\caption{Equal-Airtime BLER and Paired Changes}
-\label{tab:duplex}
-\begin{tabular}{llrrrr}
-\toprule
-RX & Mod. & Off (\%) & Both (\%) & $\Delta\pm$SD (pp) & 95\% CI (pp) \\
-\midrule
-UE & QPSK & 0 & 0.0011 & $+0.0011\pm0.0024$ & $[-0.0019,+0.0041]$ \\
-UE & 16-QAM & 0.59 & 0.29 & $-0.30\pm0.10$ & $[-0.42,-0.18]$ \\
-UE & 64-QAM & 6.08 & 6.46 & $+0.38\pm0.49$ & $[-0.22,+0.98]$ \\
-NR & QPSK & 1.77 & 1.42 & $-0.35\pm1.30$ & $[-1.96,+1.27]$ \\
-NR & 16-QAM & 3.87 & 2.62 & $-1.26\pm0.31$ & $[-1.65,-0.87]$ \\
-NR & 64-QAM & 35.46 & 36.54 & $+1.08\pm0.40$ & $[+0.59,+1.58]$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Figs.~\ref{fig:duplexgain} and~\ref{fig:duplexsnr} cover 10,680,106 counted blocks in 1,080 directional windows. Every directional window yielded both BLER and pilot SNR. In downlink QPSK, bypassed BLER was zero while 21.98\% of offered UDP datagrams were lost. Undetected headers can suppress the block count, so the release also reports packet loss for all offered datagrams. Table~\ref{tab:duplex} averages both-on minus off over matched gains within each repetition. The sample standard deviations and Student intervals use five repetition-level differences per row. The individual paired intervals favor both stages for 16-QAM in each direction, and bypass for 64-QAM on the uplink. Both QPSK intervals and the 64-QAM downlink interval include zero. The reference firmware and final firmware ran in separate sessions. After subtracting each session's own bypass result, the six hard-clip versus tanh intervals all included zero. The sessions also differed in weights and the two receiver RTL fixes.
-
-\subsection{Three-Radio Throughput}
-A separate 906~MHz test used one lead radio and two UEs with distinct uplink slots, with the three radios about 1~m apart on a bench. At 64-QAM and an offered load of 9~Mbit/s per sender, the initial configuration delivered $9.01\pm1.37$~Mbit/s aggregate UDP payload goodput over five independently restarted 15~s runs. The equal 2/2/2 frame allocation with both learned stages enabled delivered $10.14\pm1.24$~Mbit/s over five runs. The aggregate counts the common downlink only once and includes both uplinks; the plus/minus quantities are sample standard deviations. These are saturation measurements under different slot allocations, not an estimate of the throughput gain attributable to the learned stages.
-
-\section{Discussion and Limitations}
-The tight slice budget shows why compiling the demapper into RAM matters, but full-design utilization does not measure the marginal hardware cost of either learned stage. The two-radio bench results do not establish generalization across devices, motion, interference or channel conditions. The pilot-based SNR is an effective estimate that includes synchronization and channel-variation error, and the experiments did not separately identify amplifier nonlinearity, synchronization errors and other impairments. The earlier 64-QAM soft table raised BLER near the decoding threshold; the selected replacement compiles to identity. Its plane remains independently switchable.
-
-\section{Conclusion}
-An OFDM link with two optional learned receiver blocks ran inside the ADALM-Pluto FPGA and met timing at 100~MHz. The earlier repetitions at fixed gain show how the effect of the two learned stages varies with the modem profile. At the lowest tested gain, the paired BLER interval favored enabling both stages for QPSK and disabling them for 64-QAM. Against measured pilot SNR, enabling both stages gave a lower residual error rate at high SNR for all three modulations, while 64-QAM lost on the steep part of its curve. On the default multicast firmware, the equal-airtime experiment found a 16-QAM improvement in both directions, higher 64-QAM uplink BLER and inconclusive QPSK differences. Future tests should use independent radios and channel conditions, measure bit errors, and investigate calibration or bypass policies for 64-QAM.
+\input{sections/09_discussion_conclusion}
 
 \section*{Acknowledgment}
 The author thanks Dr.~Brian Kelley for instruction in EE~5283 AI in Cellular Networks at The University of Texas at San Antonio.

@@ -1,0 +1,16 @@
+\begin{table}[!t]
+\caption{Pilot SNR at Which Each Receiver Reaches a Target BLER}
+\label{tab:crossing}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+ & Target & & \multicolumn{2}{c}{Pilot SNR (dB)} & Difference (dB) \\
+\cmidrule(lr){4-5}
+Modulation & BLER (\%) & Pairs & Off & On & [95\% interval] \\
+\midrule
+\WfCrossingRows
+\bottomrule
+\multicolumn{6}{@{}p{0.96\columnwidth}@{}}{\footnotesize Off: conventional receiver; on: pilot-history neural soft demapper. Difference is off minus on. An entry ``$<x$'' means that the curve stays below the target over the measured range, which ends at $x$~dB; the difference is then a lower bound. Intervals resample whole rounds.\ifwfcomplete\else{} \textcolor{red}{Interim: \WfPairsDone{} of \WfPairsTotal{} pairs.}\fi}\\
+\end{tabular}
+\end{table}

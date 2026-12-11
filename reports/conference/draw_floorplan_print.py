@@ -19,16 +19,16 @@ INK, INK2, EMPTY_FILL, EMPTY_EDGE = "#0b0b0b", "#52514e", "#ecebe7", "#d2d1cb"
 SHORT = {  # print labels; colours and keys come from floorplan_plot
     "analog": "AD9363 interface", "host": "Host interface (AXI, DMA, SPI)", "regs": "Control registers + AGC",
     "sync": "Sync, CFO, TDD control", "fft": "Shared FFT / IFFT", "eq": "Channel est. / equalizer",
-    "llr": "LLR demapper + RX buffers", "ldpc": "LDPC codec, CRC, framing", "bnn": "BNN correction plane",
-    "nllr": "Neural LLR tables", "tx": "TX framer / grid / CP",
+    "llr": "LLR demapper + RX buffers", "ldpc": "LDPC codec, CRC, framing", "bnn": "Neural soft demapper",
+    "hist": "Pilot history + smoothing", "tx": "TX framer / grid / CP",
     "ad9361": "axi_ad9361", "pack": "cpack / upack", "dma": "AXI DMA (ADC + DAC)", "ic": "AXI interconnect, PS7",
     "spi": "AXI SPI", "agc": "Fabric AGC", "mix": "NCO mixer / CP removal", "boot": "Bootstrap profile RX",
     "tdd": "TDD slot controller", "fftbank": "FFT data banks", "eqsub": "Equalizer CORDIC / recip.",
     "rxbuf": "RX buffers / FIFO", "ldpc_dec": "LDPC decoder", "defr": "Deframer + CRC", "ldpc_enc": "LDPC encoder",
-    "bnn_eng": "BNN XNOR engine", "bnn_wrap": "BNN wrapper (features, table)", "txgrid": "TX grid / QAM / CP",
+    "bnn_eng": "Neural demapper engine", "bnn_pop": "XNOR/popcount lanes", "txgrid": "TX grid / QAM / CP",
 }
 DETAIL_SHORT = {"regs": "AXI-Lite registers", "sync": "Schmidl-Cox sync", "fft": "FFT core", "eq": "Channel equalizer",
-                "llr": "LLR demapper", "nllr": "Neural LLR tables", "tx": "TX framer + CRC"}
+                "llr": "Max-log LLR demapper", "tx": "TX framer + CRC"}
 WIDTH_IN, FONT = 3.5, 6.0
 
 
@@ -70,7 +70,7 @@ def draw(cells, sites, groups, classify, labels, out, rows):
     fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, (leg_h - 0.03) / (die_h + leg_h)), ncol=2, frameon=False, fontsize=FONT,
                labelcolor=INK, handlelength=1.0, handleheight=0.8, handletextpad=0.5, columnspacing=1.0,
                labelspacing=0.3, borderpad=0.1, borderaxespad=0.0)
-    fig.savefig(out, facecolor="white"); plt.close(fig)
+    fig.savefig(out, facecolor="white", bbox_inches="tight", pad_inches=0.02); plt.close(fig)
 
 
 def main():

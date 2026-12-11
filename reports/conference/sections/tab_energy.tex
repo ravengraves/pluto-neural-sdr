@@ -1,0 +1,20 @@
+\begin{table}[!t]
+\caption{Estimated Energy per Information Bit ($E=1{,}280$, Rate~1/2)}
+\label{tab:energy}
+\centering
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Active time (nJ/bit)} & Symbol \\
+\cmidrule(lr){3-5}
+Block & mW & QPSK & 16-QAM & 64-QAM & 64-QAM \\
+\midrule
+Pilot-history stage & \PwRstHistory & \EnHistoryQpskAct & \EnHistorySixteenAct & \EnHistorySixtyFourAct & \EnHistorySixtyFourSym \\
+Neural soft demapper & \PwRstEngine & \EnEngineQpskAct & \EnEngineSixteenAct & \EnEngineSixtyFourAct & \EnEngineSixtyFourSym \\
+Max-log demapper & \PwRstMaxlog & \EnMaxlogQpskAct & \EnMaxlogSixteenAct & \EnMaxlogSixtyFourAct & \EnMaxlogSixtyFourSym \\
+LDPC decoder & \PwRstDecoder & -- & -- & -- & \EnDecoderSixtyFourSym \\
+Modem logic & \PwRstModem & -- & -- & -- & \EnModemSixtyFourSym \\
+\bottomrule
+\multicolumn{6}{@{}p{0.96\columnwidth}@{}}{\footnotesize Vivado vectorless estimates with resets held inactive; $E_{\mathrm{b}}=Pt/N_{\mathrm{b}}$ with $t$ the block's active time per symbol, or $t=T_{\mathrm{sym}}$ in the last column. Modem logic is the complete modem in the programmable logic, without the processing system.}\\
+\end{tabular}
+\end{table}

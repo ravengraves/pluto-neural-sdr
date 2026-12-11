@@ -1,0 +1,29 @@
+\section{System Model and Air Interface}
+\label{sec:system}
+\subsection{Signal Model and Notation}
+\label{sec:model}
+A frame has 14 OFDM symbols $l=0,\ldots,13$ of $N+N_{\mathrm{cp}}=1{,}024+72$ samples; $l=0$ is a training symbol and the others carry pilots and data. The 624 used subcarriers are indexed $u=0,\ldots,623$ by increasing frequency and occupy bins $k=u-312+N$ for $u<312$ and $k=u-311$ otherwise, so the DC bin is not used. After timing and frequency correction, cyclic-prefix removal and the transform, the receiver observes
+\begin{equation}
+Y_l[u]=H_l[u]\,X_l[u]+W_l[u],
+\label{eq:model}
+\end{equation}
+where $X_l[u]$ is the transmitted pilot or data symbol with $\mathrm{E}\{|X_l[u]|^2\}=1$, $H_l[u]$ is the channel frequency response, taken as constant over one symbol, and $W_l[u]$ is noise of variance $\sigma^2$, including residual inter-carrier interference. A data subcarrier carries a Gray-labeled QPSK, 16-QAM or 64-QAM symbol with bits $b_0,\ldots,b_{B-1}$, $B\in\{2,4,6\}$; the even-indexed bits are carried by $\mathrm{Re}\,X$ and the odd-indexed bits by $\mathrm{Im}\,X$~\cite{ts38211}. The soft value passed to the decoder for bit $b_i$ approximates the log-likelihood ratio (LLR)
+\begin{equation}
+L_i=\ln\frac{\Pr\{b_i=0\mid Y_l[u]\}}{\Pr\{b_i=1\mid Y_l[u]\}},
+\label{eq:llr}
+\end{equation}
+so a positive value favors $b_i=0$; it is quantized to the six-bit range $\{-32,\ldots,31\}$. A hat marks an estimate. A Q$f$ value is the integer $2^f$ times the real value; equalized samples and channel estimates use Q13. In fixed-point equations, $\lfloor\cdot\rfloor$ is the floor, $\langle x\rangle_s=\lfloor(x+2^{s-1})/2^s\rfloor$ is a right shift by $s$ bits with rounding half up, and $\mathrm{sat}_B(x)$ clips $x$ to the two's-complement range $[-2^{B-1},2^{B-1}-1]$, each acting on real and imaginary parts separately.
+
+\subsection{OFDM Numerology and Frame Profile}
+The modem samples at 7.68~MS/s and uses a 1,024-point transform, giving 7.5~kHz subcarrier spacing and 142.7~$\mu$s symbols. The 624 used subcarriers form eight groups of 78. QPSK, 16-QAM and 64-QAM use the Gray mappings of~\cite{ts38211}, scaled to unit average energy. The lead radio advertises the modulation, coding and slot parameters in a bootstrap header in symbol zero, carried on the odd bins next to DC as a sign relative to the neighboring training tone and protected by the CRC-8 of Section~\ref{sec:algos}; a user equipment (UE) radio checks the header before it applies the profile. The carrier, payload band and slot ownership are configured locally on each radio. The framing and pilot layout are specific to this design.
+
+Comb position $c=0,\ldots,207$ is the subcarrier $u=3c$. In data symbol $l$ the pilots occupy the combs with $c\equiv l \pmod 4$, so a data symbol carries 52 pilots, 12 subcarriers apart, and 572 data subcarriers, and each comb position is observed again every four symbols. The training symbol carries a QPSK sequence on the even transform bins of the band and, apart from the header bins, zeros on the odd bins, so its time-domain body consists of two nearly identical halves~\cite{schmidl1997}.
+
+\subsection{Coding and Repetition}
+The LDPC code uses the NR base-graph-2 parity-check matrix lifted with $Z_c=64$, giving $K=10Z_c=640$ information bits per codeword~\cite{ts38212}. The rest of the coding chain departs from NR in two ways to save FPGA area. First, the lifting size is fixed. For a 640-bit block, NR code-block segmentation selects $K_b=9$ and therefore $Z_c=72$ with filler bits~\cite[Sec.~5.2.2]{ts38212}; here $Z_c=64$ and every block is one 80-byte segment of a header byte, 78 payload bytes and an 8-bit cyclic redundancy check (CRC), so one shift table in read-only memory and a 64-bit datapath serve every block. Second, rate matching is a prefix: after the first $2Z_c$ systematic bits are punctured as in NR, the transmitter sends the first $E=64e$ of the remaining 3,200 coded bits, where $e\in\{5,\ldots,50\}$ is a configurable count of 64-bit words, instead of using the NR circular buffer, redundancy versions and bit interleaver. The receiver loads zeros for the untransmitted tail with one comparison per word, the encoder stops once the last transmitted parity word is written, and the decoder processes only the parity-check layers that involve transmitted bits. The coded words of a frame can also be sent in $R\in\{1,2,4\}$ consecutive frames and combined in the soft domain (Section~\ref{sec:algos}).
+
+\subsection{TDD Slot Schedule}
+A repeating superframe is divided into slots. The lead radio transmits the downlink in slot zero, and a slot mask per UE gives each UE its own uplink slots. The TDD controller releases frames at slot boundaries.
+
+\subsection{Relation to 3GPP Functional Splits}
+Among the functional splits that 3GPP studied for the NR radio access network~\cite{tr38801}, this design is closest to Option~6, the MAC--PHY split: the whole physical layer, including slot timing, is in the radio, and only payload bytes cross to the host. Under the intra-PHY splits, Options~7-1 and 7-2, equalization, demapping and decoding sit in the central unit. Here they run in the radio's FPGA, which is why the demapper must fit a small device.

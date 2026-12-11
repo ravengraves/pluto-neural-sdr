@@ -1,0 +1,18 @@
+\section{Introduction}
+\subsection{Motivation}
+An OFDM receiver estimates the channel at pilot subcarriers, interpolates between them, and equalizes each data subcarrier with one complex coefficient. A conventional soft demapper then applies the max-log rule to each equalized sample with a single reliability weight. It does not know how well the interpolated estimate fits that subcarrier. The pilots contain this information: successive observations of one pilot show how much the channel has changed, neighboring pilots show how smooth it is across frequency, and the age of the latest observation shows how stale the estimate is. A learned demapper can use this evidence without any change to the transmitted waveform, but only if it fits the timing and logic budget of the radio. This paper tests that on a low-cost radio. A binary neural network soft demapper receives each equalized sample with a summary of the local pilot history and produces the bit reliabilities for the low-density parity-check (LDPC) decoder~\cite{gallager1962}. A control bit switches between it and the conventional demapper, so both are measured on the same radio.
+
+All measurements were made at 906~MHz. In the United States the 902--928~MHz band is open to unlicensed digitally modulated systems with a 6~dB bandwidth of at least 500~kHz and up to 1~W of conducted power~\cite{fcc15247}, and the 4.68~MHz signal used here meets the bandwidth rule without frequency hopping. Free-space path loss at 906~MHz is about 8.5~dB lower than at 2.4~GHz for the same distance and antenna gains. The range of a link is set by its block error rate near the decoding threshold, which is where a better demapper helps. This paper measures that regime by lowering the transmit gain at short distance.
+
+\subsection{Contributions}
+\begin{enumerate}
+\item A bidirectional time-division duplex OFDM modem for the ADALM-Pluto FPGA, with NR-derived modulation and coding and an over-the-air profile header, placed and routed at 100~MHz.
+\item A causal pilot-history refinement of the channel estimate that also stores its per-pilot state as demapper context. It adds one shared complex multiplier and no divider.
+\item A soft demapper with eight binary context neurons and a signed 8-bit output layer, evaluated at run time on four exclusive-OR and population-count lanes, with one loadable model per modulation for QPSK, 16-QAM and 64-QAM.
+\item An on-air comparison in 2,232 matched pairs of measurement windows, in which the demapper reached 10\% block error rate at a pilot SNR 2.4, 2.1 and 1.0~dB lower than the conventional receiver for QPSK, 16-QAM and 64-QAM.
+\item A bit-exact replay of recorded captures that separates the contributions: the pilot-history refinement and the learned per-axis mapping account for nearly all of the gain, and the context neurons for less than 1\% of the failed blocks.
+\item Post-route resources, timing and estimated power, and a three-radio goodput measurement in which the demapper sustained the same rate as the conventional receiver.
+\end{enumerate}
+
+\subsection{Paper Organization}
+Section~\ref{sec:related} reviews related work. Sections~\ref{sec:system}--\ref{sec:demapper} describe the air interface, the FPGA architecture and the demapper. Section~\ref{sec:training} describes the testbed, data and training. Sections~\ref{sec:impl} and~\ref{sec:eval} report implementation and measured results, and Section~\ref{sec:discussion} discusses limitations.

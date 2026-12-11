@@ -1,0 +1,26 @@
+\begin{table*}[!t]
+\caption{Testbed and Measurement Parameters}
+\label{tab:testbed}
+\centering
+\footnotesize
+\begin{tabular}{@{}lllll@{}}
+\toprule
+ & Recorded captures & Commissioning & BLER versus pilot SNR & Three-radio throughput \\
+ & (Sections~\ref{sec:capture}, \ref{sec:replay}) & (Section~\ref{sec:commission}) & (Section~\ref{sec:snr}) & (Section~\ref{sec:tput}) \\
+\midrule
+Radios & A, B, C; all six directed links & B lead, C UE & B lead, C UE & B lead; C and A UEs \\
+Separation & about 2~m (B--C) & about 2~m & about 2~m & about 1~m \\
+Firmware version & \texttt{0x0007ffff} & \texttt{0x0009ffff} & \texttt{0x0009ffff} & \texttt{0x0009ffff} \\
+Slots per superframe & 3 (59 symbols, 8.42~ms) & 3 (59 symbols, 8.42~ms) & 3 (59 symbols, 8.42~ms) & 5 (89 symbols, 12.70~ms) \\
+Modulation & QPSK, 16-QAM, 64-QAM & QPSK, 16-QAM, 64-QAM & QPSK, 16-QAM, 64-QAM & 64-QAM \\
+Coded bits per block & 1,280 (rate 1/2) & 1,280 (rate 1/2) & 1,280 (rate 1/2) & 768 (rate 5/6) \\
+Receive gain & fixed, 62~dB & automatic & automatic & automatic \\
+Transmit gain setting & 8 levels, $-47.25$ to $-11.25$~dB & $-12$~dB & 12 levels in 0.5~dB steps & $-12$~dB \\
+Traffic per sender & seeded payload & 256-byte UDP, 100 per second & 256-byte UDP, 100 per second & 1,200-byte UDP, 9~Mbit/s \\
+Window & 0.26~s, 16 frames & 2~s & 2~s after 1~s settling & 15~s after 2~s warm-up \\
+Repetitions & 432 captures & one per setting & 2,232 matched pairs & 5 matched pairs \\
+Receivers compared & three, replayed offline & three & conventional, neural & conventional, neural \\
+\bottomrule
+\multicolumn{5}{@{}p{0.9\textwidth}@{}}{\rule{0pt}{2.6ex}\footnotesize All experiments: 906~MHz carrier; 7.68~MS/s; 1,024-point FFT with a 72-sample cyclic prefix; 624 used subcarriers (4.68~MHz), with 52 pilots and 572 data subcarriers per data symbol; 14-symbol frames; base-graph-2 LDPC with $K=640$, six decoder iterations, no repetition. The three receivers are the conventional receiver, the pilot-history refinement with the max-log demapper, and the pilot-history neural soft demapper. In the BLER campaign the reverse direction stays at $-12$~dB.}
+\end{tabular}
+\end{table*}

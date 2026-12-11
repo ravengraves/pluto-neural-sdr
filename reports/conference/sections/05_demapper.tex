@@ -1,0 +1,47 @@
+\section{Pilot-History Soft Demapper}
+\label{sec:demapper}
+The receiver has one learned stage, a single binary neural network soft demapper per modulation. It is fed by a fixed pilot-history refinement of the channel estimate, which is not learned and supplies both the refined estimate and the context the network reads. The two parts are enabled together on the air and are described in turn.
+
+\subsection{Causal Pilot History}
+\label{sec:history}
+The conventional estimator of Section~\ref{sec:algos} keeps one least-squares estimate for each of the 208 comb positions, overwrites it when the position is observed again four symbols later, and rotates it by its age times the drift when it is used. The pilot-history stage keeps this raw table unchanged, because the phase and noise trackers \eqref{eq:cpe} depend on it, and builds a second table for the data equalizer in a pass of nine clocks per comb position.
+
+When comb position $c$ is refreshed in symbol $l\ge5$, the stage computes half the change from the previous estimate $\hat H_{\mathrm{old}}=\hat H_{l-4}[3c]$ to the new one $\hat H_{\mathrm{new}}=\hat H_l[3c]$, after rotating the previous estimate by the drift accumulated over four symbols,
+\begin{equation}
+d_c=\Bigl\lfloor\tfrac12\bigl(\mathrm{sat}_{18}(\langle\hat H_{\mathrm{old}}e^{\,j4\theta_{l-1}}\rangle_{15})-\hat H_{\mathrm{new}}+1\bigr)\Bigr\rfloor,
+\label{eq:delta}
+\end{equation}
+where $\theta_{l-1}$ is the drift of \eqref{eq:cpe} before the current update, and $d_c$ is stored in 19 bits. Up to rounding, $\hat H_{\mathrm{new}}+d_c$ averages the new observation and the drift-compensated old one, which halves the estimation noise variance when the channel has not moved; $d_c$ itself measures how much the channel moved or how noisy the pilot was. In every symbol the stage rotates the raw entry and the stored change by the age rotation, $\mathcal R_c(z)=\mathrm{sat}_{18}(\langle ze^{ja_c\theta_l}\rangle_{15})$ for $a_c>0$ and $\mathcal R_c(z)=z$ for $a_c=0$, adds them, and filters across comb positions:
+\begin{align}
+\bar H_c&=\mathrm{sat}_{18}\bigl(\mathcal R_c(\hat H[3c])+v_c\mathcal R_c(d_c)\bigr),\label{eq:adjust}\\
+\tilde H_c&=\bigl\lfloor\tfrac14\bigl(\bar H_{c-1}+2\bar H_c+\bar H_{c+1}+2\bigr)\bigr\rfloor,\label{eq:filter}
+\end{align}
+with $\bar H_{-1}=\bar H_0$ and $\bar H_{208}=\bar H_{207}$. The flag $v_c$ is cleared at every training symbol and set for the class $c\bmod4$ once a change is written, so a position contributes a change only from $l=5$, when the entry it replaces is a data-pilot estimate. Interpolation and the equalizer \eqref{eq:mmse} then use $\tilde H_c$ in place of $\hat H^{\mathrm r}_l[3c]$. The stage adds one shared complex multiplier for its rotations and no divider, and uses only past and current symbols.
+
+For each comb position the stage also stores the context for the demapper: $\mathcal R_c(d_c)$, the neighbor change $\lfloor(\mathcal R_{c-1}(d_{c-1})+\mathcal R_{c+1}(d_{c+1}))/2\rfloor$, the filter residual $\bar H_c-\tilde H_c$, the nominal age $(l-c)\bmod4$ and $v_c$. Data subcarrier $u$ reads comb position $\lfloor u/3\rfloor$.
+
+\subsection{Neural Soft Demapper}
+Fig.~\ref{fig:demapper} shows the pilot-history refinement and the network with the width of every input and output. One model per modulation is shared by the in-phase and quadrature axes and run once for each. The axis value $x$ of $\hat X_l[u]$ is quantized to $q=\mathrm{sat}_8(\langle x\rangle_7)$, in which 64 is 1.0, and the thermometer bits $t_k=[\,|q|\ge\tau_k]$, $k=1,\ldots,48$, with fixed cutpoints $\tau_k$ per modulation, reach the output layer directly. In parallel, 15 features are compared with fixed thresholds that define the feature format, giving 45 context bits $\mathbf c$ (Fig.~\ref{fig:demapper}): the magnitudes of both axes, the weight $w$, the sign agreement of the axes and an axis tag, the local and neighbor changes, the filter residual, the drift $\theta_l$, the age and validity, and the change in $w$ from the preceding subcarrier. Eight neurons with weights $\pm1$, stored as bit vectors $\mathbf v_j$, compute
+\begin{equation}
+h_j=\bigl[\,\mathrm{popcount}(\mathbf c\oplus\mathbf v_j)\le\mu_j\bigr],\qquad j=1,\ldots,8.
+\label{eq:neuron}
+\end{equation}
+Since $\sum_i(2c_i-1)(2v_{ji}-1)=45-2\,\mathrm{popcount}(\mathbf c\oplus\mathbf v_j)$, this is a threshold neuron with threshold $\vartheta_j$ and mismatch limit $\mu_j=\lfloor(45-\vartheta_j)/2\rfloor$, the integer form of~\cite{Umuroglu2017FINN}. With the activation $\mathbf a=(\mathbf t,\mathbf h)\in\{0,1\}^{56}$, an 8-bit output layer selected by the bit pair $p$ and by one of four bins $\beta$ of $w$ computes
+\begin{equation}
+z=b_{p\beta}+\sum_{k=1}^{56}\omega_{p\beta k}(2a_k-1),\qquad
+L=\mathrm{sat}_6\bigl(\varsigma\langle z\rangle_3\bigr),
+\label{eq:head}
+\end{equation}
+with $\varsigma=\mathrm{sgn}\,q$ for $p=0$ and $\varsigma=1$ otherwise. Pair $p$ gives $L_{2p}$ on the in-phase and $L_{2p+1}$ on the quadrature axis, in the bit order of \eqref{eq:maxlog}. The thermometer path alone represents any piecewise-constant function of $|q|$ with 49 steps, within the 8-bit weight range, so the model contains a learned per-axis demapper; the neurons shift it according to the pilot state.
+
+\input{sections/fig_demapper}
+
+\subsection{Run-Time Engine}
+A first-in first-out buffer of 1,024 entries of 66 bits holds the context word, quantized sample, bin and modulation of each subcarrier. Four lanes, each reading a 64-bit weight word of which 56 bits are used, apply XOR or AND to the activation and count ones in a short pipeline. The context layer takes two clocks per axis. For the output layer, each weight row is stored as eight bit planes $\boldsymbol\pi_n$ of the two's-complement weights, four evaluated per clock, and
+\begin{equation}
+z=\Bigl(b_{p\beta}-\sum_{k}\omega_{p\beta k}\Bigr)+2\sum_{n=0}^{7}\kappa_n\,\mathrm{popcount}(\mathbf a\wedge\boldsymbol\pi_n),
+\label{eq:planes}
+\end{equation}
+with $\kappa_n=2^n$ for $n<7$ and $\kappa_7=-128$, reproduces \eqref{eq:head} exactly, the first term being one stored word. Binary networks use XNOR and population counts~\cite{Rastegari2016XNORNet,hubara2016}, and Hubara et al. split 8-bit first-layer inputs into bit planes~\cite[Alg.~4]{hubara2016}; here the weights are split. The engine needs no DSP block.
+
+A subcarrier takes 10, 14 and 18 clocks for QPSK, 16-QAM and 64-QAM. Each modulation has a memory bank of 32 rows of 256 weight bits and one 32-bit auxiliary word, which holds four mismatch limits or a folded bias; the programs are 501, 813 and 1,125 bytes. The comparisons that form the thermometer and context bits are fixed in the hardware description; the binary weights, mismatch limits, output weights and biases are loaded at run time.

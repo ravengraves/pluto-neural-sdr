@@ -1,0 +1,77 @@
+\section{Experimental Evaluation}
+\label{sec:eval}
+\input{generated/waterfall_stats}
+\input{generated/waterfall_crossing_rows}
+\input{generated/waterfall_pair_rows}
+\subsection{Replay of Recorded Captures}
+\label{sec:replay}
+Table~\ref{tab:replay} decodes the same recorded samples of the validation split with three receivers: the conventional receiver, the pilot-history refinement followed by the max-log demapper, and the pilot-history refinement followed by the neural demapper. The validation split also selected the models (Section~\ref{sec:training}), so these reductions are measured on the data used for model selection. The lower row of Fig.~\ref{fig:training} shows the same comparison at each transmit-gain level.
+
+\begin{table}[!t]
+\caption{Failed Blocks on the Validation Split (Bit-Exact Replay)}
+\label{tab:replay}
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Receiver & QPSK & 16-QAM & 64-QAM \\
+Blocks & 8,448 & 17,664 & 26,112 \\
+\midrule
+Conventional & 2,398 & 5,877 & 6,906 \\
+Pilot-history refinement, max-log & 671 & 2,087 & 3,477 \\
+Pilot-history neural soft demapper & 228 & 1,623 & 2,960 \\
+\midrule
+BLER, conventional (\%) & 28.4 & 33.3 & 26.4 \\
+BLER, neural soft demapper (\%) & 2.7 & 9.2 & 11.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The pilot-history refinement removed 72\%, 64\% and 50\% of the failed blocks for QPSK, 16-QAM and 64-QAM. Replacing the max-log rule with the neural demapper on the same refined estimate removed a further 66\%, 22\% and 15\% of those that remained. Together, failed blocks fell by 90\%, 72\% and 57\%. The captures were recorded at gains that span the decoding threshold, so these ratios describe the transition region and not a link with margin. The test split was decoded only once, after the models were frozen, and only with the two demappers of Table~\ref{tab:arms}, so the three-receiver comparison of Table~\ref{tab:replay} exists for the validation split only.
+
+\begin{table}[!t]
+\caption{Failed Blocks With the Pilot-History Stage: Per-Axis Table Against the Neural Demapper}
+\label{tab:arms}
+\centering
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Split & Demapper & QPSK & 16-QAM & 64-QAM \\
+\midrule
+Validation & Per-axis table & 231 & 1,639 & 2,950 \\
+Validation & Neural, pilot context & 228 & 1,623 & 2,960 \\
+Test & Per-axis table & 479 & 1,719 & 3,383 \\
+Test & Neural, pilot context & 470 & 1,723 & 3,371 \\
+\midrule
+\multicolumn{2}{@{}l}{Test BLER, neural (\%)} & 5.56 & 9.75 & 12.91 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:arms} isolates the contribution of the context neurons on both splits. The comparison demapper sees only the axis magnitude and the reliability bin, which is the thermometer path of Fig.~\ref{fig:demapper} without context; both use the pilot-history refinement. On the test split the neural demapper failed 5,564 of 52,224 blocks and the per-axis table 5,581, a difference of 17 blocks or 0.3\%; it was better for QPSK and 64-QAM and worse by four blocks for 16-QAM. A wider variant with 16 context neurons reached 5,562. The context neurons therefore do not produce the gain in Table~\ref{tab:replay}. Once the channel estimate is refined, a per-axis demapper fitted to measured data gives nearly all of the improvement on these captures.
+
+\subsection{On-Air Commissioning}
+\label{sec:commission}
+Radios B and C, running the image of Section~\ref{sec:impl}, exchanged independently seeded 256-byte UDP datagrams in both directions, 200 per sender in two seconds, with all three receiver settings and all three modulations (Table~\ref{tab:testbed}). With the neural demapper enabled the payload bytes were delivered exactly, and the receivers counted 0 bad blocks of 10,396 for QPSK, 0 of 21,713 for 16-QAM and 1 of 32,178 for 64-QAM, with no receive overruns, transmit underruns or engine buffer overflows. These windows are at high signal level and show only that the image and the loaded models operate correctly on the radios.
+
+\subsection{On-Air BLER Versus Measured Pilot SNR}
+\label{sec:snr}
+\ifwfcomplete\else\textcolor{red}{[Interim results: \WfPairsDone{} of the \WfPairsTotal{} planned pairs (\WfRoundsPresent{} of \WfRounds{} rounds started). Every number in this subsection is generated from the campaign data and will be regenerated when the campaign completes.]}\fi
+
+\emph{Design.} The comparison near the decoding threshold uses radios B and C (Table~\ref{tab:testbed}). For each modulation and direction, a scouting pass with the conventional receiver located the transition and selected \WfLevels{} transmit gains in 0.5~dB steps around it. Each of \WfRounds{} rounds visits the three modulations in rotating order; within a modulation it visits the \WfLevels{} gains in a new random order and, at each gain, both directions in alternating order. At each gain and direction it measures a matched pair of \WfWindowSeconds-second windows with the same payload seed: one with the conventional receiver (``off'') and one with the pilot-history neural soft demapper (``on''), which enables the pilot-history refinement and the binary network together. The order within a pair alternates with the parity of the round, modulation, direction and gain index. Before each window both radios return to the reference gain of \WfReferenceGain~dB, the receiver setting is applied and read back on both radios, the transmitter under test is set to the test gain, and the window starts after \WfSettleSeconds~s of settling. Only the transmitter under test is attenuated; the reverse direction carries the same load at the reference gain. The design has $\WfRounds\times3\times2\times\WfLevels=2{,}232$ pairs. Rounds are the independent replication unit; windows within a round are close in time and may share slowly varying conditions.
+
+\emph{Measurements.} Every 0.1~s during a window the host reads the receiver's block counters and its pilot signal and noise registers, and computes the effective pilot SNR as $10\log_{10}(2\,P_{\mathrm{sig}}/P_{\mathrm{noise}}-1)$~dB, the estimate of \eqref{eq:snr}; the window's SNR is the mean of its valid samples. The registers are computed from the residual between each new pilot estimate and the raw pilot table, which the pilot-history stage leaves unchanged (Section~\ref{sec:history}), so the estimate includes channel variation between observations. BLER is the number of failed blocks divided by the number of decoded blocks, good, idle or failed. It is conditional on frame acquisition, because a frame whose header is not acquired produces no blocks. UDP delivery, the fraction of offered datagrams received intact, is reported separately; a datagram spans five blocks, and its loss includes unacquired frames.
+
+\emph{Exclusions.} A window is excluded if the read-back receiver setting differs from the requested one (\WfExclMode{} windows), if a receive overrun, transmit underrun or engine buffer overflow occurred (\WfExclFault), if a block counter reset or jumped (\WfExclReset), if it decoded no block (\WfExclNoBlock), or if it has no valid SNR sample (\WfExclNoSnr). A window without decoded blocks is missing data, not a window without errors. A pair enters the BLER statistics only if both windows pass, which removed \WfPairsDropped{} of \WfPairsDone{} pairs; UDP delivery uses every window without a setting or hardware fault. A window at whose end the UE had lost synchronization to the lead radio's slot timing (\WfReferenceLost{}) was kept, because synchronization does not depend on the receiver setting.
+
+\emph{Statistics.} Each pair is binned by the mean pilot SNR of its two windows in \WfBinDb~dB bins, so both arms of a pair always fall in the same bin and each bin compares the same pairs. Within a bin, the BLER of each setting is pooled over all blocks, and its standard error is estimated from \WfResamples{} bootstrap resamples~\cite[Ch.~6]{efron1993} that draw whole rounds with replacement~\cite[Sec.~3.8]{davison1997}. Bins with fewer than \WfMinWindows{} pairs are omitted. To summarize each curve by one number, the binned BLER is made non-increasing in SNR by pool-adjacent-violators regression~\cite{ayer1955}, and the SNR at a target BLER is found by linear interpolation of $\log_{10}$ BLER between bin centers; the difference between the two settings gets a 95\% percentile interval~\cite[Ch.~13]{efron1993} from \WfResamples{} resamples of whole rounds. The primary target is 10\%; 1\% is also reported. For each modulation and direction, the within-pair effect is the difference of pooled BLER (on minus off) over the pairs of a round, averaged over rounds with a $t$ interval; pooling within a round keeps windows with few decoded blocks from dominating. Its significance is tested with the Wilcoxon signed-rank test on the per-round differences~\cite{wilcoxon1945}, with Holm's correction over the six cells~\cite{holm1979}. The same paired analysis applied to the pilot SNR checks that the setting does not change the SNR estimate itself: across the six cells, the mean within-pair difference in pilot SNR (on minus off) was at most \WfSnrDiffMaxAbs~dB in magnitude, the 95\% intervals lay between \WfSnrDiffLoMin{} and \WfSnrDiffHiMax~dB, and the smallest unadjusted $p$ was \WfSnrDiffMinP.
+
+\input{sections/fig_waterfall}
+\input{sections/tab_waterfall_crossing}
+\input{sections/tab_waterfall_pairs}
+
+\emph{Results.} Fig.~\ref{fig:waterfall} shows the pooled BLER against pilot SNR, Table~\ref{tab:crossing} the SNR at which each receiver reaches 10\% and 1\% BLER, and Table~\ref{tab:pairs} the matched-pair differences in BLER and UDP delivery. For 16-QAM, the conventional receiver reached 10\% BLER at \WfSixteenSnrOffTen~dB and the pilot-history neural soft demapper at \WfSixteenSnrOnTen~dB, a difference of \WfSixteenSnrGainTen~dB (95\% interval \WfSixteenSnrGainTenLo{} to \WfSixteenSnrGainTenHi~dB); for 64-QAM the values were \WfSixtyFourSnrOffTen{} and \WfSixtyFourSnrOnTen~dB, a difference of \WfSixtyFourSnrGainTen~dB (\WfSixtyFourSnrGainTenLo{} to \WfSixtyFourSnrGainTenHi~dB). For QPSK the values were \WfQpskSnrOffTen{} and \WfQpskSnrOnTen~dB, a difference of \WfQpskSnrGainTen~dB with a wide interval (\WfQpskSnrGainTenLo{} to \WfQpskSnrGainTenHi~dB): only the uplink reached 10\% BLER with the neural soft demapper, at the lowest SNR measured, and the downlink stayed below it over the whole grid. At 1\% BLER the QPSK difference is \WfQpskSnrGainOne~dB (\WfQpskSnrGainOneLo{} to \WfQpskSnrGainOneHi~dB). For QPSK, UDP delivery on this grid is far below one minus the BLER (Table~\ref{tab:pairs}), so unacquired frames, not decoding errors, set the lowest SNR reached.
+
+The neural soft demapper therefore reached a given BLER at about 2~dB lower pilot SNR for QPSK and 16-QAM and about 1~dB lower for 64-QAM, and every interval excludes zero. The matched pairs agree: pooled BLER fell in all six combinations of modulation and direction (Table~\ref{tab:pairs}), each significant after Holm adjustment, and the measured pilot SNR did not differ between the two windows of a pair. The pooled reductions in Table~\ref{tab:pairs} depend on where the gain grid sits relative to each threshold and are not sensitivity gains; the SNR differences of Table~\ref{tab:crossing} are the comparable figures. The ordering by modulation matches the replay of Section~\ref{sec:replay}, in which the reduction was also largest for QPSK and smallest for 64-QAM.
+
+\subsection{Three-Radio Throughput}
+\label{sec:tput}
+A separate test used radio B as lead and radios C and A as UEs with distinct uplink slots, about 1~m apart, with the same image on all three (Table~\ref{tab:testbed}). The profile was 64-QAM with 768 transmitted coded bits per 640-bit block, six LDPC iterations and the full band, and each sender was offered 9~Mbit/s of 1,200-byte UDP datagrams, more than twice the UDP payload ceiling of \RateTputCap~Mbit/s per transmitter derived in Section~\ref{sec:impl}. Five pairs of 15~s runs alternated the neural demapper off and on, with the same payload seed in both runs of a pair. With the neural demapper enabled, the three radios delivered $10.84\pm0.27$~Mbit/s aggregate UDP payload goodput (mean and sample standard deviation of five runs): 3.65 and 3.21~Mbit/s on the downlink to the two UEs and 4.12 and 3.78~Mbit/s on the two uplinks. The aggregate counts a downlink datagram once, and only when both UEs received it. With the conventional receiver the aggregate was $10.83\pm0.34$~Mbit/s. The paired difference was $+0.015$~Mbit/s with a standard deviation of 0.51~Mbit/s. The neural demapper therefore meets the timing of a live three-radio link at the full 64-QAM rate and does not reduce throughput. At this signal level the slot schedule and the bridge set the rate, so a gain in sensitivity does not appear as a gain in throughput. No receive overrun, transmit underrun or engine buffer overflow was reported in any run.

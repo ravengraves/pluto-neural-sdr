@@ -1,0 +1,15 @@
+\begin{table*}[!t]
+\caption{Matched-Pair Comparison of Block Errors and UDP Delivery on the Air}
+\label{tab:pairs}
+\centering
+\begin{tabular}{@{}llrrrlrrrl@{}}
+\toprule
+ & & & \multicolumn{4}{c}{Block error rate} & \multicolumn{3}{c}{UDP datagrams delivered} \\
+\cmidrule(lr){4-7}\cmidrule(l){8-10}
+Modulation & Direction & Pairs & Off (\%) & On (\%) & On $-$ off (pp) [95\% interval] & $p$ & Off (\%) & On (\%) & On $-$ off (pp) [95\% interval] \\
+\midrule
+\WfPairRows
+\bottomrule
+\multicolumn{10}{@{}p{0.98\textwidth}@{}}{\footnotesize Off and on BLER pool all blocks of the valid pairs. The difference is the mean over rounds of the within-round difference of pooled BLER, with a $t$ interval over rounds; $p$ is the two-sided Wilcoxon signed-rank test on the per-round differences, Holm-adjusted over the six rows. Delivery counts datagrams received intact out of those offered, including windows without decoded blocks. Downlink: lead to UE; uplink: UE to lead; pp: percentage points.\ifwfcomplete\else{} \textcolor{red}{Interim: \WfPairsDone{} of \WfPairsTotal{} pairs.}\fi}\\
+\end{tabular}
+\end{table*}

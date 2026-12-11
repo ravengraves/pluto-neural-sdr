@@ -47,9 +47,9 @@ class Diagram:
         for i, line in enumerate(lines):
             self.text(x + w / 2, top + 18 + i * (size + 4), line, size, center=True)
 
-    def group(self, x, y, w, h, title):
+    def group(self, x, y, w, h, title, tx=12):
         self.rect(x, y, w, h, '#f8fafc', '#a4b2c0')
-        self.text(x + 12, y + 22, title, 15, True)
+        self.text(x + tx, y + 22, title, 15, True)
 
     def line(self, *pts, arrow=True, both=False, dashed=False, color=INK, width=2):
         self.color(color); self.c.set_line_width(width)
@@ -102,11 +102,11 @@ def main():
     d.box(45, 115, 230, 50, 'TX DMA', 'payload bytes (4 per 32-bit word)', fill=GRAY)
     d.box(375, 115, 650, 50, 'AXI-Lite registers  •  kbnn_ctl UDP daemon',
           'MODE, MCS, band, slot table, history / neural enables, models, status', fill=BLUE)
-    d.box(1125, 115, 230, 50, 'RX DMA', 'decoded CRC-checked bytes', fill=GRAY)
+    d.box(1105, 115, 230, 50, 'RX DMA', 'decoded CRC-checked bytes', fill=GRAY)
     # ---------------------------------------------------------------- TX
-    d.group(25, 200, 1350, 140, 'TRANSMIT  •  sample clock (one I/Q per DAC request)')
+    d.group(25, 200, 1350, 140, 'TRANSMIT  •  sample clock (one I/Q per DAC request)', tx=85)
     tx = [
-        ('Framer', ['CRC-8 segments (78 B)', 'LDPC BG2 encode', 'rate match E = 64·e_blocks', 'repetition R'], GREEN),
+        ('Framer', ['CRC-8 segments (78 B)', 'LDPC BG2 encode', 'rate match, E = 64e bits', 'repetition R'], GREEN),
         ('Grid builder', ['sync symbol (Gold QPSK)', 'comb pilots, QAM mapper', 'bootstrap profile tones'], GREEN),
         ('Grid RAM', ['2 symbol buffers', 'natural k order'], GOLD),
         ('IFFT', ['shared engine ↓', 'processing clock'], PURPLE),
@@ -117,10 +117,10 @@ def main():
         x, w = col(i); d.box(x, 235, w, 92, t, *lines, fill=f, size=12)
     for i in range(len(tx) - 1):
         x, w = col(i); d.line((x + w, 281), (x + w + 15, 281))
-    d.line((160, 165), (160, 235))                                   # TX DMA -> framer
+    d.line((80, 165), (80, 235))                                   # TX DMA -> framer
     # ---------------------------------------------------------------- shared FFT
     d.group(25, 360, 1350, 72, 'SHARED FFT  •  processing clock')
-    d.box(305, 382, 790, 42, 'Memory radix-2 FFT / IFFT, N = 1024',
+    d.box(345, 382, 750, 42, 'Memory radix-2 FFT / IFFT, N = 1024',
           '1 butterfly per clock, 5,190 clocks per transform; TX inverse and RX forward, two frame buffers', fill=PURPLE, size=12)
     x3, _ = col(3); d.line((x3 + W / 2, 327), (x3 + W / 2, 382), both=True)
     # ---------------------------------------------------------------- RX sample domain
@@ -140,7 +140,7 @@ def main():
         x, w = col(i); d.line((x + w, 533), (x + w + 15, 533))
     x5, _ = col(5); d.line((x5 + W / 2, 424), (x5 + W / 2, 487), both=True)
     # ---------------------------------------------------------------- RX processing domain
-    d.group(25, 612, 1350, 170, 'RECEIVE  •  processing clock (100 MHz, 14,270 clocks per OFDM symbol)')
+    d.group(25, 612, 1350, 170, 'RECEIVE  •  processing clock (100 MHz, 14,270 clocks per OFDM symbol)', tx=85)
     rxb = [
         ('Channel estimate', ['LS at comb pilots', '208-entry raw table', 'phase, noise tracking'], GREEN),
         ('Pilot history', ['same-comb half-delta', '[1,2,1]/4 comb filter', '1,872 clocks / symbol', 'optional (BNN_CTRL[0])'], RED),
@@ -165,8 +165,8 @@ def main():
     d.line((xn + WB, 718), (xd, 718))                                                   # neural -> deframer
     x6 = 45 + 7 * SB - (W - WB)
     x6r, _ = col(6); x0, _ = col(0)
-    d.line((x6r + W / 2, 579), (x6r + W / 2, 600), (45 + WB / 2, 600), (45 + WB / 2, 656))   # symbol RAM -> equaliser
-    d.line((x6 + W, 708), (1388, 708), (1388, 140), (1355, 140))                         # bytes -> RX DMA
+    d.line((x6r + W / 2, 579), (x6r + W / 2, 600), (80, 600), (80, 656))   # symbol RAM -> equaliser
+    d.line((x6 + W, 708), (1362, 708), (1362, 140), (1335, 140))                         # bytes -> RX DMA
     # ---------------------------------------------------------------- control
     d.group(25, 798, 1350, 118, 'CONTROL  •  quasi-static from the AXI clock, re-registered in the sample clock')
     ctl = [

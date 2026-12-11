@@ -1,0 +1,72 @@
+\section{Implementation Results}
+\label{sec:impl}
+\input{generated/impl_stats}
+All figures in this section come from the routed design of the firmware image used in every live measurement (VERSION \texttt{0x0009ffff}, Table~\ref{tab:testbed}), implemented with Vivado~2025.2~\cite{vivado} for the XC7Z010-1 in the CLG225 package. The design has four constrained clocks: the 100~MHz processing clock of the modem core, the AD9363~\cite{adiug570} interface clock (constrained at 16.27~ns), and a 200~MHz and a 25~MHz clock of the processing system.
+
+\subsection{Resource Utilization}
+
+\begin{table}[!t]
+\caption{Post-Route Utilization of the Complete Image (XC7Z010)}
+\label{tab:util}
+\centering
+\begin{tabular}{lccc}
+\toprule
+Resource & Used & Available & Used (\%) \\
+\midrule
+Slices & 4,400 & 4,400 & 100 \\
+Slice LUTs & 15,017 & 17,600 & 85.3 \\
+Registers & 15,655 & 35,200 & 44.5 \\
+Block RAM tiles & 51.5 & 60 & 85.8 \\
+DSP48E1 & 62 & 80 & 77.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\caption{Post-Route Cost and Estimated Dynamic Power of Receiver Blocks}
+\label{tab:stage}
+\centering
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Block & LUTs & Regs. & BRAM & DSP & Power (mW) \\
+\midrule
+Pilot-history stage & \UtHistoryLut & \UtHistoryFf & \UtHistoryBram & \UtHistoryDsp & \PwRstHistory \\
+Neural soft demapper & \UtEngineLut & \UtEngineFf & \UtEngineBram & \UtEngineDsp & \PwRstEngine \\
+Max-log demapper & \UtMaxlogLut & \UtMaxlogFf & \UtMaxlogBram & \UtMaxlogDsp & \PwRstMaxlog \\
+LDPC decoder & \UtDecoderLut & \UtDecoderFf & \UtDecoderBram & \UtDecoderDsp & \PwRstDecoder \\
+\bottomrule
+\multicolumn{6}{@{}p{0.96\columnwidth}@{}}{\footnotesize BRAM in 36-kbit tiles. Power is the Vivado vectorless estimate of Section~\ref{sec:power}, not a measurement.}\\
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:util} covers the complete firmware image, including the Analog Devices shell~\cite{adihdl}, and Table~\ref{tab:stage} gives the figures for the two parts of the pilot-history neural soft demapper, its fixed pilot-history refinement and its binary network, for the max-log demapper that the network replaces and, for scale, for the LDPC decoder. The two parts together use 2,366 lookup tables, 16\% of those in the design. The neural demapper uses about six times the lookup tables of the max-log demapper and 6.5 block-RAM tiles for its three resident models and its input buffer, but no DSP blocks, where the max-log demapper uses 14. Every slice of the device holds at least one cell of the design, so slices, not lookup tables, are the tightest resource.
+
+\subsection{Timing, Latency and Throughput}
+All constrained setup, hold and pulse-width endpoints of the routed design pass. The worst setup slack is $\TimWns$~ns over \TimSetupEndpoints{} endpoints, the worst hold slack $\TimWhs$~ns and the worst pulse-width slack $\TimWpws$~ns. This slack on the 10~ns constraint corresponds to about \TimFmax~MHz. Meeting 100~MHz required extra pipeline registers in the pilot rotation and the comb filter.
+
+The latencies below were measured in Verilator~\cite{verilator} simulation at the processing-clock interface. The pilot-history pass takes 1,872 clocks (18.7~$\mu$s) per symbol and the complete equalizer at most 3,198. The neural demapper accepts a new subcarrier every 10, 14 or 18 clocks for QPSK, 16-QAM and 64-QAM, that is, every 0.10, 0.14 or 0.18~$\mu$s; the max-log demapper is a seven-stage pipeline that accepts one subcarrier per clock. From the start of channel estimation to the last soft value of a symbol, the worst case was 8,305 clocks for QPSK, 10,592 for 16-QAM and 12,876 for 64-QAM, or 128.8~$\mu$s. An OFDM symbol lasts \RateSymClk{} clocks (\RateSymUs~$\mu$s), so the receiver keeps up with continuous reception at every modulation, with a margin of 1,394 clocks for 64-QAM.
+
+At 100~MHz the neural demapper processes \EngQpskTones, \EngSixteenTones{} and \EngSixtyFourTones{} million subcarriers per second, or \EngQpskLlrs, \EngSixteenLlrs{} and \EngSixtyFourLlrs{} million soft values per second. Continuous reception requires \RateDataTones{} data subcarriers per symbol period, \EngTonesNeeded{} million per second, so the engine has \EngQpskMargin, \EngSixteenMargin{} and \EngSixtyFourMargin{} times the required rate (\EngSixtyFourClocks{} of \RateSymClk{} clocks per symbol for 64-QAM).
+
+The physical-layer information rate follows from the frame structure. A frame carries 13 data symbols of \RateDataTones{} data subcarriers, and a block is transmitted only if all of its $E$ coded bits fit in the frame, so a frame carries $n_{\mathrm{blk}}=\lfloor 13\cdot\RateDataTones\cdot b/E\rfloor$ blocks of $K=640$ information bits for $b$ bits per subcarrier. With $E=1{,}280$ this gives \RateQpskBlocksTwenty, \RateSixteenBlocksTwenty{} and \RateSixtyFourBlocksTwenty{} blocks for QPSK, 16-QAM and 64-QAM. In the three-slot schedule each direction owns two frames per 59-symbol superframe of \RateSfThreeMs~ms, so the information rate per direction is $2n_{\mathrm{blk}}K/T_{\mathrm{sf}}=\RateQpskInfoTwenty$, \RateSixteenInfoTwenty{} and \RateSixtyFourInfoTwenty~Mbit/s. In the throughput profile (64-QAM, $E=768$, five slots, \RateSfFiveMs~ms) a frame carries \RateTputBlocks{} blocks and each of the three transmitters owns two frames per superframe, which gives \RateTputInfo~Mbit/s per transmitter and \RateTputInfoAgg~Mbit/s in total. The host bridge used in that test places 58 payload bytes in each block, so a 1,200-byte datagram occupies \RateTputCells{} blocks and the UDP payload rate cannot exceed \RateTputCap~Mbit/s per transmitter, or \RateTputCapAgg~Mbit/s for the three. The measured aggregate of Section~\ref{sec:tput}, \RateTputAggOn~Mbit/s, is \RateTputAggFrac\% of that ceiling, and the faster uplink reached \RateTputUplinkMax~Mbit/s.
+
+\subsection{Power and Energy}
+\label{sec:power}
+Power was estimated with Vivado's vectorless analysis~\cite{ug907} on the routed checkpoint: no simulation activity, the default environment (25\textdegree C ambient, 250~LFM airflow, no heat sink, typical process), and the default toggle rate of 12.5\% and static probability of 0.5 on inputs without activity, with one change: all set and reset nets were held at their inactive level, as they are during operation, because the default assumption that they are asserted for long periods underestimates the activity of the logic they reset. With this setting the total on-chip power is \PwRstTotal~W, of which \PwRstStatic~W is static and \PwRstPs~W is the processing system; the modem logic dissipates \PwRstModem~mW. With unmodified defaults the figures are \PwDefTotal~W and \PwDefModem~mW, and under those defaults halving or doubling the default toggle rate changed no block of Table~\ref{tab:stage} by more than \PwTrStageSpread~mW. Vivado rates the confidence of these estimates as low because no simulation activity was supplied. They are not measurements of the board supply, and vectorless analysis assigns activity to every block whichever receiver setting is enabled.
+
+\input{sections/tab_energy}
+
+Table~\ref{tab:energy} converts the block powers into energy per decoded information bit. For a block with estimated dynamic power $P$ that is active for $t$ seconds per OFDM symbol,
+\begin{equation}
+E_{\mathrm{b}}=\frac{P\,t}{N_{\mathrm{b}}},\qquad N_{\mathrm{b}}=\frac{n_{\mathrm{blk}}K}{13},
+\end{equation}
+where $N_{\mathrm{b}}$ is the number of information bits per data symbol (\RateQpskBitsPerSym, \RateSixteenBitsPerSym{} and \RateSixtyFourBitsPerSym{} for QPSK, 16-QAM and 64-QAM with $E=1{,}280$). The active-time column uses $t=c\cdot\RateDataTones/f_{\mathrm{clk}}$ for the neural demapper with $c=10$, 14 or 18 clocks per subcarrier, $t=1{,}872/f_{\mathrm{clk}}$ for the pilot-history pass and $t=\RateDataTones/f_{\mathrm{clk}}$ for the max-log demapper; it assumes that a block dissipates its estimated power only while it processes a symbol. The clocks are not gated, so the symbol-period column, with $t=T_{\mathrm{sym}}=\RateSymUs~\mu$s, is the upper bound for a receiver that processes a data symbol in every symbol period. By the active-time measure the neural demapper needs \EnEngineSixtyFourAct~nJ per bit at 64-QAM against \EnMaxlogSixtyFourAct~nJ for the max-log demapper it replaces; by the symbol-period measure, \EnEngineSixtyFourSym~nJ against \EnMaxlogSixtyFourSym~nJ. At system level, dividing the total on-chip power of the three radios, $3\times\PwRstTotal$~W, by the measured aggregate goodput of \RateTputAggOn~Mbit/s gives \EnSysGoodput~nJ per delivered payload bit, and by the physical-layer information rate of \RateTputInfoAgg~Mbit/s, \EnSysPhy~nJ per bit; the modem logic alone accounts for \EnPlGoodput{} and \EnPlPhy~nJ per bit. The processing system dominates these system figures.
+
+\subsection{Verification}
+Verilator simulation of the complete equalizer and neural demapper on one recorded 13-symbol capture per modulation matched the bit-exact training reference at all 22,308 data subcarriers: corrected samples, reliability, context bits and soft values, with no engine buffer overflow.
+
+\subsection{Floorplan}
+
+Fig.~\ref{fig:floorplan} shows the routed placement, colored by functional sub-block.
+
+\input{sections/fig_floorplan}
