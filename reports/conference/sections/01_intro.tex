@@ -10,7 +10,7 @@ All measurements were made at 906~MHz. In the United States the 902--928~MHz ban
 \item A causal pilot-history refinement of the channel estimate that also stores its per-pilot state as demapper context. It adds one shared complex multiplier and no divider.
 \item A soft demapper with eight binary context neurons and a signed 8-bit output layer, evaluated at run time on four exclusive-OR and population-count lanes, with one loadable model per modulation for QPSK, 16-QAM and 64-QAM.
 \item An on-air comparison in 2,232 matched pairs of measurement windows, in which the demapper reached 10\% block error rate at a pilot SNR 2.4, 2.1 and 1.0~dB lower than the conventional receiver for QPSK, 16-QAM and 64-QAM.
-\item A bit-exact replay of recorded captures that separates the contributions: the pilot-history refinement and the learned per-axis mapping account for nearly all of the gain, and the context neurons for less than 1\% of the failed blocks.
+\item A bit-exact replay of recorded captures that separates the contributions of the pilot-history refinement, the learned mapping and the context neurons.
 \item Post-route resources, timing and estimated power, and a three-radio goodput measurement in which the demapper sustained the same rate as the conventional receiver.
 \end{enumerate}
 

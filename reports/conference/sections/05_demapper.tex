@@ -18,7 +18,7 @@ where $\theta_{l-1}$ is the drift of \eqref{eq:cpe} before the current update, a
 \end{align}
 with $\bar H_{-1}=\bar H_0$ and $\bar H_{208}=\bar H_{207}$. The flag $v_c$ is cleared at every training symbol and set for the class $c\bmod4$ once a change is written, so a position contributes a change only from $l=5$, when the entry it replaces is a data-pilot estimate. Interpolation and the equalizer \eqref{eq:mmse} then use $\tilde H_c$ in place of $\hat H^{\mathrm r}_l[3c]$. The stage adds one shared complex multiplier for its rotations and no divider, and uses only past and current symbols.
 
-For each comb position the stage also stores the context for the demapper: $\mathcal R_c(d_c)$, the neighbor change $\lfloor(\mathcal R_{c-1}(d_{c-1})+\mathcal R_{c+1}(d_{c+1}))/2\rfloor$, the filter residual $\bar H_c-\tilde H_c$, the nominal age $(l-c)\bmod4$ and $v_c$. Data subcarrier $u$ reads comb position $\lfloor u/3\rfloor$.
+For each comb position the stage also stores the context for the demapper: $v_c\mathcal R_c(d_c)$, the neighbor change $\lfloor(v_{c-1}\mathcal R_{c-1}(d_{c-1})+v_{c+1}\mathcal R_{c+1}(d_{c+1}))/2\rfloor$, the filter residual $\bar H_c-\tilde H_c$, the nominal age $(l-c)\bmod4$ and $v_c$. Data subcarrier $u$ reads comb position $\lfloor u/3\rfloor$.
 
 \subsection{Neural Soft Demapper}
 Fig.~\ref{fig:demapper} shows the pilot-history refinement and the network with the width of every input and output. One model per modulation is shared by the in-phase and quadrature axes and run once for each. The axis value $x$ of $\hat X_l[u]$ is quantized to $q=\mathrm{sat}_8(\langle x\rangle_7)$, in which 64 is 1.0, and the thermometer bits $t_k=[\,|q|\ge\tau_k]$, $k=1,\ldots,48$, with fixed cutpoints $\tau_k$ per modulation, reach the output layer directly. In parallel, 15 features are compared with fixed thresholds that define the feature format, giving 45 context bits $\mathbf c$ (Fig.~\ref{fig:demapper}): the magnitudes of both axes, the weight $w$, the sign agreement of the axes and an axis tag, the local and neighbor changes, the filter residual, the drift $\theta_l$, the age and validity, and the change in $w$ from the preceding subcarrier. Eight neurons with weights $\pm1$, stored as bit vectors $\mathbf v_j$, compute
@@ -32,7 +32,7 @@ z=b_{p\beta}+\sum_{k=1}^{56}\omega_{p\beta k}(2a_k-1),\qquad
 L=\mathrm{sat}_6\bigl(\varsigma\langle z\rangle_3\bigr),
 \label{eq:head}
 \end{equation}
-with $\varsigma=\mathrm{sgn}\,q$ for $p=0$ and $\varsigma=1$ otherwise. Pair $p$ gives $L_{2p}$ on the in-phase and $L_{2p+1}$ on the quadrature axis, in the bit order of \eqref{eq:maxlog}. The thermometer path alone represents any piecewise-constant function of $|q|$ with 49 steps, within the 8-bit weight range, so the model contains a learned per-axis demapper; the neurons shift it according to the pilot state.
+with $\varsigma\in\{-1,0,1\}$ the sign of $q$ for $p=0$, zero at $q=0$, and $\varsigma=1$ otherwise. Pair $p$ gives $L_{2p}$ on the in-phase and $L_{2p+1}$ on the quadrature axis, in the bit order of \eqref{eq:maxlog}. The thermometer path alone represents any piecewise-constant function of $|q|$ with 49 steps, within the 8-bit weight range, so the model contains a learned per-axis demapper; the neurons shift it according to the pilot state.
 
 \input{sections/fig_demapper}
 

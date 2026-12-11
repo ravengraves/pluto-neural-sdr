@@ -26,14 +26,14 @@ E(d)&=\textstyle\sum_{m=0}^{L-1}\lfloor|r_{d+m+L}|^{2}/2^{9}\rfloor,\quad M(d)=\
 \end{aligned}
 \label{eq:sc}
 \end{equation}
-with $P$ and $E$ shifted together to an 18-bit block-floating format. A search opens when $M\ge\eta$ on two consecutive samples, $\eta$ in units of $1/256$ (48/256 in our tools), if $2E(d)\ge E(d-L)$ and $E$ exceeds a floor. It closes when $\log_2 M$, computed in Q8 with a 32-entry table, has stayed more than $60/256$ (a ratio of 0.85) below its running maximum for three samples, or after 700 samples. The last sample within that margin marks the start of the symbol body, and the transform window starts eight samples earlier. At the maximum $d^{\star}$, the offset in subcarrier spacings and the derotation increment are~\cite[eqs.~(38), (39)]{schmidl1997}
+with $P$ and $E$ shifted right together until $E<2^{17}$, so that both fit 18 bits; $M$ is never divided out. A search opens when $|P|^2\ge\lfloor E^2/2^{8}\rfloor\,\eta$ on two consecutive samples, with $\eta$ a register (48 in our tools, 16 in a tracked TDD slot), provided that $2E(d)\ge E(d-L)$ before the shift and the shifted $E$ exceeds 64. It closes when $\log_2(|P|^2/E^2)$, computed in Q8 with a 32-entry table, has been more than $60/256$ (a ratio of 0.85) below its running maximum for three consecutive samples, or after 700 samples. The symbol start is taken at the last sample within that margin of the maximum, moved earlier by a programmable number of samples (69 in our tools) so that the transform window begins inside the cyclic prefix. At the sample $d^{\star}$ of the running maximum, the offset in subcarrier spacings and the derotation increment are~\cite[eqs.~(38), (39)]{schmidl1997}
 \begin{equation}
 \hat\varepsilon=\angle P(d^{\star})/\pi,\qquad \Delta\phi=\hat\varepsilon/N \text{ cycles per sample},
 \label{eq:cfo}
 \end{equation}
-so $|\hat\varepsilon|<1$, or $\pm7.5$~kHz. In a tracked TDD slot the stored offset of the peer moves by $1/8$ of the difference to the median of the last three estimates, limited to $1/128$ subcarrier per frame.
+so $|\hat\varepsilon|<1$, or $\pm7.5$~kHz. In a tracked TDD slot the stored offset of the peer moves by $1/8$ of its difference from the median of the last three estimates, with each step limited to $1/128$ subcarrier; at acquisition the estimate is used directly.
 
-\textit{Arctangent and derotation:} Angles come from vectoring CORDIC~\cite{volder1959}. After a $180^\circ$ fold of vectors with $x<0$, iteration $i=0,\ldots,I-1$ computes $x_{i+1}=x_i+\mu_i2^{-i}y_i$, $y_{i+1}=y_i-\mu_i2^{-i}x_i$, $z_{i+1}=z_i+\mu_i\arctan2^{-i}$, $\mu_i=\mathrm{sgn}\,y_i$, in turns, with $I=16$ for \eqref{eq:cfo} and $I=14$ on 18-bit normalized input for \eqref{eq:cpe}; $x_I=K|x_0+jy_0|$, $K\approx1.6468$. The oscillator accumulates $\Phi_{n+1}=\Phi_n+2^{32}\Delta\phi \bmod 2^{32}$ and outputs $\mathrm{sat}_{16}(\langle r_ne^{-j2\pi\Phi_n/2^{32}}\rangle_{15})$, with Q15 sine and cosine from a 1,024-entry quarter-wave table addressed by the top 12 phase bits.
+\textit{Arctangent and derotation:} Angles come from vectoring CORDIC~\cite{volder1959}. A vector with $x<0$ is first negated, by one's complement for \eqref{eq:cpe}, and $z_0$ is set to half a turn. Iteration $i=0,\ldots,I-1$ then computes $x_{i+1}=x_i+\mu_i\lfloor2^{-i}y_i\rfloor$, $y_{i+1}=y_i-\mu_i\lfloor2^{-i}x_i\rfloor$ and $z_{i+1}=z_i+\mu_i\arctan2^{-i}$, with $\mu_i=1$ for $y_i\ge0$ and $\mu_i=-1$ otherwise and $z$ in turns modulo one. For \eqref{eq:cfo}, $I=16$ with 18-bit input and the angle rounded to 24 bits; for \eqref{eq:cpe}, $I=14$ on 18-bit normalized input, with the arctangent constants rounded to 20 bits and the angle to 16 bits. The final $x_I\approx K|x_0+jy_0|$, $K\approx1.6468$. The oscillator accumulates $\Phi_{n+1}=\Phi_n+2^{32}\Delta\phi \bmod 2^{32}$ and outputs $\mathrm{sat}_{16}(\langle r_ne^{-j2\pi\Phi_n/2^{32}}\rangle_{15})$, with Q15 sine and cosine from a 1,024-entry quarter-wave table addressed by the top 12 phase bits.
 
 \textit{Pilots:} Pilots and training tones use the length-31 Gold sequence of~\cite[Sec.~5.2.1]{ts38211}, a modulo-2 sum of two maximal-length sequences~\cite{gold1967}, $g(n)=x_1(n+1600)\oplus x_2(n+1600)$ with $x_2$ initialized by $c_{\mathrm{init}}=2^{11}(l+1)+1$. Subcarrier $u$ of symbol $l$ uses
 \begin{equation}
@@ -65,13 +65,13 @@ $\hat H_l[u]=\langle 21{,}845\,((3-\rho)\hat H^{\mathrm r}_l[3c]+\rho\hat H^{\ma
 \end{equation}
 where $m2^{s-52}$ approximates the reciprocal of the denominator with an 18-bit mantissa from a 512-segment linear table (relative error below $2^{-16.9}$), the terms of the denominator are in Q26, and $\hat\sigma^2$ is a register set by the host. The reliability weight is $w=\min(2^{16}-1,\lfloor\lfloor|\hat H|^2/2^{18}\rfloor s_w/2^{8}\rfloor)$, with $s_w$ a Q8.8 register.
 
-\textit{Max-log demapping:} An axis value $x$ of $\hat X_l[u]$ is scaled to $\tilde x=\mathrm{sat}_{16}(\lfloor xc_A/2^{15}\rfloor)$, with constants $c_A\approx2^{26}/A$ for the level spacing $A$, so the levels are odd integers in Q11. With $S_i^{\beta}$ the levels whose Gray bit $b_i$ is $\beta$,
+\textit{Max-log demapping:} An axis value $x$ of $\hat X_l[u]$ is scaled to $\tilde x=\mathrm{sat}_{16}(\lfloor xc_A/2^{15}\rfloor)$, with constants $c_A\approx2^{26}/A$ for the unit amplitude $A$ in Q13, so that $u=\tilde x/2^{11}$ has its constellation levels at the odd integers. With $S_i^{\beta}$ the levels whose Gray bit $b_i$ is $\beta$,
 \begin{equation}
 L_i=\mathrm{sat}_{6}\bigl(\langle w\Lambda_i\rangle_{12}\bigr),\ \
-\Lambda_i=\min_{p\in S_i^{1}}(\tilde x-p)^2-\min_{p\in S_i^{0}}(\tilde x-p)^2 ,
+\Lambda_i=2^{11}\Bigl[\min_{p\in S_i^{1}}(u-p)^2-\min_{p\in S_i^{0}}(u-p)^2\Bigr],
 \label{eq:maxlog}
 \end{equation}
-evaluated exactly from the nearest levels of the decision region of $\tilde x$. This is the per-axis max-log rule of~\cite[eqs.~(12), (13)]{tosato2002}.
+evaluated exactly from the nearest levels of the decision region of $u$. This is the per-axis max-log rule of~\cite[eqs.~(12), (13)]{tosato2002} with the sign reversed and $w$ in place of their channel weight.
 
 \textit{LDPC coding:} The encoder solves $\mathbf H\mathbf c=\mathbf 0$~\cite{gallager1962,ts38212} block-recursively with a program of 64-bit rotate-and-XOR operations, and $c_{128},\ldots,c_{127+E}$ are sent. The decoder sets the posteriors $Q_j$ to the LLRs, with zeros for punctured and unsent bits, and $R_{mj}=0$. Block rows of 64 checks are processed in turn, and for check $m$ and $j\in\mathcal N(m)$
 \begin{equation}
@@ -94,7 +94,7 @@ with $g(x)=\lfloor(x+\lfloor x/2\rfloor)/2\rfloor\approx 3x/4$, $\mathrm{sgn}\,0
 \toprule
 Algorithm & Reference & As implemented / difference \\
 \midrule
-Timing, fractional CFO & \cite{schmidl1997} & 18-bit block-floating metric; threshold held two samples; end-of-burst gate; plateau end by log-domain hysteresis instead of peak or 90\% points; no second training symbol, so no integer CFO; median and 1/8 smoothing when tracking. \\
+Timing, fractional CFO & \cite{schmidl1997} & 18-bit block-floating metric compared without division; threshold held two samples; end-of-burst gate; plateau end by log-domain hysteresis instead of peak or 90\% points; programmable start margin; no second training symbol, so no integer CFO; median and 1/8 smoothing when tracking. \\
 CORDIC, NCO & \cite{volder1959} & $180^\circ$ fold instead of a $\pm90^\circ$ first step; $\arctan2^{-i}$ from $i=0$; angles in turns; gain kept except for the noise estimate. NCO from a 12-bit quarter-wave table without interpolation. \\
 FFT & \cite{cooley1965} & Radix-2 DIF, in place, one butterfly per clock; per-stage rounding, scaling and saturation \eqref{eq:fft}; inverse by conjugation. \\
 Pilot sequence & \cite{gold1967,ts38211} & $c_{\mathrm{init}}=2^{11}(l+1)+1$, indexed by used subcarrier rather than by the NR reference-signal mapping; warm-up by a GF(2) matrix. \\

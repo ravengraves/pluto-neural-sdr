@@ -1,0 +1,421 @@
+{
+ "paper": "reports/conference/paper.tex",
+ "rtl_root": "/home/dev/code/pluto-rich-demod",
+ "references_root": "/home/dev/Downloads/references/",
+ "verified": "2026-12-11",
+ "numbered_equations": [
+  {
+   "labels": [
+    "eq:model"
+   ],
+   "file": "sections/03_system.tex",
+   "line": 6,
+   "latex": "\\begin{equation}\nY_l[u]=H_l[u]\\,X_l[u]+W_l[u],\n\\label{eq:model}\n\\end{equation}",
+   "reference": null,
+   "reference_check": "Definition (standard per-subcarrier OFDM model); no citation.",
+   "implementation": [
+    "rtl/ofdm/kbnn_chan_eq.v:125 (used-subcarrier to FFT-bin map k_of)"
+   ],
+   "status": "definition",
+   "notes": "Bin map k=u-312+N (u<312), k=u-311 otherwise matches k_of exactly."
+  },
+  {
+   "labels": [
+    "eq:llr"
+   ],
+   "file": "sections/03_system.tex",
+   "line": 11,
+   "latex": "\\begin{equation}\nL_i=\\ln\\frac{\\Pr\\{b_i=0\\mid Y_l[u]\\}}{\\Pr\\{b_i=1\\mid Y_l[u]\\}},\n\\label{eq:llr}\n\\end{equation}",
+   "reference": null,
+   "reference_check": "Definition of the LLR sign convention; no citation.",
+   "implementation": [
+    "rtl/mod/kbnn_llr_demap.v:6 (positive => bit 0)",
+    "rtl/modem/kbnn_rx_top.v:556-561 (6-bit clip to -32..31)",
+    "rtl/ldpc/kbnn_ldpc_dec.v:356 (hard decision = sign bit of Q)"
+   ],
+   "status": "definition",
+   "notes": "Sign convention and 6-bit range match the RTL."
+  },
+  {
+   "labels": [
+    "eq:fft"
+   ],
+   "file": "sections/04_fpga.tex",
+   "line": 8,
+   "latex": "\\begin{equation}\na'=\\mathrm{sat}_{18}\\bigl(\\langle a+b\\rangle_{\\sigma_s}\\bigr),\\quad\nb'=\\mathrm{sat}_{18}\\bigl(\\langle (a-b)W^t\\rangle_{15+\\sigma_s}\\bigr),\n\\label{eq:fft}\n\\end{equation}",
+   "reference": "cooley1965 (cited for the radix-2 FFT only; the paper does not attribute this fixed-point equation to it)",
+   "reference_check": "Not an equation of the reference. The per-stage rounding, scaling and saturation are this design's.",
+   "implementation": [
+    "rtl/fft/kbnn_fft_mem.v:25-26 (SHIFTS_FWD=0000001111, SHIFTS_INV=0000011111)",
+    "rtl/fft/kbnn_fft_mem.v:67-75 (rsum: a' rounded, saturated)",
+    "rtl/fft/kbnn_fft_mem.v:15-19,53-55,170-171,244 (b' = (d*w'+2^15)>>16 == round(d*w >> (15+sh)))",
+    "rtl/fft/kbnn_fft_mem.v:138-140,184,272 (inverse by conjugating input and output)",
+    "rtl/modem/kbnn_rx_top.v:413 (receive output truncated to 16 bits)"
+   ],
+   "status": "verilog implements exactly",
+   "notes": "sigma_s=1 in the first four forward and first five inverse stages."
+  },
+  {
+   "labels": [
+    "eq:sc"
+   ],
+   "file": "sections/04_fpga.tex",
+   "line": 22,
+   "latex": "\\begin{equation}\n\\begin{aligned}\nP(d)&=\\textstyle\\sum_{m=0}^{L-1}\\lfloor r^{*}_{d+m}r_{d+m+L}/2^{9}\\rfloor,\\\\\nE(d)&=\\textstyle\\sum_{m=0}^{L-1}\\lfloor|r_{d+m+L}|^{2}/2^{9}\\rfloor,\\quad M(d)=\\frac{|P(d)|^{2}}{E(d)^{2}},\n\\end{aligned}\n\\label{eq:sc}\n\\end{equation}",
+   "reference": "schmidl1997 eqs. (5), (7), (8), journal p. 1615 (PDF p. 3)",
+   "reference_check": "Read from the PDF page. (5) P(d)=sum r*_{d+m} r_{d+m+L}; (7) R(d)=sum |r_{d+m+L}|^2; (8) M(d)=|P(d)|^2/R(d)^2. Same form; the paper renames R to E and adds the floor(./2^9) truncation of each product, which is this design's.",
+   "implementation": [
+    "rtl/sync/kbnn_sc_sync.v:84-96 (products conj(r_old)*r_new and |r_new|^2, >>9)",
+    "rtl/sync/kbnn_sc_sync.v:112-128 (sliding sums P, R)",
+    "rtl/sync/kbnn_sc_sync.v:181-195 (|P|^2 >= eta/256 * R^2 comparison)",
+    "rtl/sync/kbnn_sc_sync.v:145-170 (shift P and E together until E < 2^17)",
+    "rtl/sync/kbnn_sc_sync.v:185,195 (|P|^2 >= floor(E^2/2^8)*eta, shifted E > 64, gate E*2^g >= E(d-L))",
+    "rtl/sync/kbnn_sc_sync.v:197-266,284-286,313-321 (Q8 log, 32-entry table, DTHR 60, three consecutive samples, 700-sample limit)",
+    "rtl/modem/kbnn_rx_top.v:103-107,116 (SEARCH_MAX 700, DET_CTL 0x200D: gate 1, two-sample open, adaptive end, K=3; tracked-slot threshold)",
+    "host/pluto_modem_test.py:320,324-325 (eta 48, tracked 2*8=16, margin 69)"
+   ],
+   "status": "reference form exact; verilog implements the truncated form exactly",
+   "notes": "The metric is never divided out in hardware; it is compared as |P|^2 >= (eta/256) E^2 and in the log domain. Second pass (2026-12-11): surrounding text corrected. The paper said the transform window starts eight samples before the plateau end; eight is only the RTL default and the tools set 69. The paper said 'E exceeds a floor' and 'M >= eta'; now states the exact comparison, the floor of 64 on the shifted E and the tracked-slot threshold."
+  },
+  {
+   "labels": [
+    "eq:cfo"
+   ],
+   "file": "sections/04_fpga.tex",
+   "line": 30,
+   "latex": "\\begin{equation}\n\\hat\\varepsilon=\\angle P(d^{\\star})/\\pi,\\qquad \\Delta\\phi=\\hat\\varepsilon/N \\text{ cycles per sample},\n\\label{eq:cfo}\n\\end{equation}",
+   "reference": "schmidl1997 eqs. (37)-(39), journal pp. 1619-1620 (PDF pp. 7-8)",
+   "reference_check": "All three read from the PDF pages: (37) phi=pi*T*df, (38) phi_hat=angle(P(d)), p. 1619; (39) df_hat=phi_hat/(pi*T), p. 1620. In subcarrier spacings eps=df*T=angle(P)/pi, as written.",
+   "implementation": [
+    "rtl/sync/kbnn_sc_sync.v:313 (P kept at the metric maximum)",
+    "rtl/sync/kbnn_sc_sync.v:334-346 (CORDIC angle in turns; cfo_inc = angle_turns*2/N turns per sample)",
+    "rtl/modem/kbnn_rx_top.v:190-222,268-275 (median of three, step (median-stored)>>>3 limited to 2^15 in Q32 = 1/128 subcarrier, raw estimate at acquisition)"
+   ],
+   "status": "reference exact; verilog implements exactly",
+   "notes": "angle_turns*2/N = angle/(pi*N) = eps/N cycles per sample."
+  },
+  {
+   "labels": [
+    "eq:pilot"
+   ],
+   "file": "sections/04_fpga.tex",
+   "line": 39,
+   "latex": "\\begin{equation}\nX_l[u]=A\\bigl[(1-2g(2u))+j(1-2g(2u+1))\\bigr],\n\\label{eq:pilot}\n\\end{equation}",
+   "reference": "ts38211 Sec. 5.1.3 (QPSK mapping) and Sec. 5.2.1 (Gold sequence); gold1967",
+   "reference_check": "TS 38.211 V19.5.0 text: d(i)=1/sqrt2[(1-2b(2i))+j(1-2b(2i+1))]; c(n)=x1(n+Nc)+x2(n+Nc) mod 2, Nc=1600, x1(n+31)=x1(n+3)+x1(n), x2(n+31)=x2(n+3)+x2(n+2)+x2(n+1)+x2(n), x1(0)=1. Same mapping and recursion. The initial value c_init=2^11(l+1)+1 and the indexing by used subcarrier are this design's, as the paper states.",
+   "implementation": [
+    "rtl/ofdm/kbnn_gold_seq.v:17-27 (recursions, two bits per advance)",
+    "rtl/ofdm/kbnn_chan_eq.v:153 (c_init)",
+    "rtl/ofdm/kbnn_chan_eq.v:175-177 (A=5793 pilots, 8192 training; sign from the two Gold bits)",
+    "rtl/modem/kbnn_tx_grid.v:64-67 (transmit side)"
+   ],
+   "status": "reference exact; verilog implements exactly",
+   "notes": "slot index is tied to zero, so c_init = 2^10*(l+1)*2+1."
+  },
+  {
+   "labels": [
+    "eq:cpe"
+   ],
+   "file": "sections/04_fpga.tex",
+   "line": 46,
+   "latex": "\\begin{equation}\nC_l=\\!\\sum_{c\\equiv l}\\!\\hat H_l[3c]\\hat H^{*}_{l-4}[3c],\\ \\\n\\theta_l=\\theta_{l-1}+\\Bigl\\lfloor\\tfrac{1}{4}\\bigl(\\lfloor\\tfrac{1}{4}\\angle C_l\\rfloor-\\theta_{l-1}\\bigr)\\Bigr\\rfloor,\n\\label{eq:cpe}\n\\end{equation}",
+   "reference": null,
+   "reference_check": "This design; no citation.",
+   "implementation": [
+    "rtl/ofdm/kbnn_chan_eq.v:352-371 (HRAM*conj(LS), conjugate of the correlation term)",
+    "rtl/ofdm/kbnn_chan_eq.v:235-236 (C accumulation, C_im negated)",
+    "rtl/ofdm/kbnn_chan_eq.v:171 (update for l>=4)",
+    "rtl/ofdm/kbnn_chan_eq.v:500 (drift <= drift + ((ang>>>2) - drift)>>>2)",
+    "rtl/ofdm/kbnn_chan_eq.v:159-165 (age), 113-115 and 511 (age rotation, rounded and saturated)"
+   ],
+   "status": "verilog implements exactly",
+   "notes": ""
+  },
+  {
+   "labels": [
+    "eq:snr"
+   ],
+   "file": "sections/04_fpga.tex",
+   "line": 54,
+   "latex": "\\begin{equation}\n\\hat\\gamma=2P_{\\mathrm{s}}/P_{\\mathrm{n}}-1\\approx\\overline{|H|^2}/\\sigma^2,\n\\label{eq:snr}\n\\end{equation}",
+   "reference": null,
+   "reference_check": "This design; no citation.",
+   "implementation": [
+    "rtl/ofdm/kbnn_chan_eq.v:27-36 (derivation in the header)",
+    "rtl/ofdm/kbnn_chan_eq.v:372-409 (noise_acc = max(0,(D>>10)-(2|C|>>10)), sig_acc = D>>11)",
+    "rtl/ofdm/kbnn_chan_eq.v:172 (l>=5)",
+    "docs/rich_runtime/waterfall/waterfall_stats.py and host tools (10log10(2*sig/noise-1))"
+   ],
+   "status": "verilog implements the two registers exactly; the ratio is formed on the host",
+   "notes": "E{D}=104(|H|^2+sigma^2) uses 2 x 52 pilots; the factor two undoes the extra shift of P_s."
+  },
+  {
+   "labels": [
+    "eq:mmse"
+   ],
+   "file": "sections/04_fpga.tex",
+   "line": 62,
+   "latex": "\\begin{equation}\n\\hat X_l[u]=\\mathrm{sat}_{16}\\bigl(\\langle\\lfloor Y\\hat H^{*}/2^{11}\\rfloor m\\rangle_{28-s}\\bigr)\\approx\\frac{2^{13}\\,Y\\hat H^{*}}{|\\hat H|^2+\\hat\\sigma^2+1},\n\\label{eq:mmse}\n\\end{equation}",
+   "reference": "sari1995 eq. (4), magazine p. 102 (PDF p. 3)",
+   "reference_check": "Read from the PDF page: C_k = H_k* / (|H_k|^2 + sigma_n^2/sigma_a^2). The right-hand approximation has this form with sigma_a^2=1 and one LSB added to the denominator; the fixed-point left-hand side is this design's.",
+   "implementation": [
+    "rtl/ofdm/kbnn_chan_eq.v:16-20 (header)",
+    "rtl/ofdm/kbnn_chan_eq.v:570 (denominator |H|^2+sigma2+1)",
+    "rtl/ofdm/kbnn_chan_eq.v:576 (numerator top 25 bits = floor(Y H*/2^11))",
+    "rtl/ofdm/kbnn_chan_eq.v:320-337,580-592 (rounding 2^(27-s), shift 28-s, 16-bit saturation)",
+    "rtl/common/kbnn_recip.v:1-11 (18-bit mantissa, 512 segments, error 2^-16.9)",
+    "rtl/ofdm/kbnn_chan_eq.v:569,573,577 (weight w)"
+   ],
+   "status": "reference form exact; verilog implements the fixed-point form exactly",
+   "notes": ""
+  },
+  {
+   "labels": [
+    "eq:maxlog"
+   ],
+   "file": "sections/04_fpga.tex",
+   "line": 69,
+   "latex": "\\begin{equation}\nL_i=\\mathrm{sat}_{6}\\bigl(\\langle w\\Lambda_i\\rangle_{12}\\bigr),\\ \\\n\\Lambda_i=2^{11}\\Bigl[\\min_{p\\in S_i^{1}}(u-p)^2-\\min_{p\\in S_i^{0}}(u-p)^2\\Bigr],\n\\label{eq:maxlog}\n\\end{equation}",
+   "reference": "tosato2002 eqs. (12), (13), p. 666 (PDF p. 3)",
+   "reference_check": "Read from the PDF page: LLR=|G|^2/4 {min_{S0}(y-a)^2 - min_{S1}(y-a)^2}, positive favors bit 1. The paper's rule is the same per-axis max-log difference with the sign reversed (positive favors bit 0) and w in place of |G|^2/4; the text now says so.",
+   "implementation": [
+    "rtl/mod/kbnn_llr_demap.v:3-8 (LLR = min_S1 - min_S0, Q4.11)",
+    "rtl/mod/kbnn_llr_demap.v:36-44,52-70 (scaling by c_A, sat16)",
+    "rtl/mod/kbnn_llr_demap.v:73-110 (nearest levels of the decision region)",
+    "rtl/mod/kbnn_llr_demap.v:163-168,226-234 (weight, rounding, shift)",
+    "rtl/modem/kbnn_rx_top.v:551-561 (LLR_SHIFT=12, clip to 6 bits)"
+   ],
+   "status": "CORRECTED in the paper; verilog implements the corrected form exactly",
+   "notes": "Error found: Lambda was written with x~ and levels both 'in Q11', which would make the squared difference Q22. The hardware forms 2^11 times the difference with u = x~/2^11 and odd-integer levels. Equation and surrounding text corrected; 'level spacing A' corrected to 'unit amplitude A'."
+  },
+  {
+   "labels": [
+    "eq:ldpc"
+   ],
+   "file": "sections/04_fpga.tex",
+   "line": 77,
+   "latex": "\\begin{equation}\n\\begin{aligned}\nt_{mj}&=Q_j-R_{mj},\\qquad Q_j\\leftarrow\\mathrm{sat}_8(t_{mj}+R_{mj}^{\\mathrm{new}}),\\\\\nR_{mj}^{\\mathrm{new}}&=\\!\\!\\prod_{j'\\in\\mathcal N(m)\\setminus j}\\!\\!\\!\\mathrm{sgn}\\,t_{mj'}\\cdot\\!\\!\\min_{j'\\in\\mathcal N(m)\\setminus j}\\! g\\bigl(\\min(|t_{mj'}|,31)\\bigr),\n\\end{aligned}\n\\label{eq:ldpc}\n\\end{equation}",
+   "reference": "chen2002 eq. (11), p. 408, and normalization Sec. III-A; hocevar2004 eqs. (9)-(13), p. 109",
+   "reference_check": "Read from the PDF pages. Chen (11): L_mn = sign product times min over n' of |z_mn'| (min-sum). Hocevar (9): L(q_mj)=L(q_j)-R_mj; (13): L(q_j)=L(q_mj)+R_mj (layered schedule). The paper's equation is the min-sum check update in that schedule; the 3/4 factor by shift-add, the cap at 31 and the saturation are this design's and are listed as differences in the algorithms table.",
+   "implementation": [
+    "rtl/ldpc/kbnn_ldpc_dec.v:120-125 (g(x)=(x+(x>>1))>>1)",
+    "rtl/ldpc/kbnn_ldpc_dec.v:236-244 (magnitude, cap 31)",
+    "rtl/ldpc/kbnn_ldpc_dec.v:296-326 (t=Q-R, min1/min2, sign product)",
+    "rtl/ldpc/kbnn_ldpc_dec.v:334-346 (R_new, Q=sat8(t+R_new))",
+    "rtl/ldpc/kbnn_ldpc_dec.v:376,413-422 (layers, stop rule)",
+    "rtl/modem/kbnn_rx_deframer.v:181 (rows max(4,e-8))",
+    "sim/golden/ldpc_dec_golden.py:1-12"
+   ],
+   "status": "reference form exact; verilog implements exactly",
+   "notes": "g is monotone, so min of g equals g of min as the hardware computes it."
+  },
+  {
+   "labels": [
+    "eq:delta"
+   ],
+   "file": "sections/05_demapper.tex",
+   "line": 10,
+   "latex": "\\begin{equation}\nd_c=\\Bigl\\lfloor\\tfrac12\\bigl(\\mathrm{sat}_{18}(\\langle\\hat H_{\\mathrm{old}}e^{\\,j4\\theta_{l-1}}\\rangle_{15})-\\hat H_{\\mathrm{new}}+1\\bigr)\\Bigr\\rfloor,\n\\label{eq:delta}\n\\end{equation}",
+   "reference": null,
+   "reference_check": "This work.",
+   "implementation": [
+    "rtl/ofdm/kbnn_pilot_history.v:56-62 (rotation by 4*theta_{l-1})",
+    "rtl/ofdm/kbnn_pilot_history.v:66 (l>=5)",
+    "rtl/ofdm/kbnn_pilot_history.v:93-96 (round, sat18)",
+    "rtl/ofdm/kbnn_pilot_history.v:99-100,130 ((rot-new+1)>>1, 19-bit store)"
+   ],
+   "status": "verilog implements exactly",
+   "notes": ""
+  },
+  {
+   "labels": [
+    "eq:adjust"
+   ],
+   "file": "sections/05_demapper.tex",
+   "line": 15,
+   "latex": "\\begin{align}\n\\bar H_c&=\\mathrm{sat}_{18}\\bigl(\\mathcal R_c(\\hat H[3c])+v_c\\mathcal R_c(d_c)\\bigr),\\label{eq:adjust}\\\\\n\\tilde H_c&=\\bigl\\lfloor\\tfrac14\\bigl(\\bar H_{c-1}+2\\bar H_c+\\bar H_{c+1}+2\\bigr)\\bigr\\rfloor,\\label{eq:filter}\n\\end{align}",
+   "reference": null,
+   "reference_check": "This work.",
+   "implementation": [
+    "rtl/ofdm/kbnn_pilot_history.v:71-78 (operand select, v_c gating)",
+    "rtl/ofdm/kbnn_pilot_history.v:95-96,114 (bypass at age 0)",
+    "rtl/ofdm/kbnn_pilot_history.v:102-103 (sat18 of the sum)"
+   ],
+   "status": "verilog implements exactly",
+   "notes": ""
+  },
+  {
+   "labels": [
+    "eq:filter"
+   ],
+   "file": "sections/05_demapper.tex",
+   "line": 15,
+   "latex": "\\begin{align}\n\\bar H_c&=\\mathrm{sat}_{18}\\bigl(\\mathcal R_c(\\hat H[3c])+v_c\\mathcal R_c(d_c)\\bigr),\\label{eq:adjust}\\\\\n\\tilde H_c&=\\bigl\\lfloor\\tfrac14\\bigl(\\bar H_{c-1}+2\\bar H_c+\\bar H_{c+1}+2\\bigr)\\bigr\\rfloor,\\label{eq:filter}\n\\end{align}",
+   "reference": null,
+   "reference_check": "This work.",
+   "implementation": [
+    "rtl/ofdm/kbnn_pilot_history.v:149-150,180-181 ((L+R+2+2C)>>2)",
+    "rtl/ofdm/kbnn_pilot_history.v:172-176,194-195 (edge replication)"
+   ],
+   "status": "verilog implements exactly",
+   "notes": "Inline context definitions corrected: the stored local and neighbor changes are gated by v_c (kbnn_pilot_history.v:73,76,151-152)."
+  },
+  {
+   "labels": [
+    "eq:neuron"
+   ],
+   "file": "sections/05_demapper.tex",
+   "line": 25,
+   "latex": "\\begin{equation}\nh_j=\\bigl[\\,\\mathrm{popcount}(\\mathbf c\\oplus\\mathbf v_j)\\le\\mu_j\\bigr],\\qquad j=1,\\ldots,8.\n\\label{eq:neuron}\n\\end{equation}",
+   "reference": "Umuroglu2017FINN Sec. 4.2.1-4.2.2 (popcount accumulation, threshold activation)",
+   "reference_check": "The reference gives the idea in prose (popcount of matches, activation as a threshold), not this equation. The paper says 'the integer form of' the reference, which is accurate; the mismatch-count form is this design's.",
+   "implementation": [
+    "rtl/xnor/kbnn_rich_demod.v:206-213 (popcount(operand ^ w) <= limit)",
+    "nn/rich_bytecode.py:57-67 (limit = (45 - threshold)//2)"
+   ],
+   "status": "verilog implements exactly",
+   "notes": ""
+  },
+  {
+   "labels": [
+    "eq:head"
+   ],
+   "file": "sections/05_demapper.tex",
+   "line": 30,
+   "latex": "\\begin{equation}\nz=b_{p\\beta}+\\sum_{k=1}^{56}\\omega_{p\\beta k}(2a_k-1),\\qquad\nL=\\mathrm{sat}_6\\bigl(\\varsigma\\langle z\\rangle_3\\bigr),\n\\label{eq:head}\n\\end{equation}",
+   "reference": null,
+   "reference_check": "This work.",
+   "implementation": [
+    "rtl/xnor/kbnn_rich_demod.v:35-41 (quantizer)",
+    "rtl/xnor/kbnn_rich_demod.v:231-242 ((z+4)>>>3, sign for pair 0, clip to 6 bits)",
+    "rtl/xnor/kbnn_rich_demod.v:246-247 (output index 2p + axis)"
+   ],
+   "status": "CORRECTED in the paper; verilog implements the corrected form exactly",
+   "notes": "Error found: the text gave the sign factor as sgn q, while the paper defines sgn 0 = +1 for the decoder. The hardware outputs zero for pair 0 when q = 0 (line 241). Text now states the factor is -1, 0 or 1."
+  },
+  {
+   "labels": [
+    "eq:planes"
+   ],
+   "file": "sections/05_demapper.tex",
+   "line": 41,
+   "latex": "\\begin{equation}\nz=\\Bigl(b_{p\\beta}-\\sum_{k}\\omega_{p\\beta k}\\Bigr)+2\\sum_{n=0}^{7}\\kappa_n\\,\\mathrm{popcount}(\\mathbf a\\wedge\\boldsymbol\\pi_n),\n\\label{eq:planes}\n\\end{equation}",
+   "reference": "hubara2016 Alg. 4; Rastegari2016XNORNet",
+   "reference_check": "Hubara Alg. 4 first layer: a1 += 2^(n-1) * XnorDotProduct(a0^n, W1^b), over bit planes of the 8-bit inputs. The paper states that here the weights are split instead; it does not attribute this equation to the reference.",
+   "implementation": [
+    "rtl/xnor/kbnn_rich_demod.v:206-208 (AND with weight plane, popcount)",
+    "rtl/xnor/kbnn_rich_demod.v:215-236 (planes 0-3, planes 4-7 with plane 7 negative, folded bias, factor 2)",
+    "nn/rich_bytecode.py:68-78 (bias - sum(w), bit planes)"
+   ],
+   "status": "verilog implements exactly",
+   "notes": ""
+  },
+  {
+   "labels": [],
+   "file": "sections/07_impl.tex",
+   "line": 60,
+   "latex": "\\begin{equation}\nE_{\\mathrm{b}}=\\frac{P\\,t}{N_{\\mathrm{b}}},\\qquad N_{\\mathrm{b}}=\\frac{n_{\\mathrm{blk}}K}{13},\n\\end{equation}",
+   "reference": null,
+   "reference_check": "Definition of energy per bit; no citation.",
+   "implementation": [
+    "docs/rich_runtime/power/energy.py:204-206 (blocks per frame, bits per data symbol) and the energy table it generates"
+   ],
+   "status": "definition; computed by the generator script, not hardware",
+   "notes": ""
+  }
+ ],
+ "inline_expressions": [
+  {
+   "name": "Least-squares pilot estimate",
+   "file": "sections/04_fpga.tex",
+   "latex": "\\hat H_l[3c]=\\mathrm{sat}_{18}(\\lfloor Y_l[3c]X_l^{*}[3c]/2^{13}\\rfloor)",
+   "reference": "coleri2002 eq. (17), p. 225 (PDF p. 3)",
+   "reference_check": "Reference: H=Y_p/X_p. Equal to Y X* for unit-modulus pilots; truncation and saturation are this design's.",
+   "implementation": [
+    "rtl/ofdm/kbnn_chan_eq.v:343-350 (Y*conj(P))",
+    "rtl/ofdm/kbnn_chan_eq.v:474 (sat18(>>>13))"
+   ],
+   "status": "verilog implements exactly"
+  },
+  {
+   "name": "Linear interpolation",
+   "file": "sections/04_fpga.tex",
+   "latex": "\\hat H_l[u]=\\langle 21{,}845\\,((3-\\rho)\\hat H^{\\mathrm r}_l[3c]+\\rho\\hat H^{\\mathrm r}_l[3c+3])\\rangle_{16}",
+   "reference": "coleri2002 eq. (18), p. 225",
+   "reference_check": "Reference: H(mL+l)=(H(m+1)-H(m))l/L+H(m). Same with L=3 and 1/3 as 21845/2^16.",
+   "implementation": [
+    "rtl/ofdm/kbnn_chan_eq.v:116-123,564-566"
+   ],
+   "status": "verilog implements exactly"
+  },
+  {
+   "name": "CORDIC iteration",
+   "file": "sections/04_fpga.tex",
+   "latex": "x_{i+1}=x_i+\\mu_i\\lfloor2^{-i}y_i\\rfloor,\\ y_{i+1}=y_i-\\mu_i\\lfloor2^{-i}x_i\\rfloor,\\ z_{i+1}=z_i+\\mu_i\\arctan2^{-i}",
+   "reference": "volder1959 eqs. (5), (8), (9), p. 331 (PDF p. 2)",
+   "reference_check": "Read from the PDF page: Y_{i+1}=Y_i+xi_i 2^{-(i-2)} X_i, X_{i+1}=X_i-xi_i 2^{-(i-2)} Y_i, alpha_i=atan 2^{-(i-2)} for i>1, after a first step of +-90 degrees (eqs. 1, 2). Same recursion with the index shifted by two and xi=-mu; the 180 degree fold replaces the first step (listed as a difference in the algorithms table).",
+   "implementation": [
+    "rtl/sync/kbnn_cordic_atan.v:24-48 (arctangent table in turns, Q32)",
+    "rtl/sync/kbnn_cordic_atan.v:59,69-71 (constants rounded to ZW bits, output rounding to AW bits)",
+    "rtl/sync/kbnn_cordic_atan.v:83-94 (fold, one's complement when NEG1C=1, z0 = half turn)",
+    "rtl/sync/kbnn_cordic_atan.v:67-68,95-104 (iteration with arithmetic-shift truncation)",
+    "rtl/sync/kbnn_sc_sync.v:338-339 (W=18, AW=24, ITER=16)",
+    "rtl/ofdm/kbnn_chan_eq.v:237 (W=18, AW=16, ITER=14, ZW=20, NEG1C=1)"
+   ],
+   "status": "CORRECTED in the paper; verilog implements the corrected form exactly",
+   "notes": "Second pass (2026-12-11): the paper omitted the truncation of the shifted terms, the one's-complement fold of the drift instance, the angle and constant widths, and wrote x_I = K|.| as an equality."
+  },
+  {
+   "name": "Noise and signal registers",
+   "file": "sections/04_fpga.tex",
+   "latex": "P_{\\mathrm{n}}=\\max(0,\\lfloor D_l/2^{10}\\rfloor-\\lfloor 2|C_l|/2^{10}\\rfloor),\\ P_{\\mathrm{s}}=\\lfloor D_l/2^{11}\\rfloor",
+   "reference": null,
+   "reference_check": "This design.",
+   "implementation": [
+    "rtl/ofdm/kbnn_chan_eq.v:386-404"
+   ],
+   "status": "verilog implements exactly"
+  },
+  {
+   "name": "Reliability weight",
+   "file": "sections/04_fpga.tex",
+   "latex": "w=\\min(2^{16}-1,\\lfloor\\lfloor|\\hat H|^2/2^{18}\\rfloor s_w/2^{8}\\rfloor)",
+   "reference": null,
+   "reference_check": "This design.",
+   "implementation": [
+    "rtl/ofdm/kbnn_chan_eq.v:569,573,577"
+   ],
+   "status": "verilog implements exactly"
+  },
+  {
+   "name": "Sample quantizer",
+   "file": "sections/05_demapper.tex",
+   "latex": "q=\\mathrm{sat}_8(\\langle x\\rangle_7)",
+   "reference": null,
+   "reference_check": "This work.",
+   "implementation": [
+    "rtl/xnor/kbnn_rich_demod.v:35-41"
+   ],
+   "status": "verilog implements exactly"
+  },
+  {
+   "name": "Pilot SNR on the host",
+   "file": "sections/08_eval.tex",
+   "latex": "10\\log_{10}(2\\,P_{\\mathrm{sig}}/P_{\\mathrm{noise}}-1)",
+   "reference": null,
+   "reference_check": "Same as eq:snr in dB.",
+   "implementation": [
+    "docs/rich_runtime/waterfall/waterfall_stats.py",
+    "rtl/ofdm/kbnn_chan_eq.v:27-36"
+   ],
+   "status": "host computation"
+  }
+ ],
+ "corrections": [
+  "eq:maxlog: scaling of Lambda made explicit (2^11 times the difference with u = x~/2^11); 'level spacing' corrected to 'unit amplitude'; sign and weight difference from Tosato stated in the text.",
+  "eq:head: sign factor stated as -1, 0 or 1 (zero output for pair 0 at q = 0) instead of sgn q.",
+  "Context record (inline, Sec. pilot history): local and neighbor changes are gated by v_c.",
+  "Schmidl-Cox text: exact threshold comparison, floor of 64, tracked-slot threshold 16, start margin 69 samples in the tools (was 'eight samples earlier'), three consecutive samples.",
+  "CORDIC text: truncation of shifted terms, mu defined explicitly, one's-complement fold for the drift instance, angle widths, x_I approximately K|.|."
+ ]
+}
